@@ -432,6 +432,9 @@ function fitMl(el){
   return el.scrollHeight<=el.clientHeight+1;
 }
 function setV(id,t){const el=$(id);el.textContent=t||'';fit(el)}
+// certificate and request: a filled inline blank shrinks to its text, an empty one keeps the printed line
+function fitW(id){const v=$(id),ln=v.parentElement;if(ln.dataset.w===undefined)ln.dataset.w=ln.style.width;
+  if(v.textContent){v.style.fontSize='';v.style.right='auto';const w=v.offsetWidth;v.style.right='';ln.style.width=Math.max(w+8,20)+'px'}else ln.style.width=ln.dataset.w}
 function boxes(id,s){[...$(id).children].forEach((b,i)=>b.textContent=s[i]?dg(s[i]):'')}
 function hint(id,t,bad){const h=$(id);h.textContent=t||'';h.classList.toggle('bad',!!bad)}
 function setDate(p,v){
@@ -466,12 +469,12 @@ function renderSahl(){
 }
 function renderCert(){
   const name=val('f-cname');setV('c-name',name);setV('r-name',name);
-  setV('c-nat',val('f-cnat'));
+  setV('c-nat',val('f-cnat'));fitW('c-nat');
   const cv=onlyD($('f-cciv').value);boxes('c-civ',cv);lenHint('h-cciv',cv,12,'الرقم المدني');
   const q1=setDate('c-q',$('f-cq').value),q2=setDate('r-q',$('f-cq').value);hint('h-cq',q1.bad?YEARS:'',q1.bad);
   for(const p of['c-','r-']){
     setV(p+'case',dg(onlyD($('f-ccase').value)));setV(p+'cy',dg($('f-ccy').value));
-    setV(p+'mn',dg(onlyD($('f-cmn').value)));setV(p+'my',dg($('f-cmy').value));
+    setV(p+'mn',dg(onlyD($('f-cmn').value)));setV(p+'my',dg($('f-cmy').value));fitW(p+'case');fitW(p+'mn');
     setV(p+'mk',val('f-cmk'));
   }
   const au=onlyD($('f-cauto').value);boxes('r-auto',au);lenHint('h-cauto',au,9,'الرقم الآلي');
