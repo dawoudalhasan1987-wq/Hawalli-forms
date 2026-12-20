@@ -127,6 +127,9 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 .chip input{position:absolute;opacity:0;inset:0;margin:0}
 .chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--fld);font:700 15px 'CA','CL',sans-serif;cursor:pointer}
 .chip input:checked+span{background:var(--acc);color:var(--acci);border-color:var(--acc)}
+.tsub{font-size:13px;font-weight:400;color:var(--mut,#666);margin:6px 0 4px}
+.tc span{min-width:52px;justify-content:center;font-size:17px}
+.lsm input{max-width:140px}
 .pv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 .pvh{display:flex;justify-content:space-between;align-items:center;font:800 17px 'CA','CL',sans-serif;padding:2px 4px 10px}
 .pvh small{font:500 13px 'PA','PL',sans-serif;color:var(--mut)}
@@ -217,7 +220,13 @@ button[disabled]{opacity:.55}
   <legend>لجلسة التحقيق</legend>
   <label class="l">تاريخ الجلسة<input type="date" id="f-sdate"></label>
   <div class="hint" id="h-sdate">يُكتب اسم اليوم والتاريخ في النموذج تلقائيًا.</div>
-  <label class="l">الساعة<input type="time" id="f-time" step="300"></label>
+  <div class="l" id="tim-l">الساعة
+   <div class="tsub">الساعة</div>
+   <div class="chips" role="radiogroup" aria-label="الساعة" id="th-g"><label class="chip tc"><input type="radio" name="th" id="th8" value="8"><span data-n="8">8</span></label><label class="chip tc"><input type="radio" name="th" id="th9" value="9"><span data-n="9">9</span></label><label class="chip tc"><input type="radio" name="th" id="th10" value="10"><span data-n="10">10</span></label><label class="chip tc"><input type="radio" name="th" id="th11" value="11"><span data-n="11">11</span></label><label class="chip tc"><input type="radio" name="th" id="th12" value="12"><span data-n="12">12</span></label></div>
+   <div class="tsub">الدقيقة</div>
+   <div class="chips" role="radiogroup" aria-label="الدقيقة" id="tm-g"><label class="chip tc"><input type="radio" name="tm" id="tm00" value="00"><span data-n="00">00</span></label><label class="chip tc"><input type="radio" name="tm" id="tm15" value="15"><span data-n="15">15</span></label><label class="chip tc"><input type="radio" name="tm" id="tm30" value="30"><span data-n="30">30</span></label><label class="chip tc"><input type="radio" name="tm" id="tm45" value="45"><span data-n="45">45</span></label></div>
+  </div>
+  <label class="l lsm">وقت آخر (اختياري)<input type="text" id="f-time" inputmode="numeric" placeholder="مثال: ٩:١٠" maxlength="5"></label>
   <div class="hint" id="h-time"></div>
   <div class="two">
    <label class="l">في الدور<input type="text" id="f-floor"></label>
@@ -413,6 +422,15 @@ const YEARS='يطبع النموذج «٢٠٢» قبل خانة السنة، ل�
 const inClaude=!!window.claude;
 const norm=s=>String(s||'').replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[۰-۹]/g,c=>FA.indexOf(c));
 const onlyD=s=>norm(s).replace(/\D/g,'');
+// session time: tapped hour + minute, or a typed time such as ٩:١٠ (the typed one wins)
+function getTime(){
+  const o=norm($('f-time').value).trim();
+  if(o){const m=/^(\d{1,2})\D+(\d{1,2})$/.exec(o)||/^(\d{1,2})(\d{2})$/.exec(o)||/^(\d{1,2})$/.exec(o);
+    if(m){const h=+m[1],mi=+(m[2]||0);if(h<=23&&mi<=59)return[h,String(mi).padStart(2,'0')]}
+    return null}
+  const h=document.querySelector('input[name=th]:checked');if(!h)return null;
+  const mi=document.querySelector('input[name=tm]:checked');return[+h.value,mi?mi.value:'00'];
+}
 const dg=s=>$('n-ar').checked?String(s).replace(/[0-9]/g,c=>AR[c]):String(s);
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -464,10 +482,11 @@ function renderSahl(){
   if(!sd)hint('h-sdate','يُكتب اسم اليوم والتاريخ في النموذج تلقائيًا.');
   else if(b.bad)hint('h-sdate',YEARS,true);
   else hint('h-sdate','يوم '+DAYS[sd.w]+' '+dg(sd.d)+'/'+dg(sd.m)+'/'+dg(sd.y));
-  const t=/^(\d{1,2}):(\d{2})/.exec($('f-time').value);
-  if(t){const h=+t[1];setV('s-hh',dg(h%12||12));setV('s-mm',dg(t[2]));
+  const t=getTime();
+  document.querySelectorAll('.tc span[data-n]').forEach(e=>e.textContent=dg(e.dataset.n));
+  if(t){const h=t[0];setV('s-hh',dg(h%12||12));setV('s-mm',dg(t[1]));
     hint('h-time',h>=12?'يتضمن النموذج كلمة «صباحًا»، والوقت المختار بعد الظهر.':'',h>=12)}
-  else{setV('s-hh','');setV('s-mm','');hint('h-time','')}
+  else{setV('s-hh','');setV('s-mm','');hint('h-time',norm($('f-time').value).trim()?'اكتب الوقت بالشكل ٩:١٠.':'',!!$('f-time').value.trim())}
   setV('s-floor',val('f-floor'));setV('s-off',val('f-off'));
   setV('s-wk',val('f-wk'));
 }
@@ -512,13 +531,15 @@ function render(){
 
 // digits-only fields accept Arabic or English digits
 for(const id of['f-case','f-auto','f-civ','f-ccase','f-cmn','f-cauto','f-cciv'])$(id).addEventListener('input',e=>{const el=e.target,v=onlyD(el.value).slice(0,+el.maxLength);if(el.value!==v)el.value=v});
+$('frm').addEventListener('change',e=>{if(e.target.name==='th'||e.target.name==='tm'){$('f-time').value='';$('th-g').classList.remove('miss')}},true);
+$('f-time').addEventListener('input',()=>{if($('f-time').value.trim())document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false)});
 $('frm').addEventListener('input',render);$('frm').addEventListener('change',render);
 for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('')});
 $('clr').addEventListener('click',()=>{
   const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
     :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-csec'];
   for(const id of ids)$(id).value='';
-  if(cur()==='sahl'){for(let i=1;i<=5;i++)$('r'+i).checked=false;$('f-date').value=today();$('f-cyear').value=new Date().getFullYear()%10}
+  if(cur()==='sahl'){for(let i=1;i<=5;i++)$('r'+i).checked=false;document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false);$('f-date').value=today();$('f-cyear').value=new Date().getFullYear()%10}
   else{$('f-cq').value=today();$('f-ct').value=today();$('f-ccy').value=$('f-cmy').value=new Date().getFullYear()%10}
   render();msg('');
 });
@@ -624,7 +645,7 @@ function missing(){
     dig('f-civ',12,'الرقم المدني');txt('f-nat','الجنسية');
     if(![1,2,3,4,5].some(i=>$('r'+i).checked))L.push(['sifa','بصفته']);
     else if($('r5').checked)txt('f-oth','أخرى');
-    txt('f-sdate','تاريخ الجلسة');txt('f-time','الساعة');txt('f-floor','الدور');txt('f-off','مكتب رقم');txt('f-wk','اسم الوكيل');
+    txt('f-sdate','تاريخ الجلسة');if(!getTime())L.push(['tim','الساعة']);txt('f-floor','الدور');txt('f-off','مكتب رقم');txt('f-wk','اسم الوكيل');
   }else{
     const c=!$('pg-r').checked,r=!$('pg-c').checked;
     txt('f-cname','المدعو / الاسم');
@@ -636,7 +657,7 @@ function missing(){
   }
   return L;
 }
-const fieldEl=id=>id==='sifa'?document.querySelector('[aria-labelledby=sifa-l]'):$(id);
+const fieldEl=id=>id==='sifa'?document.querySelector('[aria-labelledby=sifa-l]'):id==='tim'?$('th-g'):$(id);
 let pending=null;
 function guard(run){
   document.querySelectorAll('.miss').forEach(e=>e.classList.remove('miss'));
@@ -648,7 +669,7 @@ function guard(run){
   pending=run;$('dlg').hidden=false;$('dlg-back').focus();
 }
 function closeDlg(){$('dlg').hidden=true}
-function goTo(id){const e=fieldEl(id);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});const f=id==='sifa'?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
+function goTo(id){const e=fieldEl(id);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});const f=(id==='sifa'||id==='tim')?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
 $('dlg-back').addEventListener('click',()=>{const L=missing();closeDlg();if(L[0])goTo(L[0][0])});
 $('dlg-go').addEventListener('click',()=>{closeDlg();const r=pending;pending=null;if(r)r()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
