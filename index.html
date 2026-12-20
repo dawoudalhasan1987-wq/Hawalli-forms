@@ -132,10 +132,21 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 #msg.bad{color:var(--warn)}
 .clr{justify-self:start;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font:700 15px 'CA','CL',sans-serif;cursor:pointer}
 button[disabled]{opacity:.55}
+.miss{border-color:var(--warn)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 35%,transparent)}
+.chips.miss{border:2px solid var(--warn);border-radius:14px;padding:6px}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg-c{background:var(--card);color:var(--ink);border-radius:16px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px;display:grid;gap:12px}
+.dlg-c h2{margin:0;font:800 22px 'CA','CL',sans-serif}
+.dlg-c .hint{margin:0}
+.dlg-l{display:flex;flex-wrap:wrap;gap:8px}
+.dlg-l button{min-height:44px;border:1px solid var(--warn);color:var(--warn);background:transparent;border-radius:999px;padding:6px 14px;font:700 15px 'CA','CL',sans-serif;cursor:pointer}
+.dlg-b{display:flex;gap:10px}
+.dlg-b button{flex:1;min-height:48px;border-radius:12px;font:800 17px 'CA','CL',sans-serif;cursor:pointer;border:1px solid var(--acc)}
+#dlg-back{background:var(--acc);color:var(--acci)}#dlg-go{background:transparent;color:var(--ink)}
 @page{size:A4;margin:0}
 @media print{
  html,body{background:#fff!important;padding:0!important;margin:0!important}
- .hd,.bar,.panel,.pvh{display:none!important}
+ .hd,.bar,.panel,.pvh,.dlg{display:none!important}
  .wrap{display:block;padding:0;margin:0;max-width:none}
  .pv{border:0;padding:0;background:none;position:static}
  .pv[hidden],.stage[hidden]{display:none!important}
@@ -149,7 +160,6 @@ button[disabled]{opacity:.55}
 <body>
 <header class="hd">
  <h1>تعبئة نماذج نيابة حولي</h1>
- <p>اختر النموذج واكتب البيانات، وتظهر فيه مباشرة. كل شيء يبقى على جهازك، ولا يُرسل أي شيء.</p>
  <div class="fm" role="radiogroup" aria-label="النموذج">
   <label class="chip"><input type="radio" name="fm" id="fm-sahl" checked><span>نموذج سهل</span></label>
   <label class="chip"><input type="radio" name="fm" id="fm-cert"><span>شهادة لمن يهمه الأمر</span></label>
@@ -367,6 +377,15 @@ button[disabled]{opacity:.55}
 </section>
 </main>
 
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+ <div class="dlg-c">
+  <h2 id="dlg-t">خانات فاضية</h2>
+  <p class="hint">هذي الخانات ما تعبّت. اضغط على اسم الخانة وتروح لها.</p>
+  <div class="dlg-l" id="dlg-l"></div>
+  <div class="dlg-b"><button type="button" id="dlg-back">أرجع أعبّيها</button><button type="button" id="dlg-go">أكمل كذا</button></div>
+ </div>
+</div>
+
 <div class="bar">
  <button type="button" id="pdf">تنزيل PDF</button>
  <button type="button" id="prt" hidden>طباعة</button>
@@ -554,7 +573,7 @@ function fname(){
   return k+(c?'_'+c+'-202'+$('f-ccy').value:'')+bw+'.pdf';
 }
 let dlP=inClaude?window.claude.use('downloads').catch(()=>null):null;
-$('pdf').addEventListener('click',async()=>{
+async function doPdf(){
   const btn=$('pdf');btn.disabled=true;msg('جاري تجهيز الملف…');
   try{
     const name=fname();
@@ -572,8 +591,49 @@ $('pdf').addEventListener('click',async()=>{
       setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msg('تم تجهيز الملف.');
     }
   }finally{btn.disabled=false}
-});
-if(!inClaude){$('prt').hidden=false;$('prt').addEventListener('click',()=>window.print())}
+}
+// ---- warn about empty fields before output (signatures, an unticked «أخرى» and unused «مقيدة ضد» lines are not checked) ----
+function missing(){
+  const L=[],dig=(id,n,lab)=>{const v=onlyD($(id).value);if(!v)L.push([id,lab]);else if(v.length!==n)L.push([id,lab+' (ناقص)'])},
+    txt=(id,lab)=>{if(!$(id).value.trim())L.push([id,lab])};
+  if(cur()==='sahl'){
+    txt('f-date','التاريخ');txt('f-case','رقم القضية');dig('f-auto',9,'الرقم الآلي');txt('f-name','يُطلب');
+    dig('f-civ',12,'الرقم المدني');txt('f-nat','الجنسية');
+    if(![1,2,3,4,5].some(i=>$('r'+i).checked))L.push(['sifa','بصفته']);
+    else if($('r5').checked)txt('f-oth','أخرى');
+    txt('f-sdate','تاريخ الجلسة');txt('f-time','الساعة');txt('f-floor','الدور');txt('f-off','مكتب رقم');txt('f-wk','اسم الوكيل');
+  }else{
+    const c=!$('pg-r').checked,r=!$('pg-c').checked;
+    txt('f-cname','المدعو / الاسم');
+    if(c){txt('f-cnat','الجنسية');dig('f-cciv',12,'البطاقة المدنية')}
+    txt('f-cq','تاريخ الطلب');txt('f-ccase','رقم القضية');txt('f-cmn','والمقيدة برقم');txt('f-cmk','المخفر');
+    if(r)dig('f-cauto',9,'الرقم الآلي');
+    if(c){txt('f-cag','مقيدة ضد');txt('f-csec','أمين سر تحقيق')}
+    txt('f-ct','تحريراً في');
+  }
+  return L;
+}
+const fieldEl=id=>id==='sifa'?document.querySelector('[aria-labelledby=sifa-l]'):$(id);
+let pending=null;
+function guard(run){
+  document.querySelectorAll('.miss').forEach(e=>e.classList.remove('miss'));
+  const L=missing();
+  if(!L.length){run();return}
+  for(const[id]of L)fieldEl(id)?.classList.add('miss');
+  const box=$('dlg-l');box.textContent='';
+  for(const[id,lab]of L){const b=document.createElement('button');b.type='button';b.textContent=lab;b.addEventListener('click',()=>{closeDlg();goTo(id)});box.append(b)}
+  pending=run;$('dlg').hidden=false;$('dlg-back').focus();
+}
+function closeDlg(){$('dlg').hidden=true}
+function goTo(id){const e=fieldEl(id);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});const f=id==='sifa'?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
+$('dlg-back').addEventListener('click',()=>{const L=missing();closeDlg();if(L[0])goTo(L[0][0])});
+$('dlg-go').addEventListener('click',()=>{closeDlg();const r=pending;pending=null;if(r)r()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)closeDlg()});
+$('frm').addEventListener('input',e=>{e.target.classList.remove('miss');e.target.closest('.chips')?.classList.remove('miss')});
+$('frm').addEventListener('change',e=>{e.target.closest('.chips')?.classList.remove('miss')});
+$('pdf').addEventListener('click',()=>guard(doPdf));
+if(!inClaude){$('prt').hidden=false;$('prt').addEventListener('click',()=>guard(()=>window.print()))}
 
 // only the prosecutor's name is remembered on this device; no case or person data is stored
 const WK='nnh-wakeel';
