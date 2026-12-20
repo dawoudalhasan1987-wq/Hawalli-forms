@@ -80,6 +80,7 @@
  overflow-wrap:anywhere;color:#1a1a1a;overflow:hidden;padding-top:.9mm}
 .say{font-family:'CA';font-weight:700;font-size:12pt;margin:0 0 3mm}
 .ln.tall{height:10mm}
+.sheet .ln.on{border-bottom-color:transparent}
 .fix.y3{font-family:'CA','CL'}
 .sheet .ln .v.yv{text-align:left;padding:0 0 0 .25mm}
 .lines .ml .lw{word-break:break-all}
@@ -460,7 +461,9 @@ function fitMl(el){
   while(el.scrollHeight>el.clientHeight+1&&fs>10&&n++<30){fs-=.5;el.style.fontSize=fs+'px'}
   return el.scrollHeight<=el.clientHeight+1;
 }
-function setV(id,t){const el=$(id);el.textContent=t||'';fit(el)}
+function setV(id,t){const el=$(id);el.textContent=t||'';fit(el);
+  // a filled blank prints without its dotted writing line; an empty one keeps it (signature lines always stay)
+  const ln=el.parentElement;if(ln&&ln.classList.contains('ln')&&!el.classList.contains('vn'))ln.classList.toggle('on',!!el.textContent)}
 // certificate and request: a filled inline blank shrinks to its text, an empty one keeps the printed line
 function fitW(id){const v=$(id),ln=v.parentElement;if(ln.dataset.w===undefined)ln.dataset.w=ln.style.width;
   if(v.textContent){v.style.fontSize='';v.style.right='auto';const w=v.offsetWidth;v.style.right='';ln.style.width=Math.max(w+8,20)+'px'}else ln.style.width=ln.dataset.w}
