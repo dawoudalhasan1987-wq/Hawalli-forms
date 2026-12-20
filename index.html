@@ -208,6 +208,8 @@ button[disabled]{opacity:.55}
  <fieldset data-form="sahl">
   <legend>التوقيع</legend>
   <label class="l">اسم وكيل النيابة<input type="text" id="f-wk" placeholder="يُكتب تحت «وكيل نيابة حولي»"></label>
+  <div class="hint" id="h-wk">يُحفظ الاسم على هذا الجهاز فقط، ويطلع معبّى كل مرة.</div>
+  <button type="button" class="clr" id="wk-clr">مسح الاسم المحفوظ</button>
  </fieldset>
 
  <fieldset data-form="cert">
@@ -481,7 +483,7 @@ for(const id of['f-case','f-auto','f-civ','f-ccase','f-cmn','f-cauto','f-cciv'])
 $('frm').addEventListener('input',render);$('frm').addEventListener('change',render);
 for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('')});
 $('clr').addEventListener('click',()=>{
-  const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time','f-floor','f-off','f-wk']
+  const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time','f-floor','f-off']
     :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-csec'];
   for(const id of ids)$(id).value='';
   if(cur()==='sahl'){for(let i=1;i<=5;i++)$('r'+i).checked=false;$('f-date').value=today();$('f-cyear').value=new Date().getFullYear()%10}
@@ -573,6 +575,11 @@ $('pdf').addEventListener('click',async()=>{
 });
 if(!inClaude){$('prt').hidden=false;$('prt').addEventListener('click',()=>window.print())}
 
+// only the prosecutor's name is remembered on this device; no case or person data is stored
+const WK='nnh-wakeel';
+try{const v=localStorage.getItem(WK);if(v)$('f-wk').value=v}catch(e){}
+$('f-wk').addEventListener('input',()=>{try{const v=$('f-wk').value.trim();v?localStorage.setItem(WK,v):localStorage.removeItem(WK)}catch(e){}});
+$('wk-clr').addEventListener('click',()=>{try{localStorage.removeItem(WK)}catch(e){}$('f-wk').value='';render();hint('h-wk','تم مسح الاسم المحفوظ.')});
 $('f-date').value=today();$('f-cq').value=today();$('f-ct').value=today();
 for(const id of YS)$(id).value=new Date().getFullYear()%10;
 render();
