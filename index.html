@@ -36,10 +36,10 @@
 .f .ln{flex:1}
 .row{display:flex;gap:6mm;align-items:flex-end;margin-bottom:4mm}
 .row:last-child{margin-bottom:0}
-.cg{display:grid;grid-template-columns:max-content 24mm max-content max-content 1fr;row-gap:4mm;align-items:end;margin-bottom:4mm}
+.cg{display:grid;grid-template-columns:max-content 28mm max-content max-content 1fr;row-gap:4mm;align-items:end;margin-bottom:4mm}
 .cg:last-child{margin-bottom:0}
 .cg .cgt{margin-right:5mm}
-.cg>.ln{width:24mm}
+.cg>.ln{width:28mm!important}
 .datebox{display:flex;justify-content:flex-end;margin:-1mm 0 4mm}
 .datebox .in{border:.4mm solid #2b2b2b;border-radius:1.6mm;padding:1.2mm 4mm;display:flex;align-items:flex-end;gap:1mm;background:#f3f3f3}
 .to{display:flex;justify-content:space-between;align-items:flex-end;font-family:'CA';font-weight:800;font-size:12.6pt;margin-bottom:2mm}
@@ -252,7 +252,7 @@ button[disabled]{opacity:.55}
    <label class="l">والمقيدة برقم (المخفر)<input type="text" class="num" id="f-cmn" inputmode="numeric" maxlength="7"></label>
    <label class="l">السنة<select id="f-cmy" class="yr"></select></label>
   </div>
-  <label class="l">مخفر<input type="text" id="f-cmk" placeholder="اسم المخفر"></label>
+  <label class="l">المخفر<input type="text" id="f-cmk" placeholder="مثال: مخفر حولي"></label>
   <label class="l">الرقم الآلي (9 أرقام، في الطلب)<input type="text" class="num" id="f-cauto" inputmode="numeric" maxlength="9"></label>
   <div class="hint" id="h-cauto"></div>
  </fieldset>
@@ -267,15 +267,15 @@ button[disabled]{opacity:.55}
   <legend>محرر الشهادة</legend>
   <label class="l">أمين سر تحقيق<input type="text" id="f-csec"></label>
   <label class="l">تحريراً في<input type="date" id="f-ct"></label>
-  <div class="hint" id="h-ct">التاريخ نفسه يُكتب في الشهادة وفي «لا مانع» في الطلب.</div>
+  <div class="hint" id="h-ct">التاريخ نفسه يُكتب في «لا مانع» في الطلب وفي الشهادة.</div>
  </fieldset>
 
  <fieldset data-form="cert">
   <legend>الصفحات</legend>
   <div class="chips" role="radiogroup" aria-label="الصفحات">
-   <label class="chip"><input type="radio" name="pg" id="pg-both" checked><span>الشهادة والطلب</span></label>
-   <label class="chip"><input type="radio" name="pg" id="pg-c"><span>الشهادة فقط</span></label>
+   <label class="chip"><input type="radio" name="pg" id="pg-both" checked><span>الطلب والشهادة</span></label>
    <label class="chip"><input type="radio" name="pg" id="pg-r"><span>الطلب فقط</span></label>
+   <label class="chip"><input type="radio" name="pg" id="pg-c"><span>الشهادة فقط</span></label>
   </div>
  </fieldset>
 
@@ -332,31 +332,7 @@ button[disabled]{opacity:.55}
 
 <div class="sig"><div class="s">وكيل نيابة حولي<span class="ln"><b class="v vn" id="s-wk"></b></span></div></div></div></div></div>
 </section>
-<section class="pv" data-form="cert" aria-label="معاينة الشهادة والطلب" hidden>
- <div class="pvh" id="pvh-c">الشهادة <small>صفحة A4</small></div>
- <div class="stage" id="st-c"><div class="sheetwrap"><div class="sheet"><div class="top">
-  <div class="ar"><img data-l="pp" src="" alt=""><div><div class="t1">وزارة العدل</div><div class="t2">النيابة العامة</div><div class="t3">نيابة حولي الجزئية</div></div></div>
-  <img class="em" data-l="em" src="" alt="">
-  <div class="en"><b>Ministry of Justice</b><br>Public Prosecution</div>
-</div>
-<div class="ttl"><span>شهادة لمن يهمه الأمر</span></div>
-<div class="box">
- <div class="row"><div class="f" style="flex:1"><span class="lab">بناء على الطلب المقدم من المدعو/</span><span class="ln"><b class="v" id="c-name"></b></span></div></div>
- <div class="row"><div class="f" style="flex:none"><span class="ln" style="width:40mm;flex:none"><b class="v" id="c-nat"></b></span><span class="fix" style="margin-right:1.6mm">الجنسية،</span></div><div class="g2"><span class="lab">بطاقة مدنية:</span><span class="bx" id="c-civ"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
- <div class="row"><div class="f" style="flex:none"><span class="lab">بتاريخ:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-qd"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-qm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-qy"></b></span></span></span></div><span class="fix">بشأن طلب تزويده بشهادة لمن يهمه الأمر</span></div>
-</div>
-<div class="box w">
- <div class="cg"><span class="lab">في القضية رقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="c-case"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-cy"></b></span></span><span class="fix cgt">حصر حولي</span><span class="lab">والمقيدة برقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="c-mn"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-my"></b></span></span><div class="f cgt"><span class="lab">مخفر:</span><span class="ln"><b class="v" id="c-mk"></b></span></div></div>
- 
-</div>
-<div class="sec">وبعد الاطلاع على ملف القضية المذكورة تبين أنها مقيدة ضد:</div>
-<div class="box w"><div class="lines"><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><div class="ml" id="c-ag"></div></div></div>
-<p class="para">هذا ومازالت القضية رهن التحقيق، وقد أعطيت له هذه الشهادة بناء على طلبه وبعد استيفاء الرسم المقرر ودون أدنى مسئوليه اتجاه الغير.</p>
-<div class="box w">
- <div class="row"><span class="lab" style="margin-left:4mm">محرر الشهادة:</span><div class="f" style="flex:1"><span class="lab">أمين سر تحقيق/</span><span class="ln"><b class="v" id="c-sec"></b></span></div></div>
- <div class="row"><div class="f" style="flex:none"><span class="lab">تحريراً في:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-td"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-tm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-ty"></b></span></span></span></div><div class="f" style="flex:1"><span class="lab">توقيع وكيل النيابة/</span><span class="ln tall"></span></div></div>
- <div class="row"><span class="fix" style="margin-left:2mm">(لا مانع من الطباعة)</span><div class="f" style="flex:1"><span class="lab">رئيس القلم/</span><span class="ln tall"></span></div></div>
-</div></div></div></div>
+<section class="pv" data-form="cert" aria-label="معاينة الطلب والشهادة" hidden>
  <div class="pvh" id="pvh-r">الطلب <small>صفحة A4</small></div>
  <div class="stage" id="st-r"><div class="sheetwrap"><div class="sheet"><div class="top">
   <div class="ar"><img data-l="pp" src="" alt=""><div><div class="t1">وزارة العدل</div><div class="t2">النيابة العامة</div><div class="t3">نيابة حولي الجزئية</div></div></div>
@@ -367,7 +343,7 @@ button[disabled]{opacity:.55}
 <div class="greet">تحية طيبة وبعد،،،</div>
 <div class="box">
  <div class="row"><span class="fix">أرجو التكرم من سيادتكم بإعطائي شهادة لمن يهمه الأمر</span></div>
- <div class="cg"><span class="lab">في القضية رقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="r-case"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="r-cy"></b></span></span><span class="fix cgt">حصر حولي</span><span class="lab">والمقيدة برقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="r-mn"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="r-my"></b></span></span><div class="f cgt"><span class="lab">مخفر:</span><span class="ln"><b class="v" id="r-mk"></b></span></div></div>
+ <div class="cg"><span class="lab">في القضية رقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="r-case"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="r-cy"></b></span></span><span class="fix cgt">حصر حولي</span><span class="lab">والمقيدة برقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="r-mn"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="r-my"></b></span></span><div class="f cgt"><span class="ln"><b class="v" id="r-mk"></b></span></div></div>
  
  <div class="row"><div class="g2"><span class="lab">الرقم الآلي:</span><span class="bx md" id="r-auto"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
 </div>
@@ -383,6 +359,30 @@ button[disabled]{opacity:.55}
 <div class="box w">
  <div class="row"><div class="f" style="flex:1"><span class="lab">توقيع وكيل النيابة/</span><span class="ln tall"></span></div></div>
  <div class="row"><div class="f" style="flex:none"><span class="lab">تحريراً في:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="r-td"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="r-tm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="r-ty"></b></span></span></span></div></div>
+</div></div></div></div>
+ <div class="pvh" id="pvh-c">الشهادة <small>صفحة A4</small></div>
+ <div class="stage" id="st-c"><div class="sheetwrap"><div class="sheet"><div class="top">
+  <div class="ar"><img data-l="pp" src="" alt=""><div><div class="t1">وزارة العدل</div><div class="t2">النيابة العامة</div><div class="t3">نيابة حولي الجزئية</div></div></div>
+  <img class="em" data-l="em" src="" alt="">
+  <div class="en"><b>Ministry of Justice</b><br>Public Prosecution</div>
+</div>
+<div class="ttl"><span>شهادة لمن يهمه الأمر</span></div>
+<div class="box">
+ <div class="row"><div class="f" style="flex:1"><span class="lab">بناء على الطلب المقدم من المدعو/</span><span class="ln"><b class="v" id="c-name"></b></span></div></div>
+ <div class="row"><div class="f" style="flex:none"><span class="ln" style="width:40mm;flex:none"><b class="v" id="c-nat"></b></span><span class="fix" style="margin-right:1.6mm">الجنسية،</span></div><div class="g2"><span class="lab">بطاقة مدنية:</span><span class="bx" id="c-civ"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
+ <div class="row"><div class="f" style="flex:none"><span class="lab">بتاريخ:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-qd"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-qm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-qy"></b></span></span></span></div><span class="fix">بشأن طلب تزويده بشهادة لمن يهمه الأمر</span></div>
+</div>
+<div class="box w">
+ <div class="cg"><span class="lab">في القضية رقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="c-case"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-cy"></b></span></span><span class="fix cgt">حصر حولي</span><span class="lab">والمقيدة برقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="c-mn"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-my"></b></span></span><div class="f cgt"><span class="ln"><b class="v" id="c-mk"></b></span></div></div>
+ 
+</div>
+<div class="sec">وبعد الاطلاع على ملف القضية المذكورة تبين أنها مقيدة ضد:</div>
+<div class="box w"><div class="lines"><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><div class="ml" id="c-ag"></div></div></div>
+<p class="para">هذا ومازالت القضية رهن التحقيق، وقد أعطيت له هذه الشهادة بناء على طلبه وبعد استيفاء الرسم المقرر ودون أدنى مسئوليه اتجاه الغير.</p>
+<div class="box w">
+ <div class="row"><span class="lab" style="margin-left:4mm">محرر الشهادة:</span><div class="f" style="flex:1"><span class="lab">أمين سر تحقيق/</span><span class="ln"><b class="v" id="c-sec"></b></span></div></div>
+ <div class="row"><div class="f" style="flex:none"><span class="lab">تحريراً في:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-td"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-tm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-ty"></b></span></span></span></div><div class="f" style="flex:1"><span class="lab">توقيع وكيل النيابة/</span><span class="ln tall"></span></div></div>
+ <div class="row"><span class="fix" style="margin-left:2mm">(لا مانع من الطباعة)</span><div class="f" style="flex:1"><span class="lab">رئيس القلم/</span><span class="ln tall"></span></div></div>
 </div></div></div></div>
 </section>
 </main>
@@ -489,11 +489,11 @@ function renderCert(){
   hint('h-cag',fits?'':'النص أطول من الأسطر المتاحة في الشهادة، ولن يظهر الجزء الزائد. يُرجى اختصاره.',!fits);
   setV('c-sec',val('f-csec'));
   const t1=setDate('c-t',$('f-ct').value);setDate('r-t',$('f-ct').value);
-  hint('h-ct',t1.bad?YEARS:'التاريخ نفسه يُكتب في الشهادة وفي «لا مانع» في الطلب.',t1.bad);
+  hint('h-ct',t1.bad?YEARS:'التاريخ نفسه يُكتب في «لا مانع» في الطلب وفي الشهادة.',t1.bad);
 }
 function pages(){
   if(cur()==='sahl')return[$('st-s')];
-  return $('pg-c').checked?[$('st-c')]:$('pg-r').checked?[$('st-r')]:[$('st-c'),$('st-r')];
+  return $('pg-c').checked?[$('st-c')]:$('pg-r').checked?[$('st-r')]:[$('st-r'),$('st-c')];
 }
 function layout(){
   const f=cur();
@@ -582,7 +582,7 @@ function pdfFrom(js){
 function fname(){
   const bw=$('v-bw').checked?'_أبيض_وأسود':'';
   if(cur()==='sahl'){const c=onlyD($('f-case').value);return 'نموذج_سهل'+(c?'_'+c+'-202'+$('f-cyear').value:'')+bw+'.pdf'}
-  const c=onlyD($('f-ccase').value),k=$('pg-c').checked?'شهادة_لمن_يهمه_الأمر':$('pg-r').checked?'طلب_شهادة_لمن_يهمه_الأمر':'شهادة_وطلب_لمن_يهمه_الأمر';
+  const c=onlyD($('f-ccase').value),k=$('pg-c').checked?'شهادة_لمن_يهمه_الأمر':$('pg-r').checked?'طلب_شهادة_لمن_يهمه_الأمر':'طلب_وشهادة_لمن_يهمه_الأمر';
   return k+(c?'_'+c+'-202'+$('f-ccy').value:'')+bw+'.pdf';
 }
 let dlP=inClaude?window.claude.use('downloads').catch(()=>null):null;
