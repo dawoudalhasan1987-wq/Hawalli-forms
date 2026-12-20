@@ -226,7 +226,7 @@ button[disabled]{opacity:.55}
    <div class="tsub">الدقيقة</div>
    <div class="chips" role="radiogroup" aria-label="الدقيقة" id="tm-g"><label class="chip tc"><input type="radio" name="tm" id="tm00" value="00"><span data-n="00">00</span></label><label class="chip tc"><input type="radio" name="tm" id="tm15" value="15"><span data-n="15">15</span></label><label class="chip tc"><input type="radio" name="tm" id="tm30" value="30"><span data-n="30">30</span></label><label class="chip tc"><input type="radio" name="tm" id="tm45" value="45"><span data-n="45">45</span></label></div>
   </div>
-  <label class="l lsm">وقت آخر (اختياري)<input type="text" id="f-time" inputmode="numeric" placeholder="مثال: ٩:١٠" maxlength="5"></label>
+  <label class="l lsm">وقت آخر (اختياري)<input type="text" id="f-time" inputmode="numeric" placeholder="مثال: ٩:١٠ أو ١:٣٠ م" maxlength="12"></label>
   <div class="hint" id="h-time"></div>
   <div class="two">
    <label class="l">في الدور<input type="text" id="f-floor"></label>
@@ -331,7 +331,7 @@ button[disabled]{opacity:.55}
 <div class="sec">لجلسة التحقيق</div>
 <div class="box w">
  <div class="row"><div class="f" style="flex:1"><span class="lab">المقرر انعقادها في يوم:</span><span class="ln"><b class="v" id="s-day"></b></span></div><div class="f" style="flex:none"><span class="lab">الموافق:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="s-bd"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="s-bm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="s-by"></b></span></span></span></div></div>
- <div class="row"><div class="f" style="flex:none"><span class="lab">الساعة:</span><span class="ltr"><span class="ln" style="width:10mm;flex:none"><b class="v" id="s-hh"></b></span><span class="fix">&nbsp;:&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="s-mm"></b></span></span><span class="fix" style="margin-right:2mm">صباحًا</span></div></div>
+ <div class="row"><div class="f" style="flex:none"><span class="lab">الساعة:</span><span class="ltr"><span class="ln" style="width:10mm;flex:none"><b class="v" id="s-hh"></b></span><span class="fix">&nbsp;:&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="s-mm"></b></span></span><span class="fix" id="s-per" style="margin-right:2mm">صباحًا</span></div></div>
  <div class="row"><span class="fix">بمقر نيابة حولي الكائن بمجمع محاكم حولي الجديد</span></div>
  <div class="row"><div class="f" style="flex:1"><span class="lab">في الدور:</span><span class="ln"><b class="v" id="s-floor"></b></span></div><div class="f" style="flex:1"><span class="lab">مكتب رقم:</span><span class="ln"><b class="v" id="s-off"></b></span></div></div>
 </div>
@@ -424,9 +424,16 @@ const norm=s=>String(s||'').replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[۰-۹
 const onlyD=s=>norm(s).replace(/\D/g,'');
 // session time: tapped hour + minute, or a typed time such as ٩:١٠ (the typed one wins)
 function getTime(){
-  const o=norm($('f-time').value).trim();
+  let o=norm($('f-time').value).trim().toLowerCase(),ap='';
+  // 12-hour marks: م / مساءً / pm = afternoon, ص / صباحًا / am = morning, ظهرًا = noon
+  const sm=/\s*(مساء[ًا]*|م|pm|p|ظهر[ًا]*|ظ|صباح[ًا]*|ص|am|a)\.?$/.exec(o);
+  if(sm){ap=/^(م|مساء|pm|p|ظ|ظهر)/.test(sm[1])?'p':'a';o=o.slice(0,sm.index).trim()}
   if(o){const m=/^(\d{1,2})\D+(\d{1,2})$/.exec(o)||/^(\d{1,2})(\d{2})$/.exec(o)||/^(\d{1,2})$/.exec(o);
-    if(m){const h=+m[1],mi=+(m[2]||0);if(h<=23&&mi<=59)return[h,String(mi).padStart(2,'0')]}
+    if(m){let h=+m[1];const mi=+(m[2]||0);
+      if(ap&&(h<1||h>12))return null;
+      if(ap==='p'&&h<12)h+=12;else if(ap==='a'&&h===12)h=0;
+      else if(!ap&&h>=1&&h<=6)h+=12; // a bare 1–6 is an afternoon session time
+      if(h<=23&&mi<=59)return[h,String(mi).padStart(2,'0')]}
     return null}
   const h=document.querySelector('input[name=th]:checked');if(!h)return null;
   const mi=document.querySelector('input[name=tm]:checked');return[+h.value,mi?mi.value:'00'];
@@ -485,8 +492,8 @@ function renderSahl(){
   const t=getTime();
   document.querySelectorAll('.tc span[data-n]').forEach(e=>e.textContent=dg(e.dataset.n));
   if(t){const h=t[0];setV('s-hh',dg(h%12||12));setV('s-mm',dg(t[1]));
-    hint('h-time',h>=12?'يتضمن النموذج كلمة «صباحًا»، والوقت المختار بعد الظهر.':'',h>=12)}
-  else{setV('s-hh','');setV('s-mm','');hint('h-time',norm($('f-time').value).trim()?'اكتب الوقت بالشكل ٩:١٠.':'',!!$('f-time').value.trim())}
+    $('s-per').textContent=h<12?'صباحًا':h===12?'ظهرًا':'مساءً';hint('h-time','')}
+  else{setV('s-hh','');setV('s-mm','');$('s-per').textContent='صباحًا';hint('h-time',norm($('f-time').value).trim()?'اكتب الوقت بالشكل ٩:١٠ أو ١٥:٠٠ أو ٣:٠٠ م.':'',!!$('f-time').value.trim())}
   setV('s-floor',val('f-floor'));setV('s-off',val('f-off'));
   setV('s-wk',val('f-wk'));
 }
