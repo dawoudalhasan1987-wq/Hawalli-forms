@@ -91,10 +91,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'PA','PL',sys
 .hd h1{margin:0;font:800 30px/1.1 'CA','CL',sans-serif}
 .hd p{margin:6px 0 0;color:#d6d6d6;font-size:15px}
 .wrap{max-width:1240px;margin:0 auto;padding:14px 12px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:980px){.wrap{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.pv{position:sticky;top:12px}}
+@media(min-width:980px){
+ .wrap{max-width:1600px;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+ .pv{position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto}
+ .pv .stage{width:calc((100vh - 175px) * .7071);min-width:300px;cursor:zoom-in}
+}
+.zoom{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);overflow:auto;cursor:zoom-out;padding:24px 0}
+.zoom .sheetwrap{position:static;transform:none;margin:0 auto;box-shadow:0 4px 30px rgba(0,0,0,.4)}
 .panel{display:grid;gap:12px}
 fieldset{margin:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px 14px;display:grid;gap:12px}
-legend{font:800 18px/1.2 'CA','CL',sans-serif;padding:0 6px;display:flex;align-items:center;gap:8px}
+legend{float:right;width:100%;margin:0;font:800 18px/1.2 'CA','CL',sans-serif;padding:0;display:flex;align-items:center;gap:8px}
 legend:before{content:"";width:5px;height:18px;border-radius:2px;background:var(--acc)}
 [hidden]{display:none!important}
 .l{display:grid;gap:5px;font:700 15px/1.3 'CA','CL',sans-serif}
@@ -146,7 +152,7 @@ button[disabled]{opacity:.55}
 @page{size:A4;margin:0}
 @media print{
  html,body{background:#fff!important;padding:0!important;margin:0!important}
- .hd,.bar,.panel,.pvh,.dlg{display:none!important}
+ .hd,.bar,.panel,.pvh,.dlg,.zoom{display:none!important}
  .wrap{display:block;padding:0;margin:0;max-width:none}
  .pv{border:0;padding:0;background:none;position:static}
  .pv[hidden],.stage[hidden]{display:none!important}
@@ -592,6 +598,16 @@ async function doPdf(){
     }
   }finally{btn.disabled=false}
 }
+// ---- desktop: click the small preview to see the sheet at full size; click or Esc closes ----
+const wide=window.matchMedia?matchMedia('(min-width:980px)'):{matches:false};
+function closeZoom(){document.querySelector('.zoom')?.remove()}
+document.querySelectorAll('.stage').forEach(st=>st.addEventListener('click',()=>{
+  if(!wide.matches)return;
+  const z=document.createElement('div');z.className='zoom';const c=st.firstElementChild.cloneNode(true);c.removeAttribute('style');z.append(c);
+  z.addEventListener('click',closeZoom);document.body.append(z);
+}));
+addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
+wide.addEventListener?.('change',()=>{closeZoom();scaleAll()});
 // ---- warn about empty fields before output (signatures, an unticked «أخرى» and unused «مقيدة ضد» lines are not checked) ----
 function missing(){
   const L=[],dig=(id,n,lab)=>{const v=onlyD($(id).value);if(!v)L.push([id,lab]);else if(v.length!==n)L.push([id,lab+' (ناقص)'])},
