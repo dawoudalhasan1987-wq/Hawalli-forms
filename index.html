@@ -206,7 +206,7 @@ button[disabled]{opacity:.55}
     <label class="chip"><input type="radio" name="sifa" id="r5"><span>أخرى</span></label>
    </div>
   </div>
-  <label class="l" id="oth-l" hidden>أخرى، اكتبها<input type="text" id="f-oth"></label>
+  <label class="l" id="oth-l" hidden>أخرى (يُرجى التحديد)<input type="text" id="f-oth"></label>
  </fieldset>
 
  <fieldset data-form="sahl">
@@ -224,7 +224,7 @@ button[disabled]{opacity:.55}
  <fieldset data-form="sahl">
   <legend>التوقيع</legend>
   <label class="l">اسم وكيل النيابة<input type="text" id="f-wk" placeholder="يُكتب تحت «وكيل نيابة حولي»"></label>
-  <div class="hint" id="h-wk">اسم الوكيل والدور ورقم المكتب تنحفظ على هذا الجهاز فقط، وتطلع معبّاة كل مرة.</div>
+  <div class="hint" id="h-wk">يُحفظ اسم الوكيل والدور ورقم المكتب على هذا الجهاز فقط، وتظهر معبّأة في كل مرة.</div>
   <button type="button" class="clr" id="wk-clr">مسح البيانات المحفوظة</button>
  </fieldset>
 
@@ -385,10 +385,10 @@ button[disabled]{opacity:.55}
 
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t">
  <div class="dlg-c">
-  <h2 id="dlg-t">خانات فاضية</h2>
-  <p class="hint">هذي الخانات ما تعبّت. اضغط على اسم الخانة وتروح لها.</p>
+  <h2 id="dlg-t">حقول غير مكتملة</h2>
+  <p class="hint">الحقول التالية لم تُعبّأ بعد. اضغط على اسم الحقل للانتقال إليه.</p>
   <div class="dlg-l" id="dlg-l"></div>
-  <div class="dlg-b"><button type="button" id="dlg-back">أرجع أعبّيها</button><button type="button" id="dlg-go">أكمل كذا</button></div>
+  <div class="dlg-b"><button type="button" id="dlg-back">العودة للتعبئة</button><button type="button" id="dlg-go">المتابعة دون تعبئة</button></div>
  </div>
 </div>
 
@@ -405,7 +405,7 @@ const $=i=>document.getElementById(i);
 const AR='٠١٢٣٤٥٦٧٨٩',FA='۰۱۲۳۴۵۶۷۸۹';
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const TICK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.8 4.2" fill="none" stroke="#1a1a1a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const YEARS='النموذج يطبع «٢٠٢» قبل خانة السنة، فلا يتسع إلا لسنوات ٢٠٢٠ إلى ٢٠٢٩.';
+const YEARS='يطبع النموذج «٢٠٢» قبل خانة السنة، لذا لا يتسع إلا للسنوات من ٢٠٢٠ إلى ٢٠٢٩.';
 const inClaude=!!window.claude;
 const norm=s=>String(s||'').replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[۰-۹]/g,c=>FA.indexOf(c));
 const onlyD=s=>norm(s).replace(/\D/g,'');
@@ -439,7 +439,7 @@ function setDate(p,v){
   setV(p+'d',d?dg(d.d):'');setV(p+'m',d?dg(d.m):'');setV(p+'y',ok?dg(d.y%10):'');
   return {d,bad:!!d&&!ok};
 }
-function lenHint(id,s,n,what){hint(id,s&&s.length!==n?what+' '+s.length+' من '+n+'.':'',s&&s.length!==n)}
+function lenHint(id,s,n,what){hint(id,s&&s.length!==n?'عدد الأرقام المُدخلة في '+what+' '+s.length+' من '+n+'.':'',s&&s.length!==n)}
 
 function renderSahl(){
   const a=setDate('s-a',$('f-date').value);hint('h-date',a.bad?YEARS:'',a.bad);
@@ -459,7 +459,7 @@ function renderSahl(){
   else hint('h-sdate','يوم '+DAYS[sd.w]+' '+dg(sd.d)+'/'+dg(sd.m)+'/'+dg(sd.y));
   const t=/^(\d{1,2}):(\d{2})/.exec($('f-time').value);
   if(t){const h=+t[1];setV('s-hh',dg(h%12||12));setV('s-mm',dg(t[2]));
-    hint('h-time',h>=12?'النموذج مكتوب فيه «صباحًا»، والوقت الذي اخترته بعد الظهر.':'',h>=12)}
+    hint('h-time',h>=12?'يتضمن النموذج كلمة «صباحًا»، والوقت المختار بعد الظهر.':'',h>=12)}
   else{setV('s-hh','');setV('s-mm','');hint('h-time','')}
   setV('s-floor',val('f-floor'));setV('s-off',val('f-off'));
   setV('s-wk',val('f-wk'));
@@ -479,7 +479,7 @@ function renderCert(){
   // a very long word (no spaces) is allowed to break at the line end instead of dropping whole to the next line
   for(const tk of $('f-cag').value.replace(/\s+$/,'').split(/(\s+)/)){if(!tk)continue;if(!/\s/.test(tk)&&tk.length>14){const sp=document.createElement('span');sp.className='lw';sp.textContent=tk;ag.append(sp)}else ag.append(document.createTextNode(tk))}
   const fits=fitMl(ag);
-  hint('h-cag',fits?'':'النص أطول من الأسطر المتاحة في الشهادة، والزائد لن يظهر. اختصره قليلًا.',!fits);
+  hint('h-cag',fits?'':'النص أطول من الأسطر المتاحة في الشهادة، ولن يظهر الجزء الزائد. يُرجى اختصاره.',!fits);
   setV('c-sec',val('f-csec'));
   const t1=setDate('c-t',$('f-ct').value);setDate('r-t',$('f-ct').value);
   hint('h-ct',t1.bad?YEARS:'التاريخ نفسه يُكتب في الشهادة وفي «لا مانع» في الطلب.',t1.bad);
@@ -585,13 +585,13 @@ async function doPdf(){
     const name=fname();
     let pdf;
     try{const js=[];for(const st of pages())js.push(await sheetJpeg(st.firstElementChild));pdf=pdfFrom(js)}
-    catch(e){msg('تعذّر رسم النموذج في هذا المتصفح. جرّب زر الطباعة أو متصفحًا آخر.',true);return}
+    catch(e){msg('تعذّر إنشاء النموذج في هذا المتصفح. يُرجى استخدام زر الطباعة أو متصفح آخر.',true);return}
     const blob=new Blob([pdf],{type:'application/pdf'});
     if(inClaude){
       const dl=await dlP;
-      if(!dl){msg('التنزيل غير متاح هنا. افتح الأداة في المتصفح.',true);return}
+      if(!dl){msg('التنزيل غير متاح هنا. يُرجى فتح الأداة في المتصفح.',true);return}
       try{const r=await dl.save({filename:name,data:blob});msg(r&&r.status==='saved'?'تم حفظ الملف.':'')}
-      catch(e){const k=e&&e.code;msg(k==='declined'?'لم يُحفظ الملف.':k==='rate_limited'?'انتظر قليلًا ثم جرّب مرة ثانية.':k==='host_unavailable'?'هذا التطبيق لا يحفظ الملفات. افتح الأداة في المتصفح.':'تعذّر حفظ الملف هنا.',true)}
+      catch(e){const k=e&&e.code;msg(k==='declined'?'لم يُحفظ الملف.':k==='rate_limited'?'يُرجى الانتظار قليلًا ثم إعادة المحاولة.':k==='host_unavailable'?'هذا التطبيق لا يدعم حفظ الملفات. يُرجى فتح الأداة في المتصفح.':'تعذّر حفظ الملف هنا.',true)}
     }else{
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();
       setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msg('تم تجهيز الملف.');
@@ -610,7 +610,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
 wide.addEventListener?.('change',()=>{closeZoom();scaleAll()});
 // ---- warn about empty fields before output (signatures, an unticked «أخرى» and unused «مقيدة ضد» lines are not checked) ----
 function missing(){
-  const L=[],dig=(id,n,lab)=>{const v=onlyD($(id).value);if(!v)L.push([id,lab]);else if(v.length!==n)L.push([id,lab+' (ناقص)'])},
+  const L=[],dig=(id,n,lab)=>{const v=onlyD($(id).value);if(!v)L.push([id,lab]);else if(v.length!==n)L.push([id,lab+' (غير مكتمل)'])},
     txt=(id,lab)=>{if(!$(id).value.trim())L.push([id,lab])};
   if(cur()==='sahl'){
     txt('f-date','التاريخ');txt('f-case','رقم القضية');dig('f-auto',9,'الرقم الآلي');txt('f-name','يُطلب');
