@@ -107,6 +107,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'PA','PL',sys
 fieldset{margin:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px 14px;display:grid;gap:12px}
 legend{float:right;width:100%;margin:0;font:800 18px/1.2 'CA','CL',sans-serif;padding:0;display:flex;align-items:center;gap:8px}
 legend:before{content:"";width:5px;height:18px;border-radius:2px;background:var(--acc)}
+legend .ok{display:none;font:700 13px 'CA','CL',sans-serif;color:#15803d}
+fieldset.done legend .ok{display:inline}
+legend .tg{margin-inline-start:auto;font:600 13px 'CA','CL',sans-serif;color:inherit;background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:32px;cursor:pointer}
+fieldset.fold>*:not(legend){display:none!important}
+fieldset.fold{cursor:pointer;padding-bottom:12px}
 [hidden]{display:none!important}
 .l{display:grid;gap:5px;font:700 15px/1.3 'CA','CL',sans-serif}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -544,6 +549,19 @@ for(const id of['f-case','f-auto','f-civ','f-ccase','f-cmn','f-cauto','f-cciv'])
 $('frm').addEventListener('change',e=>{if(e.target.name==='th'||e.target.name==='tm'){$('f-time').value='';$('th-g').classList.remove('miss')}},true);
 $('f-time').addEventListener('input',()=>{if($('f-time').value.trim())document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false)});
 $('frm').addEventListener('input',render);$('frm').addEventListener('change',render);
+// Enter moves to the next field (not inside the multi-line «مقيدة ضد» box)
+const FLD='input:not([type=radio]):not([type=checkbox]),select,textarea';
+function nextField(from){
+  const all=[...$('frm').querySelectorAll(FLD)].filter(e=>!e.closest('[hidden],fieldset.fold')&&!e.disabled);
+  return all[all.indexOf(from)+1];
+}
+$('frm').querySelectorAll(FLD).forEach(e=>{if(e.tagName!=='TEXTAREA')e.setAttribute('enterkeyhint','next')});
+$('frm').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON')return;
+  if(!e.target.matches(FLD)&&e.target.type!=='radio')return;
+  e.preventDefault();const n=nextField(e.target.type==='radio'?e.target.closest('fieldset').querySelector(FLD)||e.target:e.target);
+  if(n){n.focus();if(n.select&&n.type==='text')n.select()}else e.target.blur();
+});
 for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('')});
 $('clr').addEventListener('click',()=>{
   const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
@@ -551,7 +569,7 @@ $('clr').addEventListener('click',()=>{
   for(const id of ids)$(id).value='';
   if(cur()==='sahl'){for(let i=1;i<=5;i++)$('r'+i).checked=false;document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false);$('f-date').value=today();$('f-cyear').value=new Date().getFullYear()%10}
   else{$('f-cq').value=today();$('f-ct').value=today();$('f-ccy').value=$('f-cmy').value=new Date().getFullYear()%10}
-  render();msg('');
+  render();msg('');FS.forEach(f=>setFold(f,false));markDone();
 });
 
 // preview scale
@@ -667,6 +685,25 @@ function missing(){
   }
   return L;
 }
+// sections: a section folds once all its checked fields are filled and focus leaves it; a tap reopens it
+const CHK=['f-date','f-case','f-auto','f-name','f-civ','f-nat','sifa','f-oth','f-sdate','tim','f-floor','f-off','f-wk',
+  'f-cname','f-cnat','f-cciv','f-cq','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-csec','f-ct'];
+const FS=[...$('frm').querySelectorAll('fieldset')];
+function setFold(fs,on){fs.classList.toggle('fold',on);const b=fs.querySelector('legend .tg');if(b){b.textContent=on?'فتح القسم':'طيّ القسم';b.setAttribute('aria-expanded',String(!on))}}
+function fsDone(fs){
+  const mine=CHK.map(fieldEl).filter(e=>e&&fs.contains(e));if(!mine.length)return false;
+  const miss=missing().map(x=>fieldEl(x[0]));return !miss.some(e=>e&&fs.contains(e));
+}
+function markDone(){for(const fs of FS)fs.classList.toggle('done',fsDone(fs))}
+for(const fs of FS){
+  const lg=fs.querySelector('legend');if(!lg)continue;
+  const ok=document.createElement('span');ok.className='ok';ok.textContent='✓ مكتمل';lg.append(ok);
+  const b=document.createElement('button');b.type='button';b.className='tg';lg.append(b);setFold(fs,false);
+  b.addEventListener('click',e=>{e.stopPropagation();setFold(fs,!fs.classList.contains('fold'));if(fs.classList.contains('fold'))fs.dataset.man='1';else delete fs.dataset.man});
+  fs.addEventListener('click',e=>{if(fs.classList.contains('fold')&&!e.target.closest('.tg')){setFold(fs,false);delete fs.dataset.man;fs.querySelector(FLD)?.focus()}});
+  fs.addEventListener('focusout',()=>setTimeout(()=>{if(!fs.contains(document.activeElement)&&!fs.classList.contains('fold')&&fsDone(fs))setFold(fs,true)},0));
+}
+$('frm').addEventListener('input',markDone);$('frm').addEventListener('change',markDone);
 const fieldEl=id=>id==='sifa'?document.querySelector('[aria-labelledby=sifa-l]'):id==='tim'?$('th-g'):$(id);
 let pending=null;
 function guard(run){
@@ -679,7 +716,7 @@ function guard(run){
   pending=run;$('dlg').hidden=false;$('dlg-back').focus();
 }
 function closeDlg(){$('dlg').hidden=true}
-function goTo(id){const e=fieldEl(id);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});const f=(id==='sifa'||id==='tim')?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
+function goTo(id){const e=fieldEl(id);if(!e)return;const fs=e.closest('fieldset');if(fs)setFold(fs,false);e.scrollIntoView({block:'center',behavior:'smooth'});const f=(id==='sifa'||id==='tim')?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
 $('dlg-back').addEventListener('click',()=>{const L=missing();closeDlg();if(L[0])goTo(L[0][0])});
 $('dlg-go').addEventListener('click',()=>{closeDlg();const r=pending;pending=null;if(r)r()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
@@ -700,6 +737,7 @@ $('wk-clr').addEventListener('click',()=>{for(const[id,k]of Object.entries(KEEP)
 $('f-date').value=today();$('f-cq').value=today();$('f-ct').value=today();
 for(const id of YS)$(id).value=new Date().getFullYear()%10;
 render();
+markDone();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
 window.__sahl={render,pdfFrom};
 }
