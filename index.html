@@ -132,7 +132,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 #msg.bad{color:var(--warn)}
 .clr{justify-self:start;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font:700 15px 'CA','CL',sans-serif;cursor:pointer}
 button[disabled]{opacity:.55}
-@page{size:A4;margin:11mm 13mm 11mm}
+@page{size:A4;margin:0}
 @media print{
  html,body{background:#fff!important;padding:0!important;margin:0!important}
  .hd,.bar,.panel,.pvh{display:none!important}
@@ -140,7 +140,7 @@ button[disabled]{opacity:.55}
  .pv{border:0;padding:0;background:none;position:static}
  .pv[hidden],.stage[hidden]{display:none!important}
  .stage{height:auto!important;overflow:visible;box-shadow:none;border-radius:0}
- .sheetwrap{position:static;transform:none!important;width:auto;height:auto;padding:0;overflow:visible;break-after:page;page-break-after:always}
+ .sheetwrap{position:static;transform:none!important;width:210mm;height:296mm;padding:11mm 13mm;overflow:hidden;box-sizing:border-box;break-after:page;page-break-after:always}
  .stage.last .sheetwrap{break-after:auto;page-break-after:auto}
 }
 @media(prefers-reduced-motion:no-preference){.chip span,.bar button{transition:background .15s,color .15s}}
