@@ -700,8 +700,12 @@ function setDate(p,v){
 }
 function lenHint(id,s,n,what){hint(id,s&&s.length!==n?'عدد الأرقام المُدخلة في '+what+' '+s.length+' من '+n+'.':'',s&&s.length!==n)}
 
+// a form printed with nothing filled keeps its dates blank for handwriting (the date fields still hold today for when data is typed)
+const anyVal=ids=>ids.some(id=>$(id).value.trim());
+const sahlAny=()=>anyVal(['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time'])||!!document.querySelector('input[name=sifa]:checked,input[name=th]:checked,input[name=tm]:checked');
+const certAny=()=>anyVal(['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag']);
 function renderSahl(){
-  const a=setDate('s-a',$('f-date').value);hint('h-date',a.bad?YEARS:'',a.bad);
+  const on=sahlAny(),a=setDate('s-a',on?$('f-date').value:'');hint('h-date',a.bad?YEARS:on?'':'يبقى التاريخ فارغًا في النموذج إلى أن تُعبّأ بيانات أخرى، ليُطبع فارغًا عند الحاجة.',a.bad);
   setV('s-case',dg(onlyD($('f-case').value)));
   setV('s-cy',dg($('f-cyear').value));
   const au=onlyD($('f-auto').value);boxes('s-auto',au);lenHint('h-auto',au,9,'الرقم الآلي');
@@ -728,7 +732,7 @@ function renderCert(){
   const name=val('f-cname');setV('c-name',name);setV('r-name',name);
   setV('c-nat',val('f-cnat'));fitW('c-nat');
   const cv=onlyD($('f-cciv').value);boxes('c-civ',cv);lenHint('h-cciv',cv,12,'الرقم المدني');
-  const q1=setDate('c-q',$('f-cq').value),q2=setDate('r-q',$('f-cq').value);hint('h-cq',q1.bad?YEARS:'',q1.bad);
+  const con=certAny(),q1=setDate('c-q',con?$('f-cq').value:''),q2=setDate('r-q',con?$('f-cq').value:'');hint('h-cq',q1.bad?YEARS:'',q1.bad);
   for(const p of['c-','r-']){
     setV(p+'case',dg(onlyD($('f-ccase').value)));setV(p+'cy',dg($('f-ccy').value));
     setV(p+'mn',dg(onlyD($('f-cmn').value)));setV(p+'my',dg($('f-cmy').value));
@@ -740,7 +744,7 @@ function renderCert(){
   for(const tk of $('f-cag').value.replace(/\s+$/,'').split(/(\s+)/)){if(!tk)continue;if(!/\s/.test(tk)&&tk.length>14){const sp=document.createElement('span');sp.className='lw';sp.textContent=tk;ag.append(sp)}else ag.append(document.createTextNode(tk))}
   const fits=fitMl(ag);
   hint('h-cag',fits?'':'النص أطول من الأسطر المتاحة في الشهادة، ولن يظهر الجزء الزائد. يُرجى اختصاره.',!fits);
-  const t1=setDate('c-t',$('f-ct').value);setDate('r-t',$('f-ct').value);
+  const t1=setDate('c-t',con?$('f-ct').value:'');setDate('r-t',con?$('f-ct').value:'');
   hint('h-ct',t1.bad?YEARS:'التاريخ نفسه يُكتب في «لا مانع» في الطلب وفي الشهادة.',t1.bad);
 }
 // one card's data into #st-l: s='' is the first (or only) card, s='-b' the second card of «بيانات مختلفة لكل بطاقة»
