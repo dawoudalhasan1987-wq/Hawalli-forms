@@ -119,6 +119,10 @@
 .rn td.n,.rn th.n{width:7mm;text-align:center;padding:0}
 .lbot .s{margin-right:auto;width:50mm;text-align:center;font-family:'CA';font-weight:800;font-size:11pt}
 .lbot .s .ln{width:50mm;height:10mm;display:block;margin-top:1mm}
+.sheetwrap.a4two{padding:0!important;position:relative}
+.a4two .half{height:148.5mm;padding:7mm 10mm;box-sizing:border-box;position:relative;overflow:hidden}
+.a4two .cut{position:absolute;left:0;right:0;top:148.5mm;height:0;border-top:.35mm dashed #6a6a6a}
+.a4two .cut svg{position:absolute;left:6mm;top:-2.6mm;width:5.2mm;height:5.2mm;background:#fff}
 .stamp{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%) rotate(-27deg);font-family:'CA';font-weight:800;font-size:112pt;line-height:1.2;
  color:#d3121f;border:1.6mm solid #d3121f;border-radius:6mm;padding:0 9mm;opacity:.34;white-space:nowrap;pointer-events:none}
 </style>
@@ -341,13 +345,19 @@ button[disabled]{opacity:.55}
 
  <fieldset data-form="lbl">
   <legend>البطاقة</legend>
-  <div class="l">مرسلة إلى
+  <div class="l">الطباعة
+   <div class="chips" role="radiogroup" aria-label="الطباعة"><label class="chip"><input type="radio" name="lp" id="lp1" checked><span>بطاقة واحدة (نصف A4)</span></label><label class="chip"><input type="radio" name="lp" id="lp2"><span>بطاقتان على ورقة A4</span></label></div>
+  </div>
+  <div class="l" id="lpair-l" hidden>البطاقتان
+   <div class="chips" role="radiogroup" aria-label="البطاقتان"><label class="chip"><input type="radio" name="lq" id="lq1" checked><span>المدير ثم النائب العام المساعد</span></label><label class="chip"><input type="radio" name="lq" id="lq2"><span>نسختان من البطاقة نفسها</span></label></div>
+  </div>
+  <div class="l" id="lto-l">مرسلة إلى
    <div class="chips" role="radiogroup" aria-label="مرسلة إلى"><label class="chip"><input type="radio" name="lto" id="lt1" checked><span>مدير النيابة</span></label><label class="chip"><input type="radio" name="lto" id="lt2"><span>النائب العام المساعد</span></label></div>
   </div>
   <div class="l">إضافات
    <div class="chips"><label class="chip"><input type="checkbox" id="l-mb"><span>كلمة «محبوس» بالأحمر</span></label><label class="chip"><input type="checkbox" id="l-blank"><span>طباعة فارغة</span></label></div>
   </div>
-  <div class="hint" id="h-lbl">بطاقة بحجم نصف A4 بالعرض. «طباعة فارغة» تُخرجها دون أي بيانات لتُعبّأ باليد.</div>
+  <div class="hint" id="h-lbl">البطاقة بحجم نصف A4 بالعرض، و«بطاقتان» تُخرجهما على ورقة A4 واحدة مع خط قص في المنتصف. «طباعة فارغة» تُخرجها دون أي بيانات لتُعبّأ باليد.</div>
  </fieldset>
 
  <fieldset data-form="lbl" data-nb>
@@ -542,7 +552,7 @@ button[disabled]{opacity:.55}
 </div></div></div></div>
 </section>
 <section class="pv" data-form="lbl" aria-label="معاينة بطاقة التصرف" hidden>
- <div class="pvh">معاينة بطاقة التصرف <small>نصف A4 بالعرض</small></div>
+ <div class="pvh">بطاقة التصرف <small>نصف A4 بالعرض</small></div>
  <div class="stage a5st" id="st-l"><div class="sheetwrap a5"><div class="sheet lbl"><div class="top">
   <div class="ar"><img data-l="pp" src="" alt=""><div><div class="t1">وزارة العدل</div><div class="t2">النيابة العامة</div><div class="t3"><span data-o="full">نيابة حولي الجزئية</span></div></div></div>
   <img class="em" data-l="em" src="" alt="">
@@ -563,6 +573,8 @@ button[disabled]{opacity:.55}
  <div class="s">وكيل النيابة<span class="ln"><b class="v vn" id="l-wk"></b></span></div>
 </div>
 <div class="stamp" id="l-stamp" hidden>محبوس</div></div></div></div>
+ <div class="pvh">بطاقتان على ورقة A4 <small>مع خط قص</small></div>
+ <div class="stage" id="st-l2"><div class="sheetwrap a4two"><div class="half" id="l2-a"></div><div class="cut"><svg viewBox="0 0 24 24" fill="none" stroke="#6a6a6a" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></div><div class="half" id="l2-b"></div></div></div>
 </section>
 </main>
 
@@ -698,7 +710,7 @@ function renderCert(){
 }
 function renderLbl(){
   const bl=$('l-blank').checked,v2=$('lt2').checked,E=x=>bl?'':x;
-  $('l-to1').hidden=v2;$('l-to2').hidden=!v2;$('l-rn').hidden=v2;
+  lblVar(v2);
   $('l-stamp').hidden=!$('l-mb').checked;
   setV('l-case',E(dg(onlyD($('f-lcase').value))));setV('l-cy',E(dg($('f-lcy').value)));
   setV('l-mn',E(dg(onlyD($('f-lmn').value))));setV('l-my',E(dg($('f-lmy').value)));
@@ -707,17 +719,22 @@ function renderLbl(){
   for(let i=1;i<=4;i++){const d=parseD($('f-ld'+i).value);$('l-d'+i).textContent=!bl&&d?dg(d.d)+' / '+dg(d.m)+' / '+dg(d.y):''}
   setV('l-wk',E(val('f-wk')));
   document.querySelectorAll('#st-l [data-n]').forEach(e=>e.textContent=dg(e.dataset.n));
+  // two cards on one A4 sheet: copies of the card above (both kinds, or the chosen kind twice), with a cut line between
+  const two=$('lp2').checked,both=$('lq1').checked;$('lpair-l').hidden=!two;$('lto-l').hidden=two&&both;
+  if(two){const cp=x=>{lblVar(x);const c=$('st-l').querySelector('.sheet').cloneNode(true);c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return c};
+    $('l2-a').replaceChildren(cp(both?false:v2));$('l2-b').replaceChildren(cp(both?true:v2));lblVar(v2)}
 }
+function lblVar(v2){$('l-to1').hidden=v2;$('l-to2').hidden=!v2;$('l-rn').hidden=v2}
 function pages(){
   if(cur()==='sahl')return[$('st-s')];
-  if(cur()==='lbl')return[$('st-l')];
+  if(cur()==='lbl')return $('lp2').checked?[$('st-l2')]:[$('st-l')];
   return $('pg-c').checked?[$('st-c')]:$('pg-r').checked?[$('st-r')]:[$('st-r'),$('st-c')];
 }
 function layout(){
   const f=cur();
   const bl=$('l-blank').checked;
   document.querySelectorAll('[data-form]').forEach(e=>e.hidden=!e.dataset.form.split(' ').includes(f)||(bl&&e.hasAttribute('data-nb')));
-  $('pgsz').textContent=f==='lbl'?'@page{size:210mm 148.5mm;margin:0}':'@page{size:A4;margin:0}';
+  $('pgsz').textContent=f==='lbl'&&!$('lp2').checked?'@page{size:210mm 148.5mm;margin:0}':'@page{size:A4;margin:0}';
   const ps=pages();
   for(const st of document.querySelectorAll('.stage')){const on=ps.includes(st);st.hidden=!on;st.classList.toggle('last',st===ps[ps.length-1]);const h=st.previousElementSibling;if(h&&h.classList.contains('pvh'))h.hidden=!on}
   $('pdf').textContent=(CAN_SHARE?'مشاركة عبر واتساب':'تنزيل PDF')+(ps.length>1?' (صفحتان)':'');
@@ -826,7 +843,7 @@ function pdfFrom(js){
 function fname(){
   const bw=$('v-bw').checked?'_أبيض_وأسود':'';
   if(cur()==='sahl'){const c=onlyD($('f-case').value);return 'نموذج_سهل'+(c?'_'+c+'-202'+$('f-cyear').value:'')+bw+'.pdf'}
-  if(cur()==='lbl'){const bl=$('l-blank').checked,c=bl?'':onlyD($('f-lcase').value);return 'بطاقة_التصرف'+(bl?'_فارغة':'')+(c?'_'+c+'-202'+$('f-lcy').value:'')+($('l-mb').checked?'_محبوس':'')+bw+'.pdf'}
+  if(cur()==='lbl'){const bl=$('l-blank').checked,c=bl?'':onlyD($('f-lcase').value);return 'بطاقة_التصرف'+(bl?'_فارغة':'')+(c?'_'+c+'-202'+$('f-lcy').value:'')+($('l-mb').checked?'_محبوس':'')+($('lp2').checked?'_بطاقتان':'')+bw+'.pdf'}
   const c=onlyD($('f-ccase').value),k=$('pg-c').checked?'شهادة_لمن_يهمه_الأمر':$('pg-r').checked?'طلب_شهادة_لمن_يهمه_الأمر':'طلب_وشهادة_لمن_يهمه_الأمر';
   return k+(c?'_'+c+'-202'+$('f-ccy').value:'')+bw+'.pdf';
 }
@@ -997,7 +1014,7 @@ $('tb-fill').addEventListener('click',()=>setTab('fill'));$('tb-pv').addEventLis
 $('st-next').addEventListener('click',()=>{if(step<steps().length-1){showStep(step+1);scrollTo(0,0)}else setTab('pv')});
 $('st-prev').addEventListener('click',()=>{showStep(step-1);scrollTo(0,0)});
 $('fmt-mob').addEventListener('change',render);
-for(const id of['l-blank','lt1','lt2'])$(id).addEventListener('change',()=>{if(MOB.matches)showStep(step)});
+for(const id of['l-blank','lt1','lt2','lp1','lp2','lq1','lq2'])$(id).addEventListener('change',()=>{if(MOB.matches)showStep(step)});
 function applyMob(){
   const m=MOB.matches,h=document.documentElement;h.classList.toggle('mob',m);
   if(m){if(!h.dataset.tab)setTab('fill');FS.forEach(f=>setFold(f,false));$('fmt-mob').prepend($('fs-fmt'));showStep(step)}
