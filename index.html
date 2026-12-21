@@ -220,10 +220,10 @@ button[disabled]{opacity:.55}
 .mtabs,.prog,.nav,#fmt-mob{display:none}
 .mob .hd{background:#6e1f2e;padding-bottom:0}
 .mob .thm{border-color:rgba(255,255,255,.45)}
-.mob .fm{background:rgba(255,255,255,.14);border-radius:12px;padding:4px;gap:4px;display:grid;grid-template-columns:1fr 1fr}
-.mob .fm .chip{flex:1;min-width:0}
-.mob .fm .chip span{width:100%;justify-content:center;border:0;color:#f3dfe3;min-height:42px;padding:6px 8px;white-space:nowrap}
-.mob .fm .chip input:checked+span{background:#fff;color:#6e1f2e}
+.mob .fm{background:rgba(255,255,255,.12);border-radius:14px;padding:5px;gap:5px;display:flex;flex-wrap:wrap}
+.mob .fm .chip{flex:1 1 calc(50% - 3px);min-width:0}
+.mob .fm .chip span{width:100%;justify-content:center;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#f3dfe3;min-height:44px;padding:5px 6px;border-radius:10px;font-size:15px;line-height:1.25;text-align:center;white-space:normal}
+.mob .fm .chip input:checked+span{background:#fff;color:#6e1f2e;border-color:#fff}
 .mob .mtabs{display:flex;margin:10px -14px 0}
 .mtabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#e8c9cf;font:700 16px 'CA','CL',sans-serif;padding:10px 0 11px;cursor:pointer}
 .mtabs button[aria-selected=true]{color:#fff;border-bottom-color:#d4ab2a}
@@ -289,7 +289,7 @@ button[disabled]{opacity:.55}
  </div>
  <div class="fm" role="radiogroup" aria-label="النموذج">
   <label class="chip"><input type="radio" name="fm" id="fm-sahl" checked><span>نموذج سهل</span></label>
-  <label class="chip"><input type="radio" name="fm" id="fm-cert"><span><b class="lg">شهادة لمن يهمه الأمر</b><b class="sh">الشهادة</b></span></label>
+  <label class="chip"><input type="radio" name="fm" id="fm-cert"><span><b class="lg">شهادة لمن يهمه الأمر</b><b class="sh">شهادة لمن يهمه الأمر</b></span></label>
   <label class="chip"><input type="radio" name="fm" id="fm-lbl"><span>الليبل</span></label>
   <label class="chip"><input type="radio" name="fm" id="fm-att"><span>شهادة حضور</span></label>
  </div>
