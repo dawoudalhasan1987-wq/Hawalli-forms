@@ -330,8 +330,7 @@ button[disabled]{opacity:.55}
  </fieldset>
 
  <fieldset data-form="cert">
-  <legend>محرر الشهادة</legend>
-  <label class="l">أمين سر تحقيق<input type="text" id="f-csec"></label>
+  <legend>تاريخ التحرير</legend>
   <label class="l">تحريراً في<input type="date" id="f-ct"></label>
   <div class="hint" id="h-ct">التاريخ نفسه يُكتب في «لا مانع» في الطلب وفي الشهادة.</div>
  </fieldset>
@@ -447,7 +446,6 @@ button[disabled]{opacity:.55}
 <div class="box w"><div class="lines"><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><div class="ml" id="c-ag"></div></div></div>
 <p class="para">هذا ومازالت القضية رهن التحقيق، وقد أعطيت له هذه الشهادة بناء على طلبه وبعد استيفاء الرسم المقرر ودون أدنى مسئوليه اتجاه الغير.</p>
 <div class="box w">
- <div class="row"><span class="lab" style="margin-left:4mm">محرر الشهادة:</span><div class="f" style="flex:1"><span class="lab">أمين سر تحقيق/</span><span class="ln"><b class="v" id="c-sec"></b></span></div></div>
  <div class="row"><div class="f" style="flex:none"><span class="lab">تحريراً في:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-td"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="c-tm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="c-ty"></b></span></span></span></div><div class="f" style="flex:1"><span class="lab">توقيع وكيل النيابة/</span><span class="ln tall"></span></div></div>
  <div class="row"><span class="fix" style="margin-left:2mm">(لا مانع من الطباعة)</span><div class="f" style="flex:1"><span class="lab">رئيس القلم/</span><span class="ln tall"></span></div></div>
 </div></div></div></div>
@@ -480,6 +478,9 @@ const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء',
 const TICK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.8 4.2" fill="none" stroke="#1a1a1a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const YEARS='يطبع النموذج «٢٠٢» قبل خانة السنة، لذا لا يتسع إلا للسنوات من ٢٠٢٠ إلى ٢٠٢٩.';
 const inClaude=!!window.claude;
+// phones that can share files get a share button (the share sheet opens and WhatsApp is picked there); others download the PDF
+const CAN_SHARE=(()=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
+let readyFile=null;
 const norm=s=>String(s||'').replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[۰-۹]/g,c=>FA.indexOf(c));
 const onlyD=s=>norm(s).replace(/\D/g,'');
 // session time: tapped hour + minute, or a typed time such as ٩:١٠ (the typed one wins)
@@ -575,7 +576,6 @@ function renderCert(){
   for(const tk of $('f-cag').value.replace(/\s+$/,'').split(/(\s+)/)){if(!tk)continue;if(!/\s/.test(tk)&&tk.length>14){const sp=document.createElement('span');sp.className='lw';sp.textContent=tk;ag.append(sp)}else ag.append(document.createTextNode(tk))}
   const fits=fitMl(ag);
   hint('h-cag',fits?'':'النص أطول من الأسطر المتاحة في الشهادة، ولن يظهر الجزء الزائد. يُرجى اختصاره.',!fits);
-  setV('c-sec',val('f-csec'));
   const t1=setDate('c-t',$('f-ct').value);setDate('r-t',$('f-ct').value);
   hint('h-ct',t1.bad?YEARS:'التاريخ نفسه يُكتب في «لا مانع» في الطلب وفي الشهادة.',t1.bad);
 }
@@ -588,10 +588,11 @@ function layout(){
   document.querySelectorAll('[data-form]').forEach(e=>e.hidden=e.dataset.form!==f);
   const ps=pages();
   for(const st of document.querySelectorAll('.stage')){const on=ps.includes(st);st.hidden=!on;st.classList.toggle('last',st===ps[ps.length-1]);const h=st.previousElementSibling;if(h&&h.classList.contains('pvh'))h.hidden=!on}
-  $('pdf').textContent=ps.length>1?'تنزيل PDF (صفحتان)':'تنزيل PDF';
+  $('pdf').textContent=(CAN_SHARE?'مشاركة عبر واتساب':'تنزيل PDF')+(ps.length>1?' (صفحتان)':'');
   scaleAll();
 }
 function render(){
+  readyFile=null;
   const bw=$('v-bw').checked;
   document.querySelectorAll('.sheet .y3').forEach(e=>e.textContent=$('n-en').checked?'202':'٢٠٢');
   document.querySelectorAll('.sheet img[data-l]').forEach(im=>im.src=IMG[bw?'bw':'c'][im.dataset.l]);
@@ -620,7 +621,7 @@ $('frm').addEventListener('keydown',e=>{
 for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('');if(MOB.matches){showStep(0);setTab('fill')}});
 $('clr').addEventListener('click',()=>{
   const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
-    :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-csec'];
+    :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag'];
   for(const id of ids)$(id).value='';
   if(cur()==='sahl'){for(let i=1;i<=5;i++)$('r'+i).checked=false;document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false);$('f-date').value=today();$('f-cyear').value=new Date().getFullYear()%10}
   else{$('f-cq').value=today();$('f-ct').value=today();$('f-ccy').value=$('f-cmy').value=new Date().getFullYear()%10}
@@ -690,7 +691,15 @@ function fname(){
   return k+(c?'_'+c+'-202'+$('f-ccy').value:'')+bw+'.pdf';
 }
 let dlP=inClaude?window.claude.use('downloads').catch(()=>null):null;
+async function sharePdf(file){
+  try{await navigator.share({files:[file],title:file.name});readyFile=null;layout();msg('');return true}
+  catch(e){
+    if(e&&e.name==='AbortError'){readyFile=null;layout();msg('');return true}
+    if(e&&e.name==='NotAllowedError'){readyFile=file;$('pdf').textContent='اضغط للمشاركة';msg('الملف جاهز. اضغط الزر مرة أخرى لفتح قائمة المشاركة.');return true}
+    return false}
+}
 async function doPdf(){
+  if(readyFile){const f=readyFile;if(await sharePdf(f))return}
   const btn=$('pdf');btn.disabled=true;msg('جاري تجهيز الملف…');
   try{
     const name=fname();
@@ -698,6 +707,7 @@ async function doPdf(){
     try{const js=[];for(const st of pages())js.push(await sheetJpeg(st.firstElementChild));pdf=pdfFrom(js)}
     catch(e){msg('تعذّر إنشاء النموذج في هذا المتصفح. يُرجى استخدام زر الطباعة أو متصفح آخر.',true);return}
     const blob=new Blob([pdf],{type:'application/pdf'});
+    if(CAN_SHARE){btn.disabled=false;if(await sharePdf(new File([blob],name,{type:'application/pdf'})))return}
     if(inClaude){
       const dl=await dlP;
       if(!dl){msg('التنزيل غير متاح هنا. يُرجى فتح الأداة في المتصفح.',true);return}
@@ -734,14 +744,14 @@ function missing(){
     if(c){txt('f-cnat','الجنسية');dig('f-cciv',12,'البطاقة المدنية')}
     txt('f-cq','تاريخ الطلب');txt('f-ccase','رقم القضية');txt('f-cmn','والمقيدة برقم');txt('f-cmk','المخفر');
     if(r)dig('f-cauto',9,'الرقم الآلي');
-    if(c){txt('f-cag','مقيدة ضد');txt('f-csec','أمين سر تحقيق')}
+    if(c)txt('f-cag','مقيدة ضد');
     txt('f-ct','تحريراً في');
   }
   return L;
 }
 // sections: a section folds once all its checked fields are filled and focus leaves it; a tap reopens it
 const CHK=['f-date','f-case','f-auto','f-name','f-civ','f-nat','sifa','f-oth','f-sdate','tim','f-floor','f-off','f-wk',
-  'f-cname','f-cnat','f-cciv','f-cq','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-csec','f-ct'];
+  'f-cname','f-cnat','f-cciv','f-cq','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-ct'];
 const FS=[...$('frm').querySelectorAll('fieldset')];
 function setFold(fs,on){fs.classList.toggle('fold',on);const b=fs.querySelector('legend .tg');if(b){b.textContent=on?'فتح القسم':'طيّ القسم';b.setAttribute('aria-expanded',String(!on))}}
 function fsDone(fs){
