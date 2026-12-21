@@ -999,8 +999,15 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)closeDlg()});
 $('frm').addEventListener('input',e=>{e.target.classList.remove('miss');e.target.closest('.chips')?.classList.remove('miss')});
 $('frm').addEventListener('change',e=>{e.target.closest('.chips')?.classList.remove('miss')});
-$('pdf').addEventListener('click',()=>guard(doPdf));
-if(!inClaude){$('prt').hidden=false;$('prt').addEventListener('click',()=>guard(()=>window.print()))}
+// anonymous use counter (hosted copy only): the form's kind, the action and the time, nothing typed in the form.
+// Sent in the background after the output starts; a failure or no connection is ignored and never delays the print.
+function logUse(action){
+  try{if(inClaude||!navigator.onLine||!document.querySelector('form[name="print-log"]'))return;
+    const body=new URLSearchParams({'form-name':'print-log',form_type:{sahl:'نموذج سهل',cert:'الشهادة',lbl:'الليبل'}[cur()],action,ts:new Date().toISOString()});
+    setTimeout(()=>fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),credentials:'same-origin',keepalive:true}).catch(()=>{}),0)}catch(e){}
+}
+$('pdf').addEventListener('click',()=>guard(()=>{if(!readyFile)logUse('PDF');doPdf()}));
+if(!inClaude){$('prt').hidden=false;$('prt').addEventListener('click',()=>guard(()=>{logUse('طباعة');window.print()}))}
 
 // only the prosecutor's name is remembered on this device; no case or person data is stored
 // prosecutor's name, floor and office are remembered on this device; no case or person data is stored
@@ -1084,5 +1091,6 @@ window.__sahl={render,pdfFrom};
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<form name="print-log" data-netlify="true" netlify-honeypot="hp" hidden><input name="form_type"><input name="action"><input name="ts"><input name="hp"></form>
 </body>
 </html>
