@@ -1004,7 +1004,8 @@ $('frm').addEventListener('change',e=>{e.target.closest('.chips')?.classList.rem
 function logUse(action){
   try{if(inClaude||!navigator.onLine||!document.querySelector('form[name="print-log"]'))return;
     const body=new URLSearchParams({'form-name':'print-log',form_type:{sahl:'نموذج سهل',cert:'الشهادة',lbl:'الليبل'}[cur()],action,ts:new Date().toISOString()});
-    setTimeout(()=>fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),credentials:'same-origin',keepalive:true}).catch(()=>{}),0)}catch(e){}
+    // queued by the browser right away, so it still goes out while the phone's print screen is open or after the page closes
+    if(!(navigator.sendBeacon&&navigator.sendBeacon('/',body)))fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),credentials:'same-origin',keepalive:true}).catch(()=>{})}catch(e){}
 }
 $('pdf').addEventListener('click',()=>guard(()=>{if(!readyFile)logUse('PDF');doPdf()}));
 if(!inClaude){$('prt').hidden=false;$('prt').addEventListener('click',()=>guard(()=>{logUse('طباعة');window.print()}))}
