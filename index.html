@@ -260,7 +260,10 @@ button[disabled]{opacity:.55}
 
  <fieldset data-form="sahl">
   <legend>قررنا الآتي</legend>
-  <label class="l">يُطلب/<input type="text" id="f-name" placeholder="الاسم"></label>
+  <div class="l">الصيغة
+   <div class="chips" role="radiogroup" aria-label="الصيغة"><label class="chip"><input type="radio" name="tlb" id="tl1" value="يُطلب" checked><span>يُطلب</span></label><label class="chip"><input type="radio" name="tlb" id="tl2" value="يُكلَّف"><span>يُكلَّف</span></label></div>
+  </div>
+  <label class="l">الاسم<input type="text" id="f-name" placeholder="اسم الشخص المطلوب"></label>
   <label class="l">الرقم المدني (12 رقمًا)<input type="text" class="num" id="f-civ" inputmode="numeric" maxlength="12"></label>
   <div class="hint" id="h-civ"></div>
   <label class="l">الجنسية/<input type="text" id="f-nat" list="nats"></label>
@@ -386,7 +389,7 @@ button[disabled]{opacity:.55}
 
 <div class="sec">قررنا الآتي:</div>
 <div class="box w">
- <div class="row"><div class="f" style="flex:1"><span class="lab">يُطلب/</span><span class="ln"><b class="v" id="s-name"></b></span></div></div>
+ <div class="row"><div class="f" style="flex:1"><span class="lab"><span id="s-tlb">يُطلب</span>/</span><span class="ln"><b class="v" id="s-name"></b></span></div></div>
  <div class="row"><div class="g2"><span class="lab">الرقم المدني:</span><span class="bx lg" id="s-civ"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
  <div class="row"><div class="f" style="flex:1"><span class="lab">الجنسية/</span><span class="ln"><b class="v" id="s-nat"></b></span></div></div>
  <div class="row" style="align-items:center;gap:0"><span class="lab" style="margin-left:4mm">بصفته:</span><span class="tk"><i id="tk1"></i>متهم</span><span class="tk"><i id="tk2"></i>مجني عليه</span><span class="tk"><i id="tk3"></i>مبلّغ</span><span class="tk"><i id="tk4"></i>شاهد</span><span class="tk"><i id="tk5"></i>أخرى:</span><span class="ln" style="flex:1;min-width:20mm"><b class="v" id="s-oth" style="text-align:right;padding-right:1.2mm"></b></span></div>
@@ -606,6 +609,7 @@ function render(){
   const NY=$('f-nyb').value||'حولي';
   document.querySelectorAll('.sheet [data-o]').forEach(e=>{const t=e.dataset.o;e.textContent=t==='full'?'نيابة '+NY+(GOV.includes(NY)?' الجزئية':''):t==='name'?'نيابة '+NY:t==='short'?NY:'بنيابة '+NY});
   setV('s-hq',val('f-hq'));
+  $('s-tlb').textContent=$('tl2').checked?'يُكلَّف':'يُطلب';
   const bw=$('v-bw').checked;
   document.querySelectorAll('.sheet .y3').forEach(e=>e.textContent=$('n-en').checked?'202':'٢٠٢');
   document.querySelectorAll('.sheet img[data-l]').forEach(im=>im.src=IMG[bw?'bw':'c'][im.dataset.l]);
@@ -746,7 +750,7 @@ function missing(){
   const L=[],dig=(id,n,lab)=>{const v=onlyD($(id).value);if(!v)L.push([id,lab]);else if(v.length!==n)L.push([id,lab+' (غير مكتمل)'])},
     txt=(id,lab)=>{if(!$(id).value.trim())L.push([id,lab])};
   if(cur()==='sahl'){
-    txt('f-date','التاريخ');txt('f-case','رقم القضية');dig('f-auto',9,'الرقم الآلي');txt('f-name','يُطلب');
+    txt('f-date','التاريخ');txt('f-case','رقم القضية');dig('f-auto',9,'الرقم الآلي');txt('f-name','الاسم');
     dig('f-civ',12,'الرقم المدني');txt('f-nat','الجنسية');
     if(![1,2,3,4,5].some(i=>$('r'+i).checked))L.push(['sifa','بصفته']);
     else if($('r5').checked)txt('f-oth','أخرى');
