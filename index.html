@@ -618,7 +618,7 @@ $('frm').addEventListener('keydown',e=>{
   if(!n&&MOB.matches&&step<steps().length-1){showStep(step+1);const f=steps()[step].querySelector(FLD);if(f){f.focus();return}}
   if(n){n.focus();if(n.select&&n.type==='text')n.select()}else e.target.blur();
 });
-for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('');if(MOB.matches){showStep(0);setTab('fill')}});
+for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('');markDone();if(MOB.matches){showStep(0);setTab('fill')}});
 $('clr').addEventListener('click',()=>{
   const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
     :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag'];
