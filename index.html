@@ -84,6 +84,9 @@
 .sheet .ln.on{border-bottom-color:transparent}
 .fix.y3{font-family:'CA','CL'}
 .sheet .ln .v.yv{text-align:left;padding:0 0 0 .25mm}
+.ltr.yf .y3,.ltr.yf .ln{display:none}
+.yfull{font-family:'CA','CL'}
+.ltr:not(.yf) .yfull{display:none}
 .lines .ml .lw{word-break:break-all}
 .tk i svg{position:absolute;left:-.35mm;top:-.9mm;width:5mm;height:5mm}
 
@@ -793,6 +796,13 @@ function layout(){
   $('pdf').textContent=(CAN_SHARE?'مشاركة عبر واتساب':'تنزيل PDF')+(ps.length>1?' (صفحتان)':'');
   scaleAll();
 }
+// a filled year prints as one number («٢٠٢٦»), not the printed «٢٠٢» plus a digit on its own writing line, which sat higher
+function fixYears(){
+  const pre=$('n-en').checked?'202':'٢٠٢';
+  document.querySelectorAll('.sheet .v.yv').forEach(v=>{const w=v.closest('.ltr');if(!w)return;
+    let f=w.querySelector('.yfull');if(!f){f=document.createElement('span');f.className='fix yfull';w.append(f)}
+    const t=v.textContent;w.classList.toggle('yf',!!t);f.textContent=t?pre+t:''});
+}
 function render(){
   readyFile=null;
   const NY=$('f-nyb').value||'حولي';
@@ -802,7 +812,7 @@ function render(){
   const bw=$('v-bw').checked;
   document.querySelectorAll('.sheet .y3').forEach(e=>e.textContent=$('n-en').checked?'202':'٢٠٢');
   document.querySelectorAll('.sheet img[data-l]').forEach(im=>im.src=IMG[bw?'bw':'c'][im.dataset.l]);
-  layout();renderSahl();renderCert();renderLbl();
+  layout();renderSahl();renderCert();renderLbl();fixYears();
 }
 
 // digits-only fields accept Arabic or English digits
