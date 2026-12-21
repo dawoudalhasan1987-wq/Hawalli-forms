@@ -377,7 +377,7 @@ button[disabled]{opacity:.55}
 
  <fieldset data-form="lbl" data-nb>
   <legend>المرفقات</legend>
-  <div class="chips"><label class="chip"><input type="checkbox" id="la1"><span>مذكرة</span></label><label class="chip"><input type="checkbox" id="la2"><span>تقرير اتهام وقائمة بأدلة الإثبات</span></label><label class="chip"><input type="checkbox" id="la3"><span>قيد ووصف</span></label></div>
+  <div class="chips"><label class="chip"><input type="checkbox" id="la1"><span>مذكرة</span></label><label class="chip"><input type="checkbox" id="la2"><span><b><b id="la2t">صحيفة</b> اتهام وقائمة بأدلة الإثبات</b></span></label><label class="chip"><input type="checkbox" id="la3"><span>قيد ووصف</span></label></div>
  </fieldset>
 
  <fieldset data-form="lbl" data-nb>
@@ -562,7 +562,7 @@ button[disabled]{opacity:.55}
 <div class="box">
  <div class="row"><span class="lab lw">نرسل لسيادتكم ملف القضية رقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="l-case"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="l-cy"></b></span></span><span class="fix" style="margin-right:5mm;white-space:normal">حصر <span data-o="short">حولي</span></span></div>
  <div class="row"><span class="lab lw">والمقيدة برقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="l-mn"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="l-my"></b></span></span><div class="f" style="flex:1;margin-right:5mm"><span class="ln"><b class="v" id="l-mk"></b></span></div></div>
- <div class="row" style="align-items:center;gap:0"><span class="lab" style="margin-left:4mm">مرفق بها:</span><span class="tk"><i id="lk1"></i>مذكرة</span><span class="tk"><i id="lk2"></i>تقرير اتهام وقائمة بأدلة الإثبات</span><span class="tk"><i id="lk3"></i>قيد ووصف</span></div>
+ <div class="row" style="align-items:center;gap:0"><span class="lab" style="margin-left:4mm">مرفق بها:</span><span class="tk"><i id="lk1"></i>مذكرة</span><span class="tk"><i id="lk2"></i><span><span id="l-at2">صحيفة اتهام</span> وقائمة بأدلة الإثبات</span></span><span class="tk"><i id="lk3"></i>قيد ووصف</span></div>
  <div class="row"><span class="fix">وذلك للتصرف والنظر.</span></div>
 </div>
 <div class="greet">وتفضلوا بقبول وافر تحياتنا،،،</div>
@@ -715,6 +715,7 @@ function renderLbl(){
   setV('l-mn',E(dg(onlyD($('f-lmn').value))));setV('l-my',E(dg($('f-lmy').value)));
   const mk=val('f-lmk');setV('l-mk',E(($('lj2').checked?'جنايات':'جنح')+(mk?' '+mk:'')));
   for(let i=1;i<=3;i++)$('lk'+i).innerHTML=!bl&&$('la'+i).checked?TICK:'';
+  const tw=$('lj2').checked?'تقرير':'صحيفة';$('la2t').textContent=tw;$('l-at2').textContent=(bl?'صحيفة / تقرير':tw)+' اتهام';
   for(let i=1;i<=4;i++){const d=parseD($('f-ld'+i).value);$('l-d'+i).textContent=!bl&&d?dg(d.d)+' / '+dg(d.m)+' / '+dg(d.y):''}
   setV('l-wk',E(val('f-wk')));
   document.querySelectorAll('#st-l [data-n]').forEach(e=>e.textContent=dg(e.dataset.n));
