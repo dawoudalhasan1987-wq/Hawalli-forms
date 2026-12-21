@@ -349,19 +349,22 @@ button[disabled]{opacity:.55}
    <div class="chips" role="radiogroup" aria-label="الطباعة"><label class="chip"><input type="radio" name="lp" id="lp1" checked><span>بطاقة واحدة (نصف A4)</span></label><label class="chip"><input type="radio" name="lp" id="lp2"><span>بطاقتان على ورقة A4</span></label></div>
   </div>
   <div class="l" id="lpair-l" hidden>البطاقتان
-   <div class="chips" role="radiogroup" aria-label="البطاقتان"><label class="chip"><input type="radio" name="lq" id="lq1" checked><span>المدير ثم النائب العام المساعد</span></label><label class="chip"><input type="radio" name="lq" id="lq2"><span>نسختان من البطاقة نفسها</span></label></div>
+   <div class="chips" role="radiogroup" aria-label="البطاقتان"><label class="chip"><input type="radio" name="lq" id="lq1" checked><span>المدير ثم النائب العام المساعد</span></label><label class="chip"><input type="radio" name="lq" id="lq2"><span>نسختان من البطاقة نفسها</span></label><label class="chip"><input type="radio" name="lq" id="lq3"><span>بيانات مختلفة لكل بطاقة</span></label></div>
   </div>
-  <div class="l" id="lto-l">مرسلة إلى
+  <div class="l" id="lto-l"><span id="lto-t">مرسلة إلى</span>
    <div class="chips" role="radiogroup" aria-label="مرسلة إلى"><label class="chip"><input type="radio" name="lto" id="lt1" checked><span>مدير النيابة</span></label><label class="chip"><input type="radio" name="lto" id="lt2"><span>النائب العام المساعد</span></label></div>
   </div>
-  <div class="l">إضافات
-   <div class="chips"><label class="chip"><input type="checkbox" id="l-mb"><span>كلمة «محبوس» بالأحمر</span></label><label class="chip"><input type="checkbox" id="l-blank"><span>طباعة فارغة</span></label></div>
+  <div class="l" id="lto2-l" hidden>البطاقة الثانية مرسلة إلى
+   <div class="chips" role="radiogroup" aria-label="البطاقة الثانية مرسلة إلى"><label class="chip"><input type="radio" name="lto-b" id="lt1-b" checked><span>مدير النيابة</span></label><label class="chip"><input type="radio" name="lto-b" id="lt2-b"><span>النائب العام المساعد</span></label></div>
   </div>
-  <div class="hint" id="h-lbl">البطاقة بحجم نصف A4 بالعرض، و«بطاقتان» تُخرجهما على ورقة A4 واحدة مع خط قص في المنتصف. «طباعة فارغة» تُخرجها دون أي بيانات لتُعبّأ باليد.</div>
+  <div class="l">إضافات
+   <div class="chips"><label class="chip"><input type="checkbox" id="l-mb"><span id="l-mb-t">كلمة «محبوس» بالأحمر</span></label><label class="chip" id="l-mbb-c" hidden><input type="checkbox" id="l-mb-b"><span>«محبوس» في البطاقة الثانية</span></label><label class="chip"><input type="checkbox" id="l-blank"><span>طباعة فارغة</span></label></div>
+  </div>
+  <div class="hint" id="h-lbl">البطاقة بحجم نصف A4 بالعرض، و«بطاقتان» تُخرجهما على ورقة A4 واحدة مع خط قص في المنتصف. «طباعة فارغة» تُخرجها دون أي بيانات لتُعبّأ باليد. ومع «بيانات مختلفة لكل بطاقة» تظهر حقول البطاقة الثانية بعد حقول الأولى، واسم الوكيل واحد للبطاقتين.</div>
  </fieldset>
 
  <fieldset data-form="lbl" data-nb>
-  <legend>القضية</legend>
+  <legend data-l1="">القضية</legend>
   <div class="two">
    <label class="l">رقم القضية (الحصر)<input type="text" class="num" id="f-lcase" inputmode="numeric" maxlength="7"></label>
    <label class="l">السنة<select id="f-lcy"></select></label>
@@ -377,16 +380,46 @@ button[disabled]{opacity:.55}
  </fieldset>
 
  <fieldset data-form="lbl" data-nb>
-  <legend>المرفقات</legend>
+  <legend data-l1="">المرفقات</legend>
   <div class="chips"><label class="chip"><input type="checkbox" id="la1"><span>مذكرة</span></label><label class="chip"><input type="checkbox" id="la2"><span><b><b id="la2t">صحيفة</b> اتهام وقائمة بأدلة الإثبات</b></span></label><label class="chip"><input type="checkbox" id="la3"><span>قيد ووصف</span></label></div>
  </fieldset>
 
  <fieldset data-form="lbl" data-nb>
-  <legend>التواريخ</legend>
+  <legend data-l1="">التواريخ</legend>
   <label class="l">تاريخ التصرف<input type="date" id="f-ld1"></label>
   <label class="l">تاريخ تسليمها لأمين السر<input type="date" id="f-ld2"></label>
   <label class="l">تاريخ تسليمها للعرض<input type="date" id="f-ld4"></label>
   <label class="l">تاريخ تسليمها للجدول<input type="date" id="f-ld3"></label>
+  <div class="hint">يبقى التاريخ غير المعبّأ فارغًا للكتابة باليد، وكذلك جدول جلسات التجديد.</div>
+ </fieldset>
+
+ <fieldset data-form="lbl" data-nb data-l2>
+  <legend>القضية (البطاقة الثانية)</legend>
+  <div class="two">
+   <label class="l">رقم القضية (الحصر)<input type="text" class="num" id="f-lcase-b" inputmode="numeric" maxlength="7"></label>
+   <label class="l">السنة<select id="f-lcy-b"></select></label>
+  </div>
+  <div class="two">
+   <label class="l">والمقيدة برقم<input type="text" class="num" id="f-lmn-b" inputmode="numeric" maxlength="7"></label>
+   <label class="l">السنة<select id="f-lmy-b"></select></label>
+  </div>
+  <div class="l">النوع
+   <div class="chips" role="radiogroup" aria-label="النوع"><label class="chip"><input type="radio" name="lj-b" id="lj1-b" checked><span>جنح</span></label><label class="chip"><input type="radio" name="lj-b" id="lj2-b"><span>جنايات</span></label></div>
+  </div>
+  <label class="l">المخفر<input type="text" id="f-lmk-b" placeholder="مثال: السالمية"></label>
+ </fieldset>
+
+ <fieldset data-form="lbl" data-nb data-l2>
+  <legend>المرفقات (البطاقة الثانية)</legend>
+  <div class="chips"><label class="chip"><input type="checkbox" id="la1-b"><span>مذكرة</span></label><label class="chip"><input type="checkbox" id="la2-b"><span><b><b id="la2t-b">صحيفة</b> اتهام وقائمة بأدلة الإثبات</b></span></label><label class="chip"><input type="checkbox" id="la3-b"><span>قيد ووصف</span></label></div>
+ </fieldset>
+
+ <fieldset data-form="lbl" data-nb data-l2>
+  <legend>التواريخ (البطاقة الثانية)</legend>
+  <label class="l">تاريخ التصرف<input type="date" id="f-ld1-b"></label>
+  <label class="l">تاريخ تسليمها لأمين السر<input type="date" id="f-ld2-b"></label>
+  <label class="l">تاريخ تسليمها للعرض<input type="date" id="f-ld4-b"></label>
+  <label class="l">تاريخ تسليمها للجدول<input type="date" id="f-ld3-b"></label>
   <div class="hint">يبقى التاريخ غير المعبّأ فارغًا للكتابة باليد، وكذلك جدول جلسات التجديد.</div>
  </fieldset>
 
@@ -636,7 +669,7 @@ const val=id=>$(id).value.trim();
 const cur=()=>$('fm-cert').checked?'cert':$('fm-lbl').checked?'lbl':'sahl';
 
 // years: the forms print «٢٠٢» and one box, so 2020–2029
-const YS=['f-cyear','f-ccy','f-cmy','f-lcy','f-lmy'];
+const YS=['f-cyear','f-ccy','f-cmy','f-lcy','f-lmy','f-lcy-b','f-lmy-b'];
 for(const id of YS){const sel=$(id);for(let i=0;i<10;i++){const o=document.createElement('option');o.value=i;o.textContent='202'+i;sel.append(o)}}
 
 function fit(el){
@@ -708,22 +741,31 @@ function renderCert(){
   const t1=setDate('c-t',$('f-ct').value);setDate('r-t',$('f-ct').value);
   hint('h-ct',t1.bad?YEARS:'التاريخ نفسه يُكتب في «لا مانع» في الطلب وفي الشهادة.',t1.bad);
 }
-function renderLbl(){
-  const bl=$('l-blank').checked,v2=$('lt2').checked,E=x=>bl?'':x;
+// one card's data into #st-l: s='' is the first (or only) card, s='-b' the second card of «بيانات مختلفة لكل بطاقة»
+const DIFF=()=>$('lp2').checked&&$('lq3').checked;
+function fillCard(s,v2){
+  const q=id=>$(id+s),bl=$('l-blank').checked,E=x=>bl?'':x;
   lblVar(v2);
-  $('l-stamp').hidden=!$('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);
-  setV('l-case',E(dg(onlyD($('f-lcase').value))));setV('l-cy',E(dg($('f-lcy').value)));
-  setV('l-mn',E(dg(onlyD($('f-lmn').value))));setV('l-my',E(dg($('f-lmy').value)));
-  const mk=val('f-lmk');setV('l-mk',E(($('lj2').checked?'جنايات':'جنح')+(mk?' '+mk:'')));
-  for(let i=1;i<=3;i++)$('lk'+i).innerHTML=!bl&&$('la'+i).checked?TICK:'';
-  const tw=$('lj2').checked?'تقرير':'صحيفة';$('la2t').textContent=tw;$('l-at2').textContent=(bl?'صحيفة / تقرير':tw)+' اتهام';
-  for(let i=1;i<=4;i++){const d=parseD($('f-ld'+i).value);$('l-d'+i).textContent=!bl&&d?dg(d.d)+' / '+dg(d.m)+' / '+dg(d.y):''}
-  setV('l-wk',E(val('f-wk')));
+  $('l-stamp').hidden=!q('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);
+  setV('l-case',E(dg(onlyD(q('f-lcase').value))));setV('l-cy',E(dg(q('f-lcy').value)));
+  setV('l-mn',E(dg(onlyD(q('f-lmn').value))));setV('l-my',E(dg(q('f-lmy').value)));
+  const mk=q('f-lmk').value.trim();setV('l-mk',E((q('lj2').checked?'جنايات':'جنح')+(mk?' '+mk:'')));
+  for(let i=1;i<=3;i++)$('lk'+i).innerHTML=!bl&&q('la'+i).checked?TICK:'';
+  const tw=q('lj2').checked?'تقرير':'صحيفة';q('la2t').textContent=tw;$('l-at2').textContent=(bl?'صحيفة / تقرير':tw)+' اتهام';
+  for(let i=1;i<=4;i++){const d=parseD(q('f-ld'+i).value);$('l-d'+i).textContent=!bl&&d?dg(d.d)+' / '+dg(d.m)+' / '+dg(d.y):''}
+}
+function renderLbl(){
+  const v2=$('lt2').checked,two=$('lp2').checked,both=$('lq1').checked,df=DIFF();
+  setV('l-wk',$('l-blank').checked?'':val('f-wk'));
   document.querySelectorAll('#st-l [data-n]').forEach(e=>e.textContent=dg(e.dataset.n));
-  // two cards on one A4 sheet: copies of the card above (both kinds, or the chosen kind twice), with a cut line between
-  const two=$('lp2').checked,both=$('lq1').checked;$('lpair-l').hidden=!two;$('lto-l').hidden=two&&both;
-  if(two){const cp=x=>{lblVar(x);const c=$('st-l').querySelector('.sheet').cloneNode(true);c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return c};
-    $('l2-a').replaceChildren(cp(both?false:v2));$('l2-b').replaceChildren(cp(both?true:v2));lblVar(v2)}
+  $('lpair-l').hidden=!two;$('lto-l').hidden=two&&both;$('lto2-l').hidden=$('l-mbb-c').hidden=!df;
+  $('lto-t').textContent=df?'البطاقة الأولى مرسلة إلى':'مرسلة إلى';
+  $('l-mb-t').textContent=df?'«محبوس» في البطاقة الأولى':'كلمة «محبوس» بالأحمر';
+  document.querySelectorAll('#frm legend[data-l1]').forEach(l=>{const t=l.firstChild;if(!l.dataset.l1)l.dataset.l1=t.textContent.trim();t.textContent=l.dataset.l1+(df?' (البطاقة الأولى)':'')});
+  // two cards on one A4 sheet, with a cut line between: both kinds, the chosen kind twice, or each card with its own data and kind
+  if(two){const cp=(s,x)=>{fillCard(s,x);const c=$('st-l').querySelector('.sheet').cloneNode(true);c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return c};
+    $('l2-a').replaceChildren(cp('',both?false:v2));$('l2-b').replaceChildren(cp(df?'-b':'',both?true:df?$('lt2-b').checked:v2))}
+  fillCard('',v2);
 }
 function lblVar(v2){$('l-to1').hidden=v2;$('l-to2').hidden=!v2;$('l-rn').hidden=v2}
 function pages(){
@@ -734,7 +776,7 @@ function pages(){
 function layout(){
   const f=cur();
   const bl=$('l-blank').checked;
-  document.querySelectorAll('[data-form]').forEach(e=>e.hidden=!e.dataset.form.split(' ').includes(f)||(bl&&e.hasAttribute('data-nb')));
+  document.querySelectorAll('[data-form]').forEach(e=>e.hidden=!e.dataset.form.split(' ').includes(f)||(bl&&e.hasAttribute('data-nb'))||(e.hasAttribute('data-l2')&&!DIFF()));
   $('pgsz').textContent=f==='lbl'&&!$('lp2').checked?'@page{size:210mm 148.5mm;margin:0}':'@page{size:A4;margin:0}';
   const ps=pages();
   for(const st of document.querySelectorAll('.stage')){const on=ps.includes(st);st.hidden=!on;st.classList.toggle('last',st===ps[ps.length-1]);const h=st.previousElementSibling;if(h&&h.classList.contains('pvh'))h.hidden=!on}
@@ -754,7 +796,7 @@ function render(){
 }
 
 // digits-only fields accept Arabic or English digits
-for(const id of['f-case','f-auto','f-civ','f-ccase','f-cmn','f-cauto','f-cciv','f-lcase','f-lmn'])$(id).addEventListener('input',e=>{const el=e.target,v=onlyD(el.value).slice(0,+el.maxLength);if(el.value!==v)el.value=v});
+for(const id of['f-case','f-auto','f-civ','f-ccase','f-cmn','f-cauto','f-cciv','f-lcase','f-lmn','f-lcase-b','f-lmn-b'])$(id).addEventListener('input',e=>{const el=e.target,v=onlyD(el.value).slice(0,+el.maxLength);if(el.value!==v)el.value=v});
 $('frm').addEventListener('change',e=>{if(e.target.name==='th'||e.target.name==='tm'){$('f-time').value='';$('th-g').classList.remove('miss')}},true);
 $('f-time').addEventListener('input',()=>{if($('f-time').value.trim())document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false)});
 $('frm').addEventListener('input',render);$('frm').addEventListener('change',render);
@@ -775,10 +817,10 @@ $('frm').addEventListener('keydown',e=>{
 for(const id of['fm-sahl','fm-cert','fm-lbl'])$(id).addEventListener('change',()=>{render();msg('');markDone();if(MOB.matches){showStep(0);setTab('fill')}});
 $('clr').addEventListener('click',()=>{
   const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
-    :cur()==='lbl'?['f-lcase','f-lmn','f-lmk','f-ld2','f-ld3','f-ld4']
+    :cur()==='lbl'?['f-lcase','f-lmn','f-lmk','f-ld2','f-ld3','f-ld4','f-lcase-b','f-lmn-b','f-lmk-b','f-ld2-b','f-ld3-b','f-ld4-b']
     :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag'];
   for(const id of ids)$(id).value='';
-  if(cur()==='lbl'){for(let i=1;i<=3;i++)$('la'+i).checked=false;$('lj1').checked=true;$('f-ld1').value=today();$('f-lcy').value=$('f-lmy').value=new Date().getFullYear()%10}
+  if(cur()==='lbl'){for(const s of['','-b']){for(let i=1;i<=3;i++)$('la'+i+s).checked=false;$('lj1'+s).checked=true;$('f-ld1'+s).value=today();$('f-lcy'+s).value=$('f-lmy'+s).value=new Date().getFullYear()%10}}
   else if(cur()==='sahl'){for(let i=1;i<=5;i++)$('r'+i).checked=false;document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false);$('f-date').value=today();$('f-cyear').value=new Date().getFullYear()%10}
   else{$('f-cq').value=today();$('f-ct').value=today();$('f-ccy').value=$('f-cmy').value=new Date().getFullYear()%10}
   render();msg('');FS.forEach(f=>setFold(f,false));markDone();
@@ -844,7 +886,7 @@ function pdfFrom(js){
 function fname(){
   const bw=$('v-bw').checked?'_أبيض_وأسود':'';
   if(cur()==='sahl'){const c=onlyD($('f-case').value);return 'نموذج_سهل'+(c?'_'+c+'-202'+$('f-cyear').value:'')+bw+'.pdf'}
-  if(cur()==='lbl'){const bl=$('l-blank').checked,c=bl?'':onlyD($('f-lcase').value);return 'بطاقة_التصرف'+(bl?'_فارغة':'')+(c?'_'+c+'-202'+$('f-lcy').value:'')+($('l-mb').checked?'_محبوس':'')+($('lp2').checked?'_بطاقتان':'')+bw+'.pdf'}
+  if(cur()==='lbl'){const bl=$('l-blank').checked,df=DIFF(),c=bl?'':onlyD($('f-lcase').value),c2=bl||!df?'':onlyD($('f-lcase-b').value);return 'بطاقة_التصرف'+(bl?'_فارغة':'')+(c?'_'+c+'-202'+$('f-lcy').value:'')+(c2?'_و_'+c2+'-202'+$('f-lcy-b').value:'')+($('l-mb').checked||df&&$('l-mb-b').checked?'_محبوس':'')+($('lp2').checked?'_بطاقتان':'')+bw+'.pdf'}
   const c=onlyD($('f-ccase').value),k=$('pg-c').checked?'شهادة_لمن_يهمه_الأمر':$('pg-r').checked?'طلب_شهادة_لمن_يهمه_الأمر':'طلب_وشهادة_لمن_يهمه_الأمر';
   return k+(c?'_'+c+'-202'+$('f-ccy').value:'')+bw+'.pdf';
 }
@@ -897,7 +939,7 @@ function missing(){
     else if($('r5').checked)txt('f-oth','أخرى');
     txt('f-sdate','تاريخ الجلسة');if(!getTime())L.push(['tim','الساعة']);txt('f-hq','مقر النيابة');txt('f-floor','الدور');txt('f-off','مكتب رقم');txt('f-wk','اسم الوكيل');
   }else if(cur()==='lbl'){
-    if(!$('l-blank').checked){txt('f-lcase','رقم القضية');txt('f-lmn','والمقيدة برقم');txt('f-lmk','المخفر');txt('f-ld1','تاريخ التصرف');txt('f-wk','اسم الوكيل')}
+    if(!$('l-blank').checked){const df=DIFF();for(const[s,k]of df?[['',' (البطاقة الأولى)'],['-b',' (البطاقة الثانية)']]:[['','']]){txt('f-lcase'+s,'رقم القضية'+k);txt('f-lmn'+s,'والمقيدة برقم'+k);txt('f-lmk'+s,'المخفر'+k);txt('f-ld1'+s,'تاريخ التصرف'+k)}txt('f-wk','اسم الوكيل')}
   }else{
     const c=!$('pg-r').checked,r=!$('pg-c').checked;
     txt('f-cname','المدعو / الاسم');
@@ -911,7 +953,7 @@ function missing(){
 }
 // sections: a section folds once all its checked fields are filled and focus leaves it; a tap reopens it
 const CHK=['f-date','f-case','f-auto','f-name','f-civ','f-nat','sifa','f-oth','f-sdate','tim','f-hq','f-floor','f-off','f-wk',
-  'f-cname','f-cnat','f-cciv','f-cq','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-ct','f-lcase','f-lmn','f-lmk','f-ld1'];
+  'f-cname','f-cnat','f-cciv','f-cq','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-ct','f-lcase','f-lmn','f-lmk','f-ld1','f-lcase-b','f-lmn-b','f-lmk-b','f-ld1-b'];
 const FS=[...$('frm').querySelectorAll('fieldset')];
 function setFold(fs,on){fs.classList.toggle('fold',on);const b=fs.querySelector('legend .tg');if(b){b.textContent=on?'فتح القسم':'طيّ القسم';b.setAttribute('aria-expanded',String(!on))}}
 function fsDone(fs){
@@ -1015,14 +1057,14 @@ $('tb-fill').addEventListener('click',()=>setTab('fill'));$('tb-pv').addEventLis
 $('st-next').addEventListener('click',()=>{if(step<steps().length-1){showStep(step+1);scrollTo(0,0)}else setTab('pv')});
 $('st-prev').addEventListener('click',()=>{showStep(step-1);scrollTo(0,0)});
 $('fmt-mob').addEventListener('change',render);
-for(const id of['l-blank','lt1','lt2','lp1','lp2','lq1','lq2'])$(id).addEventListener('change',()=>{if(MOB.matches)showStep(step)});
+for(const id of['l-blank','lt1','lt2','lp1','lp2','lq1','lq2','lq3'])$(id).addEventListener('change',()=>{if(MOB.matches){render();showStep(step)}});
 function applyMob(){
   const m=MOB.matches,h=document.documentElement;h.classList.toggle('mob',m);
   if(m){if(!h.dataset.tab)setTab('fill');FS.forEach(f=>setFold(f,false));$('fmt-mob').prepend($('fs-fmt'));showStep(step)}
   else{$('frm').insertBefore($('fs-fmt'),$('clr'));steps().forEach(f=>f.classList.remove('off'));$('clr').classList.remove('off');layout()}
 }
 MOB.addEventListener?.('change',applyMob);
-$('f-date').value=today();$('f-cq').value=today();$('f-ct').value=today();$('f-ld1').value=today();
+$('f-date').value=today();$('f-cq').value=today();$('f-ct').value=today();$('f-ld1').value=today();$('f-ld1-b').value=today();
 for(const id of YS)$(id).value=new Date().getFullYear()%10;
 render();
 markDone();
