@@ -251,7 +251,9 @@ button[disabled]{opacity:.55}
 #dlg-back{background:var(--acc);color:var(--acci)}#dlg-go{background:transparent;color:var(--ink)}
 @media print{
  html,body{background:#fff!important;padding:0!important;margin:0!important}
- .hd,.bar,.panel,.pvh,.dlg,.zoom{display:none!important}
+ .hd,.bar,.panel,.pvh,.dlg,.zoom,#fmt-mob,#frm,.mtabs,.prog,.nav{display:none!important}
+ .pv:not([hidden]){display:block!important;max-height:none!important;overflow:visible!important;margin:0!important}
+ .stage:not([hidden]){display:block!important;width:auto!important;min-width:0!important}
  .wrap{display:block;padding:0;margin:0;max-width:none}
  .pv{border:0;padding:0;background:none;position:static}
  .pv[hidden],.stage[hidden]{display:none!important}
