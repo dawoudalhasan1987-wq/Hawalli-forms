@@ -1,5 +1,5 @@
 // نماذج نيابة حولي: works offline; the page itself is fetched fresh when online, so a new version shows on the next open.
-const CACHE = 'nnh-v32';
+const CACHE = 'nnh-v33';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
