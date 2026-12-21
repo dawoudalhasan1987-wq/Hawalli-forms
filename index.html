@@ -157,6 +157,42 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 #msg.bad{color:var(--warn)}
 .clr{justify-self:start;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font:700 15px 'CA','CL',sans-serif;cursor:pointer}
 button[disabled]{opacity:.55}
+/* ---- phone layout: tabs, one step per screen, bottom navigation ---- */
+.mtabs,.prog,.nav,#fmt-mob{display:none}
+.mob .hd{background:#6e1f2e;padding-bottom:0}
+.mob .thm{border-color:rgba(255,255,255,.45)}
+.mob .fm{background:rgba(255,255,255,.14);border-radius:12px;padding:4px;gap:4px;flex-wrap:nowrap}
+.mob .fm .chip{flex:1;min-width:0}
+.mob .fm .chip span{width:100%;justify-content:center;border:0;color:#f3dfe3;min-height:42px;padding:6px 8px;white-space:nowrap}
+.mob .fm .chip input:checked+span{background:#fff;color:#6e1f2e}
+.mob .mtabs{display:flex;margin:10px -14px 0}
+.mtabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#e8c9cf;font:700 16px 'CA','CL',sans-serif;padding:10px 0 11px;cursor:pointer}
+.mtabs button[aria-selected=true]{color:#fff;border-bottom-color:#d4ab2a}
+.mob .prog{display:block;padding:2px 4px 0}
+.prog .pt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 13px 'CA','CL',sans-serif;color:var(--mut)}
+.prog .pt b{font:800 16px 'CA','CL',sans-serif;color:var(--ink)}
+.pbar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#b04a5e;border-radius:3px;transition:width .2s}
+.mob fieldset.off,.mob #clr.off{display:none}
+.mob legend .tg{display:none}
+.mob fieldset{padding:16px 16px 18px;gap:14px;border-radius:16px}
+.mob legend{font-size:22px}
+.mob .panel input[type=text],.mob .panel input[type=date],.mob .panel input:not([type]),.mob .panel select{min-height:54px;font-size:18px;border-radius:12px}
+.mob .panel textarea{font-size:18px;border-radius:12px}
+.mob .tc span{min-width:56px;min-height:48px;font-size:18px;border-radius:12px}
+.mob[data-tab=pv] #frm{display:none}
+.mob[data-tab=fill] .pv{display:none}
+.mob[data-tab=pv] #fmt-mob{display:grid;gap:8px}
+#fmt-mob .zh{margin:0;text-align:center;color:var(--mut);font-size:13px}
+.mob[data-tab=fill] #pdf,.mob[data-tab=fill] #prt{display:none!important}
+.mob[data-tab=fill] .nav{display:block}
+.mob[data-tab=fill] .nav[hidden]{display:none}
+.nav{min-height:54px!important}
+#st-next{flex:2;background:#6e1f2e;color:#fff;border-color:#6e1f2e}
+#st-prev{flex:1;background:transparent;color:var(--ink)}
+.mob[data-tab=pv] #pdf{background:#6e1f2e;border-color:#6e1f2e;color:#fff;max-width:none;flex:2}
+.mob[data-tab=pv] #prt{flex:1}
+.mob #msg:empty{display:none}
 .miss{border-color:var(--warn)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 35%,transparent)}
 .chips.miss{border:2px solid var(--warn);border-radius:14px;padding:6px}
 .dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -193,10 +229,15 @@ button[disabled]{opacity:.55}
   <label class="chip"><input type="radio" name="fm" id="fm-sahl" checked><span>نموذج سهل</span></label>
   <label class="chip"><input type="radio" name="fm" id="fm-cert"><span>شهادة لمن يهمه الأمر</span></label>
  </div>
+ <div class="mtabs" role="tablist" aria-label="العرض">
+  <button type="button" role="tab" id="tb-fill" aria-selected="true">التعبئة</button>
+  <button type="button" role="tab" id="tb-pv" aria-selected="false">المعاينة</button>
+ </div>
 </header>
 
 <main class="wrap">
 <form class="panel" id="frm" autocomplete="off" novalidate>
+ <div class="prog" id="prog" aria-live="polite"><div class="pt"><b id="pg-t"></b><span id="pg-n"></span></div><div class="pbar"><i id="pg-i"></i></div></div>
  <fieldset data-form="sahl">
   <legend>التاريخ</legend>
   <label class="l">تاريخ الكتاب<input type="date" id="f-date"></label>
@@ -304,7 +345,7 @@ button[disabled]{opacity:.55}
   </div>
  </fieldset>
 
- <fieldset>
+ <fieldset id="fs-fmt">
   <legend>شكل الملف</legend>
   <div class="chips" role="radiogroup" aria-label="النسخة">
    <label class="chip"><input type="radio" name="ver" id="v-c" checked><span>ملوّن</span></label>
@@ -318,6 +359,7 @@ button[disabled]{opacity:.55}
  <button type="button" class="clr" id="clr">مسح البيانات</button>
 </form>
 
+<div id="fmt-mob"><p class="zh">المس النموذج لتكبيره.</p></div>
 <section class="pv" data-form="sahl" aria-label="معاينة نموذج سهل">
  <div class="pvh">معاينة نموذج سهل <small>A4</small></div>
  <div class="stage" id="st-s"><div class="sheetwrap"><div class="sheet" id="sheet"><div class="top">
@@ -422,6 +464,8 @@ button[disabled]{opacity:.55}
 </div>
 
 <div class="bar">
+ <button type="button" id="st-prev" class="nav">السابق</button>
+ <button type="button" id="st-next" class="nav">التالي</button>
  <button type="button" id="pdf">تنزيل PDF</button>
  <button type="button" id="prt" hidden>طباعة</button>
  <span id="msg" role="status"></span>
@@ -562,7 +606,7 @@ $('frm').addEventListener('input',render);$('frm').addEventListener('change',ren
 // Enter moves to the next field (not inside the multi-line «مقيدة ضد» box)
 const FLD='input:not([type=radio]):not([type=checkbox]),select,textarea';
 function nextField(from){
-  const all=[...$('frm').querySelectorAll(FLD)].filter(e=>!e.closest('[hidden],fieldset.fold')&&!e.disabled);
+  const all=[...$('frm').querySelectorAll(FLD)].filter(e=>!e.closest('[hidden],fieldset.fold,fieldset.off')&&!e.disabled);
   return all[all.indexOf(from)+1];
 }
 $('frm').querySelectorAll(FLD).forEach(e=>{if(e.tagName!=='TEXTAREA')e.setAttribute('enterkeyhint','next')});
@@ -570,9 +614,10 @@ $('frm').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON')return;
   if(!e.target.matches(FLD)&&e.target.type!=='radio')return;
   e.preventDefault();const n=nextField(e.target.type==='radio'?e.target.closest('fieldset').querySelector(FLD)||e.target:e.target);
+  if(!n&&MOB.matches&&step<steps().length-1){showStep(step+1);const f=steps()[step].querySelector(FLD);if(f){f.focus();return}}
   if(n){n.focus();if(n.select&&n.type==='text')n.select()}else e.target.blur();
 });
-for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('')});
+for(const id of['fm-sahl','fm-cert'])$(id).addEventListener('change',()=>{render();msg('');if(MOB.matches){showStep(0);setTab('fill')}});
 $('clr').addEventListener('click',()=>{
   const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
     :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-csec'];
@@ -668,7 +713,6 @@ async function doPdf(){
 const wide=window.matchMedia?matchMedia('(min-width:980px)'):{matches:false};
 function closeZoom(){document.querySelector('.zoom')?.remove()}
 document.querySelectorAll('.stage').forEach(st=>st.addEventListener('click',()=>{
-  if(!wide.matches)return;
   const z=document.createElement('div');z.className='zoom';const c=st.firstElementChild.cloneNode(true);c.removeAttribute('style');z.append(c);
   z.addEventListener('click',closeZoom);document.body.append(z);
 }));
@@ -711,7 +755,7 @@ for(const fs of FS){
   const b=document.createElement('button');b.type='button';b.className='tg';lg.append(b);setFold(fs,false);
   b.addEventListener('click',e=>{e.stopPropagation();setFold(fs,!fs.classList.contains('fold'));if(fs.classList.contains('fold'))fs.dataset.man='1';else delete fs.dataset.man});
   fs.addEventListener('click',e=>{if(fs.classList.contains('fold')&&!e.target.closest('.tg')){setFold(fs,false);delete fs.dataset.man;fs.querySelector(FLD)?.focus()}});
-  fs.addEventListener('focusout',()=>setTimeout(()=>{if(!fs.contains(document.activeElement)&&!fs.classList.contains('fold')&&fsDone(fs))setFold(fs,true)},0));
+  fs.addEventListener('focusout',()=>setTimeout(()=>{if(!MOB.matches&&!fs.contains(document.activeElement)&&!fs.classList.contains('fold')&&fsDone(fs))setFold(fs,true)},0));
 }
 $('frm').addEventListener('input',markDone);$('frm').addEventListener('change',markDone);
 const fieldEl=id=>id==='sifa'?document.querySelector('[aria-labelledby=sifa-l]'):id==='tim'?$('th-g'):$(id);
@@ -726,7 +770,7 @@ function guard(run){
   pending=run;$('dlg').hidden=false;$('dlg-back').focus();
 }
 function closeDlg(){$('dlg').hidden=true}
-function goTo(id){const e=fieldEl(id);if(!e)return;const fs=e.closest('fieldset');if(fs)setFold(fs,false);e.scrollIntoView({block:'center',behavior:'smooth'});const f=(id==='sifa'||id==='tim')?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
+function goTo(id){const e=fieldEl(id);if(!e)return;const fs=e.closest('fieldset');if(fs)setFold(fs,false);if(MOB.matches){setTab('fill');const i=steps().indexOf(fs);if(i>=0)showStep(i)}e.scrollIntoView({block:'center',behavior:'smooth'});const f=(id==='sifa'||id==='tim')?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
 $('dlg-back').addEventListener('click',()=>{const L=missing();closeDlg();if(L[0])goTo(L[0][0])});
 $('dlg-go').addEventListener('click',()=>{closeDlg();const r=pending;pending=null;if(r)r()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
@@ -752,10 +796,40 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='d
 function thmBtn(){const d=isDark();$('thm').innerHTML=(d?SUN:MOON)+'<span>'+(d?'الوضع الفاتح':'الوضع الداكن')+'</span>';$('thm').title=d?'التبديل إلى الوضع الفاتح':'التبديل إلى الوضع الداكن'}
 $('thm').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('nnh-theme',t)}catch(e){}thmBtn()});
 MQ.addEventListener?.('change',thmBtn);thmBtn();
+try{if(localStorage.getItem('nnh-digits')==='en')$('n-en').checked=true}catch(e){}
+for(const id of['n-ar','n-en'])$(id).addEventListener('change',()=>{try{localStorage.setItem('nnh-digits',$('n-en').checked?'en':'ar')}catch(e){}});
+// ---- phone: two tabs (التعبئة / المعاينة), one section per screen with progress and السابق / التالي ----
+const MOB=window.matchMedia?matchMedia('(max-width:979px)'):{matches:false,addEventListener(){}};
+let step=0;
+const AD=n=>String(n).replace(/[0-9]/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]);
+function steps(){return[...$('frm').querySelectorAll(':scope>fieldset')].filter(f=>!f.hidden)}
+const lgText=f=>f.querySelector('legend').firstChild.textContent.trim();
+function showStep(i){
+  const S=steps();if(!S.length)return;step=Math.max(0,Math.min(i,S.length-1));
+  S.forEach((f,k)=>f.classList.toggle('off',k!==step));$('clr').classList.toggle('off',step!==S.length-1);
+  $('pg-t').textContent=lgText(S[step]);$('pg-n').textContent='الخطوة '+AD(step+1)+' من '+AD(S.length);
+  $('pg-i').style.width=((step+1)/S.length*100)+'%';
+  $('st-prev').hidden=step===0;$('st-next').textContent=step<S.length-1?'التالي: '+lgText(S[step+1]):'المعاينة';
+}
+function setTab(t){
+  document.documentElement.dataset.tab=t;$('tb-fill').setAttribute('aria-selected',String(t==='fill'));$('tb-pv').setAttribute('aria-selected',String(t==='pv'));
+  if(t==='pv')layout();scrollTo(0,0);
+}
+$('tb-fill').addEventListener('click',()=>setTab('fill'));$('tb-pv').addEventListener('click',()=>setTab('pv'));
+$('st-next').addEventListener('click',()=>{if(step<steps().length-1){showStep(step+1);scrollTo(0,0)}else setTab('pv')});
+$('st-prev').addEventListener('click',()=>{showStep(step-1);scrollTo(0,0)});
+$('fmt-mob').addEventListener('change',render);
+function applyMob(){
+  const m=MOB.matches,h=document.documentElement;h.classList.toggle('mob',m);
+  if(m){if(!h.dataset.tab)setTab('fill');FS.forEach(f=>setFold(f,false));$('fmt-mob').prepend($('fs-fmt'));showStep(step)}
+  else{$('frm').insertBefore($('fs-fmt'),$('clr'));steps().forEach(f=>f.classList.remove('off'));$('clr').classList.remove('off');layout()}
+}
+MOB.addEventListener?.('change',applyMob);
 $('f-date').value=today();$('f-cq').value=today();$('f-ct').value=today();
 for(const id of YS)$(id).value=new Date().getFullYear()%10;
 render();
 markDone();
+applyMob();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
 window.__sahl={render,pdfFrom};
 }
