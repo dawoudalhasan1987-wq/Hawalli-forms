@@ -90,6 +90,17 @@
 .lines .ml .lw{word-break:break-all}
 .tk i svg{position:absolute;left:-.35mm;top:-.9mm;width:5mm;height:5mm}
 
+
+/* ---- شهادة حضور: full A4 ---- */
+.sheet.att{font-size:12.4pt}
+.att .ttl{margin:9mm 0 12mm}
+.att .ttl span{font-size:20pt;padding:2mm 16mm}
+.att .box{padding:7mm 7mm;margin-bottom:8mm}
+.att .row{margin-bottom:8.5mm}
+.att .ln{height:7mm}
+.att .lead{font-family:'CA';font-weight:800;font-size:13.4pt;line-height:1.8;margin:0 0 8mm}
+.att .para{margin:4mm 0 8mm}
+.att .sig{margin-top:22mm}
 /* ---- بطاقة التصرف (ليبل): half A4 landscape ---- */
 .sheet [hidden]{display:none!important}
 .sheet.lbl{position:relative;height:100%;font-size:10.6pt;line-height:1.5}
@@ -209,7 +220,7 @@ button[disabled]{opacity:.55}
 .mtabs,.prog,.nav,#fmt-mob{display:none}
 .mob .hd{background:#6e1f2e;padding-bottom:0}
 .mob .thm{border-color:rgba(255,255,255,.45)}
-.mob .fm{background:rgba(255,255,255,.14);border-radius:12px;padding:4px;gap:4px;flex-wrap:nowrap}
+.mob .fm{background:rgba(255,255,255,.14);border-radius:12px;padding:4px;gap:4px;display:grid;grid-template-columns:1fr 1fr}
 .mob .fm .chip{flex:1;min-width:0}
 .mob .fm .chip span{width:100%;justify-content:center;border:0;color:#f3dfe3;min-height:42px;padding:6px 8px;white-space:nowrap}
 .mob .fm .chip input:checked+span{background:#fff;color:#6e1f2e}
@@ -280,6 +291,7 @@ button[disabled]{opacity:.55}
   <label class="chip"><input type="radio" name="fm" id="fm-sahl" checked><span>نموذج سهل</span></label>
   <label class="chip"><input type="radio" name="fm" id="fm-cert"><span><b class="lg">شهادة لمن يهمه الأمر</b><b class="sh">الشهادة</b></span></label>
   <label class="chip"><input type="radio" name="fm" id="fm-lbl"><span>الليبل</span></label>
+  <label class="chip"><input type="radio" name="fm" id="fm-att"><span>شهادة حضور</span></label>
  </div>
  <label class="nyb"><span>النيابة</span><select id="f-nyb"><option value="العاصمة">نيابة العاصمة</option><option value="سوق المال">نيابة سوق المال</option><option value="حولي" selected>نيابة حولي</option><option value="الفروانية">نيابة الفروانية</option><option value="الأحمدي">نيابة الأحمدي</option><option value="مبارك الكبير">نيابة مبارك الكبير</option><option value="الجهراء">نيابة الجهراء</option><option value="التنفيذ الجنائي">نيابة التنفيذ الجنائي</option><option value="الشؤون المصرفية">نيابة الشؤون المصرفية</option><option value="الأموال العامة ومكافحة غسل الأموال">نيابة الأموال العامة ومكافحة غسل الأموال</option><option value="الشؤون التجارية والاقتصادية">نيابة الشؤون التجارية والاقتصادية</option><option value="شؤون الإعلام والمعلومات والنشر">نيابة شؤون الإعلام والمعلومات والنشر</option><option value="المخدرات والخمور">نيابة المخدرات والخمور</option><option value="الأحداث">نيابة الأحداث</option><option value="التعاون الدولي وحقوق الإنسان">نيابة التعاون الدولي وحقوق الإنسان</option><option value="شؤون الأسرة">نيابة شؤون الأسرة</option><option value="جرائم أمن الدولة والإرهاب وتمويله">نيابة جرائم أمن الدولة والإرهاب وتمويله</option></select></label>
  <div class="mtabs" role="tablist" aria-label="العرض">
@@ -430,7 +442,46 @@ button[disabled]{opacity:.55}
   <div class="hint">يبقى التاريخ غير المعبّأ فارغًا للكتابة باليد، وكذلك جدول جلسات التجديد.</div>
  </fieldset>
 
- <fieldset data-form="sahl lbl">
+ <fieldset data-form="att">
+  <legend>الحاضر</legend>
+  <label class="l">المدعو<input type="text" id="f-aname" placeholder="اسم الشخص الحاضر"></label>
+  <label class="l">الرقم المدني (12 رقمًا)<input type="text" class="num" id="f-aciv" inputmode="numeric" maxlength="12"></label>
+  <div class="hint" id="h-aciv"></div>
+  <div class="l" id="asifa-l">بصفته
+   <div class="chips" role="radiogroup" aria-labelledby="asifa-l">
+    <label class="chip"><input type="radio" name="asifa" id="ar1"><span>متهم</span></label>
+    <label class="chip"><input type="radio" name="asifa" id="ar2"><span>مجني عليه</span></label>
+    <label class="chip"><input type="radio" name="asifa" id="ar3"><span>مبلّغ</span></label>
+    <label class="chip"><input type="radio" name="asifa" id="ar4"><span>شاهد</span></label>
+    <label class="chip"><input type="radio" name="asifa" id="ar5"><span>أخرى</span></label>
+   </div>
+  </div>
+  <label class="l" id="aoth-l" hidden>أخرى (يُرجى التحديد)<input type="text" id="f-aoth"></label>
+ </fieldset>
+
+ <fieldset data-form="att">
+  <legend>الحضور</legend>
+  <label class="l">تاريخ الحضور<input type="date" id="f-adate"></label>
+  <div class="hint" id="h-adate"></div>
+  <div class="l" id="atim-l">وقت الحضور
+   <div class="tsub">الساعة</div>
+   <div class="chips" role="radiogroup" aria-label="الساعة" id="ath-g"><label class="chip tc"><input type="radio" name="ath" id="ath8" value="8"><span data-n="8">8</span></label><label class="chip tc"><input type="radio" name="ath" id="ath9" value="9"><span data-n="9">9</span></label><label class="chip tc"><input type="radio" name="ath" id="ath10" value="10"><span data-n="10">10</span></label><label class="chip tc"><input type="radio" name="ath" id="ath11" value="11"><span data-n="11">11</span></label><label class="chip tc"><input type="radio" name="ath" id="ath12" value="12"><span data-n="12">12</span></label></div>
+   <div class="tsub">الدقيقة</div>
+   <div class="chips" role="radiogroup" aria-label="الدقيقة" id="atm-g"><label class="chip tc"><input type="radio" name="atm" id="atm00" value="00"><span data-n="00">00</span></label><label class="chip tc"><input type="radio" name="atm" id="atm15" value="15"><span data-n="15">15</span></label><label class="chip tc"><input type="radio" name="atm" id="atm30" value="30"><span data-n="30">30</span></label><label class="chip tc"><input type="radio" name="atm" id="atm45" value="45"><span data-n="45">45</span></label></div>
+  </div>
+  <label class="l lsm">وقت آخر (اختياري)<input type="text" id="f-atime" inputmode="numeric" placeholder="مثال: ٩:١٠ أو ١:٣٠ م" maxlength="12"></label>
+  <div class="hint" id="h-atime"></div>
+ </fieldset>
+
+ <fieldset data-form="att">
+  <legend>القضية</legend>
+  <div class="two">
+   <label class="l">رقم القضية (الحصر)<input type="text" class="num" id="f-acase" inputmode="numeric" maxlength="7"></label>
+   <label class="l">السنة<select id="f-acy"></select></label>
+  </div>
+ </fieldset>
+
+ <fieldset data-form="sahl lbl att">
   <legend>التوقيع</legend>
   <label class="l">اسم وكيل النيابة<input type="text" id="f-wk" placeholder="يُكتب تحت «وكيل النيابة»"></label>
   <div class="hint" id="h-wk">يُحفظ اسم الوكيل والدور ورقم المكتب ومقر النيابة على هذا الجهاز فقط، وتظهر معبّأة في كل مرة.</div>
@@ -616,6 +667,29 @@ button[disabled]{opacity:.55}
  <div class="pvh">بطاقتان على ورقة A4 <small>مع خط قص</small></div>
  <div class="stage" id="st-l2"><div class="sheetwrap a4two"><div class="half" id="l2-a"></div><div class="cut"></div><div class="half" id="l2-b"></div></div></div>
 </section>
+<section class="pv" data-form="att" aria-label="معاينة شهادة الحضور" hidden>
+ <div class="pvh">شهادة حضور <small>A4</small></div>
+ <div class="stage" id="st-a"><div class="sheetwrap"><div class="sheet att"><div class="top">
+  <div class="ar"><img data-l="pp" src="" alt=""><div><div class="t1">وزارة العدل</div><div class="t2">النيابة العامة</div><div class="t3"><span data-o="full">نيابة حولي الجزئية</span></div></div></div>
+  <img class="em" data-l="em" src="" alt="">
+  <div class="en"><b>Ministry of Justice</b><br>Public Prosecution</div>
+</div>
+<div class="ttl"><span>شهادة حضور</span></div>
+<p class="lead">تشهد النيابة العامة – <span data-o="name">نيابة حولي</span> بأن:</p>
+<div class="box">
+ <div class="row"><div class="f" style="flex:1"><span class="lab">المدعو/</span><span class="ln"><b class="v" id="a-name"></b></span></div></div>
+ <div class="row" style="margin-bottom:0"><div class="g2"><span class="lab">الرقم المدني:</span><span class="bx lg" id="a-civ"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
+</div>
+<div class="box w">
+ <div class="row"><span class="fix">قد حضر إلى مقر النيابة العامة</span></div>
+ <div class="row"><div class="f" style="flex:1"><span class="lab">يوم:</span><span class="ln"><b class="v" id="a-day"></b></span></div><div class="f" style="flex:none"><span class="lab">الموافق:</span><span class="f" style="flex:none"><span class="ln" style="width:10mm;flex:none"><b class="v" id="a-dd"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="a-dm"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="a-dy"></b></span></span></span></div></div>
+ <div class="row"><div class="f" style="flex:none"><span class="lab">في تمام الساعة:</span><span class="ltr"><span class="ln" style="width:10mm;flex:none"><b class="v" id="a-hh"></b></span><span class="fix">&nbsp;:&nbsp;</span><span class="ln" style="width:10mm;flex:none"><b class="v" id="a-mm"></b></span></span><span class="fix" id="a-per" style="margin-right:2mm">صباحًا</span></div></div>
+ <div class="row" style="align-items:center;gap:0"><span class="lab" style="margin-left:4mm">بصفته:</span><span class="tk"><i id="atk1"></i>متهم</span><span class="tk"><i id="atk2"></i>مجني عليه</span><span class="tk"><i id="atk3"></i>مبلّغ</span><span class="tk"><i id="atk4"></i>شاهد</span><span class="tk"><i id="atk5"></i>أخرى:</span><span class="ln" style="flex:1;min-width:20mm"><b class="v" id="a-oth" style="text-align:right;padding-right:1.2mm"></b></span></div>
+ <div class="row" style="margin-bottom:0"><div class="f" style="flex:none"><span class="lab">وذلك في القضية رقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="a-case"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="a-cy"></b></span></span></div><span class="fix" style="margin-right:3mm;white-space:normal">حصر <span data-o="short">حولي</span></span></div>
+</div>
+<p class="para">وقد أُعطيت له هذه الشهادة بناءً على طلبه دون أدنى مسؤولية.</p>
+<div class="sig"><div class="s">وكيل النيابة<span class="ln"><b class="v vn" id="a-wk"></b></span></div></div></div></div></div>
+</section>
 </main>
 
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t">
@@ -653,8 +727,8 @@ let readyFile=null;
 const norm=s=>String(s||'').replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[۰-۹]/g,c=>FA.indexOf(c));
 const onlyD=s=>norm(s).replace(/\D/g,'');
 // session time: tapped hour + minute, or a typed time such as ٩:١٠ (the typed one wins)
-function getTime(){
-  let o=norm($('f-time').value).trim().toLowerCase(),ap='';
+function getTime(tf='f-time',hn='th',mn='tm'){
+  let o=norm($(tf).value).trim().toLowerCase(),ap='';
   // 12-hour marks: م / مساءً / pm = afternoon, ص / صباحًا / am = morning, ظهرًا = noon
   const sm=/\s*(مساء[ًا]*|م|pm|p|ظهر[ًا]*|ظ|صباح[ًا]*|ص|am|a)\.?$/.exec(o);
   if(sm){ap=/^(م|مساء|pm|p|ظ|ظهر)/.test(sm[1])?'p':'a';o=o.slice(0,sm.index).trim()}
@@ -665,18 +739,18 @@ function getTime(){
       else if(!ap&&h>=1&&h<=6)h+=12; // a bare 1–6 is an afternoon session time
       if(h<=23&&mi<=59)return[h,String(mi).padStart(2,'0')]}
     return null}
-  const h=document.querySelector('input[name=th]:checked');if(!h)return null;
-  const mi=document.querySelector('input[name=tm]:checked');return[+h.value,mi?mi.value:'00'];
+  const h=document.querySelector('input[name='+hn+']:checked');if(!h)return null;
+  const mi=document.querySelector('input[name='+mn+']:checked');return[+h.value,mi?mi.value:'00'];
 }
 const dg=s=>$('n-ar').checked?String(s).replace(/[0-9]/g,c=>AR[c]):String(s);
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const parseD=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?{y:+m[1],m:+m[2],d:+m[3],w:new Date(+m[1],+m[2]-1,+m[3]).getDay()}:null};
 const val=id=>$(id).value.trim();
-const cur=()=>$('fm-cert').checked?'cert':$('fm-lbl').checked?'lbl':'sahl';
+const cur=()=>$('fm-cert').checked?'cert':$('fm-lbl').checked?'lbl':$('fm-att').checked?'att':'sahl';
 
 // years: the forms print «٢٠٢» and one box, so 2020–2029
-const YS=['f-cyear','f-ccy','f-cmy','f-lcy','f-lmy','f-lcy-b','f-lmy-b'];
+const YS=['f-acy','f-cyear','f-ccy','f-cmy','f-lcy','f-lmy','f-lcy-b','f-lmy-b'];
 for(const id of YS){const sel=$(id);for(let i=0;i<10;i++){const o=document.createElement('option');o.value=i;o.textContent='202'+i;sel.append(o)}}
 
 function fit(el){
@@ -708,6 +782,7 @@ function lenHint(id,s,n,what){hint(id,s&&s.length!==n?'عدد الأرقام ا�
 // a form printed with nothing filled keeps its dates blank for handwriting (the date fields still hold today for when data is typed)
 const anyVal=ids=>ids.some(id=>$(id).value.trim());
 const sahlAny=()=>anyVal(['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time'])||!!document.querySelector('input[name=sifa]:checked,input[name=th]:checked,input[name=tm]:checked');
+const attAny=()=>anyVal(['f-aname','f-aciv','f-aoth','f-atime','f-acase'])||!!document.querySelector('input[name=asifa]:checked,input[name=ath]:checked,input[name=atm]:checked');
 const certAny=()=>anyVal(['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag']);
 function renderSahl(){
   const on=sahlAny(),a=setDate('s-a',on?$('f-date').value:'');hint('h-date',a.bad?YEARS:on?'':'يبقى التاريخ فارغًا في النموذج إلى أن تُعبّأ بيانات أخرى، ليُطبع فارغًا عند الحاجة.',a.bad);
@@ -781,8 +856,25 @@ function renderLbl(){
   fillCard('',v2);
 }
 function lblVar(v2){$('l-to1').hidden=v2;$('l-to2').hidden=!v2;$('l-rn').hidden=v2}
+function renderAtt(){
+  const on=attAny();
+  setV('a-name',val('f-aname'));
+  const cv=onlyD($('f-aciv').value);boxes('a-civ',cv);lenHint('h-aciv',cv,12,'الرقم المدني');
+  for(let i=1;i<=5;i++)$('atk'+i).innerHTML=$('ar'+i).checked?TICK:'';
+  $('aoth-l').hidden=!$('ar5').checked;setV('a-oth',$('ar5').checked?val('f-aoth'):'');
+  // a certificate printed with nothing filled keeps its date blank for handwriting
+  const b=setDate('a-d',on?$('f-adate').value:''),sd=b.d;
+  setV('a-day',sd?DAYS[sd.w]:'');
+  hint('h-adate',b.bad?YEARS:on||!$('f-adate').value?'':'يبقى التاريخ فارغًا في الشهادة إلى أن تُعبّأ بيانات أخرى، لتُطبع فارغة عند الحاجة.',b.bad);
+  const t=getTime('f-atime','ath','atm');
+  if(t){const h=t[0];setV('a-hh',dg(h%12||12));setV('a-mm',dg(t[1]));$('a-per').textContent=h<12?'صباحًا':h===12?'ظهرًا':'مساءً';hint('h-atime','')}
+  else{setV('a-hh','');setV('a-mm','');$('a-per').textContent='صباحًا';hint('h-atime',norm($('f-atime').value).trim()?'اكتب الوقت بالشكل ٩:١٠ أو ١٥:٠٠ أو ٣:٠٠ م.':'',!!$('f-atime').value.trim())}
+  setV('a-case',dg(onlyD($('f-acase').value)));setV('a-cy',dg($('f-acy').value));
+  setV('a-wk',val('f-wk'));
+}
 function pages(){
   if(cur()==='sahl')return[$('st-s')];
+  if(cur()==='att')return[$('st-a')];
   if(cur()==='lbl')return $('lp2').checked?[$('st-l2')]:[$('st-l')];
   return $('pg-c').checked?[$('st-c')]:$('pg-r').checked?[$('st-r')]:[$('st-r'),$('st-c')];
 }
@@ -812,12 +904,13 @@ function render(){
   const bw=$('v-bw').checked;
   document.querySelectorAll('.sheet .y3').forEach(e=>e.textContent=$('n-en').checked?'202':'٢٠٢');
   document.querySelectorAll('.sheet img[data-l]').forEach(im=>im.src=IMG[bw?'bw':'c'][im.dataset.l]);
-  layout();renderSahl();renderCert();renderLbl();fixYears();
+  layout();renderSahl();renderCert();renderLbl();renderAtt();fixYears();
 }
 
 // digits-only fields accept Arabic or English digits
-for(const id of['f-case','f-auto','f-civ','f-ccase','f-cmn','f-cauto','f-cciv','f-lcase','f-lmn','f-lcase-b','f-lmn-b'])$(id).addEventListener('input',e=>{const el=e.target,v=onlyD(el.value).slice(0,+el.maxLength);if(el.value!==v)el.value=v});
-$('frm').addEventListener('change',e=>{if(e.target.name==='th'||e.target.name==='tm'){$('f-time').value='';$('th-g').classList.remove('miss')}},true);
+for(const id of['f-aciv','f-acase','f-case','f-auto','f-civ','f-ccase','f-cmn','f-cauto','f-cciv','f-lcase','f-lmn','f-lcase-b','f-lmn-b'])$(id).addEventListener('input',e=>{const el=e.target,v=onlyD(el.value).slice(0,+el.maxLength);if(el.value!==v)el.value=v});
+$('frm').addEventListener('change',e=>{if(e.target.name==='th'||e.target.name==='tm'){$('f-time').value='';$('th-g').classList.remove('miss')}if(e.target.name==='ath'||e.target.name==='atm'){$('f-atime').value='';$('ath-g').classList.remove('miss')}},true);
+$('f-atime').addEventListener('input',()=>{if($('f-atime').value.trim())document.querySelectorAll('input[name=ath],input[name=atm]').forEach(e=>e.checked=false)});
 $('f-time').addEventListener('input',()=>{if($('f-time').value.trim())document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false)});
 $('frm').addEventListener('input',render);$('frm').addEventListener('change',render);
 // Enter moves to the next field (not inside the multi-line «مقيدة ضد» box)
@@ -834,13 +927,15 @@ $('frm').addEventListener('keydown',e=>{
   if(!n&&MOB.matches&&step<steps().length-1){showStep(step+1);const f=steps()[step].querySelector(FLD);if(f){f.focus();return}}
   if(n){n.focus();if(n.select&&n.type==='text')n.select()}else e.target.blur();
 });
-for(const id of['fm-sahl','fm-cert','fm-lbl'])$(id).addEventListener('change',()=>{render();msg('');markDone();if(MOB.matches){showStep(0);setTab('fill')}});
+for(const id of['fm-sahl','fm-cert','fm-lbl','fm-att'])$(id).addEventListener('change',()=>{render();msg('');markDone();if(MOB.matches){showStep(0);setTab('fill')}});
 $('clr').addEventListener('click',()=>{
-  const ids=cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
+  const ids=cur()==='att'?['f-aname','f-aciv','f-aoth','f-atime','f-acase']
+    :cur()==='sahl'?['f-case','f-auto','f-name','f-civ','f-nat','f-oth','f-sdate','f-time']
     :cur()==='lbl'?['f-lcase','f-lmn','f-lmk','f-ld2','f-ld3','f-ld4','f-lcase-b','f-lmn-b','f-lmk-b','f-ld2-b','f-ld3-b','f-ld4-b']
     :['f-cname','f-cnat','f-cciv','f-ccase','f-cmn','f-cmk','f-cauto','f-cag'];
   for(const id of ids)$(id).value='';
-  if(cur()==='lbl'){for(const s of['','-b']){for(let i=1;i<=3;i++)$('la'+i+s).checked=false;$('l-nomn'+s).checked=false;$('lj1'+s).checked=true;$('f-ld1'+s).value=today();$('f-lcy'+s).value=$('f-lmy'+s).value=new Date().getFullYear()%10}}
+  if(cur()==='att'){for(let i=1;i<=5;i++)$('ar'+i).checked=false;document.querySelectorAll('input[name=ath],input[name=atm]').forEach(e=>e.checked=false);$('f-adate').value=today();$('f-acy').value=new Date().getFullYear()%10}
+  else if(cur()==='lbl'){for(const s of['','-b']){for(let i=1;i<=3;i++)$('la'+i+s).checked=false;$('l-nomn'+s).checked=false;$('lj1'+s).checked=true;$('f-ld1'+s).value=today();$('f-lcy'+s).value=$('f-lmy'+s).value=new Date().getFullYear()%10}}
   else if(cur()==='sahl'){for(let i=1;i<=5;i++)$('r'+i).checked=false;document.querySelectorAll('input[name=th],input[name=tm]').forEach(e=>e.checked=false);$('f-date').value=today();$('f-cyear').value=new Date().getFullYear()%10}
   else{$('f-cq').value=today();$('f-ct').value=today();$('f-ccy').value=$('f-cmy').value=new Date().getFullYear()%10}
   render();msg('');FS.forEach(f=>setFold(f,false));markDone();
@@ -905,6 +1000,7 @@ function pdfFrom(js){
 }
 function fname(){
   const bw=$('v-bw').checked?'_أبيض_وأسود':'';
+  if(cur()==='att'){const c=onlyD($('f-acase').value);return 'شهادة_حضور'+(c?'_'+c+'-202'+$('f-acy').value:'')+bw+'.pdf'}
   if(cur()==='sahl'){const c=onlyD($('f-case').value);return 'نموذج_سهل'+(c?'_'+c+'-202'+$('f-cyear').value:'')+bw+'.pdf'}
   if(cur()==='lbl'){const bl=$('l-blank').checked,df=DIFF(),c=bl?'':onlyD($('f-lcase').value),c2=bl||!df?'':onlyD($('f-lcase-b').value);return 'الليبل'+(bl?'_فارغة':'')+(c?'_'+c+'-202'+$('f-lcy').value:'')+(c2?'_و_'+c2+'-202'+$('f-lcy-b').value:'')+($('l-mb').checked||df&&$('l-mb-b').checked?'_محبوس':'')+($('lp2').checked?'_بطاقتان':'')+bw+'.pdf'}
   const c=onlyD($('f-ccase').value),k=$('pg-c').checked?'شهادة_لمن_يهمه_الأمر':$('pg-r').checked?'طلب_شهادة_لمن_يهمه_الأمر':'طلب_وشهادة_لمن_يهمه_الأمر';
@@ -958,6 +1054,10 @@ function missing(){
     if(![1,2,3,4,5].some(i=>$('r'+i).checked))L.push(['sifa','بصفته']);
     else if($('r5').checked)txt('f-oth','أخرى');
     txt('f-sdate','تاريخ الجلسة');if(!getTime())L.push(['tim','الساعة']);txt('f-hq','مقر النيابة');txt('f-floor','الدور');txt('f-off','مكتب رقم');txt('f-wk','اسم الوكيل');
+  }else if(cur()==='att'){
+    txt('f-aname','المدعو');dig('f-aciv',12,'الرقم المدني');
+    if(![1,2,3,4,5].some(i=>$('ar'+i).checked))L.push(['asifa','بصفته']);else if($('ar5').checked)txt('f-aoth','أخرى');
+    txt('f-adate','تاريخ الحضور');if(!getTime('f-atime','ath','atm'))L.push(['atim','الساعة']);txt('f-acase','رقم القضية');txt('f-wk','اسم الوكيل');
   }else if(cur()==='lbl'){
     if(!$('l-blank').checked){const df=DIFF();for(const[s,k]of df?[['',' (البطاقة الأولى)'],['-b',' (البطاقة الثانية)']]:[['','']]){txt('f-lcase'+s,'رقم القضية'+k);if(!$('l-nomn'+s).checked){txt('f-lmn'+s,'والمقيدة برقم'+k);txt('f-lmk'+s,'المخفر'+k)}txt('f-ld1'+s,'تاريخ التصرف'+k)}txt('f-wk','اسم الوكيل')}
   }else{
@@ -972,7 +1072,7 @@ function missing(){
   return L;
 }
 // sections: a section folds once all its checked fields are filled and focus leaves it; a tap reopens it
-const CHK=['f-date','f-case','f-auto','f-name','f-civ','f-nat','sifa','f-oth','f-sdate','tim','f-hq','f-floor','f-off','f-wk',
+const CHK=['f-aname','f-aciv','asifa','f-aoth','f-adate','atim','f-acase','f-date','f-case','f-auto','f-name','f-civ','f-nat','sifa','f-oth','f-sdate','tim','f-hq','f-floor','f-off','f-wk',
   'f-cname','f-cnat','f-cciv','f-cq','f-ccase','f-cmn','f-cmk','f-cauto','f-cag','f-ct','f-lcase','f-lmn','f-lmk','f-ld1','f-lcase-b','f-lmn-b','f-lmk-b','f-ld1-b'];
 const FS=[...$('frm').querySelectorAll('fieldset')];
 function setFold(fs,on){fs.classList.toggle('fold',on);const b=fs.querySelector('legend .tg');if(b){b.textContent=on?'فتح القسم':'طيّ القسم';b.setAttribute('aria-expanded',String(!on))}}
@@ -990,7 +1090,7 @@ for(const fs of FS){
   fs.addEventListener('focusout',()=>setTimeout(()=>{if(!MOB.matches&&!fs.contains(document.activeElement)&&!fs.classList.contains('fold')&&fsDone(fs))setFold(fs,true)},0));
 }
 $('frm').addEventListener('input',markDone);$('frm').addEventListener('change',markDone);
-const fieldEl=id=>id==='sifa'?document.querySelector('[aria-labelledby=sifa-l]'):id==='tim'?$('th-g'):$(id);
+const fieldEl=id=>id==='sifa'?document.querySelector('[aria-labelledby=sifa-l]'):id==='tim'?$('th-g'):id==='asifa'?document.querySelector('[aria-labelledby=asifa-l]'):id==='atim'?$('ath-g'):$(id);
 let pending=null;
 function guard(run){
   document.querySelectorAll('.miss').forEach(e=>e.classList.remove('miss'));
@@ -1002,7 +1102,7 @@ function guard(run){
   pending=run;$('dlg').hidden=false;$('dlg-back').focus();
 }
 function closeDlg(){$('dlg').hidden=true}
-function goTo(id){const e=fieldEl(id);if(!e)return;const fs=e.closest('fieldset');if(fs)setFold(fs,false);if(MOB.matches){setTab('fill');const i=steps().indexOf(fs);if(i>=0)showStep(i)}e.scrollIntoView({block:'center',behavior:'smooth'});const f=(id==='sifa'||id==='tim')?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
+function goTo(id){const e=fieldEl(id);if(!e)return;const fs=e.closest('fieldset');if(fs)setFold(fs,false);if(MOB.matches){setTab('fill');const i=steps().indexOf(fs);if(i>=0)showStep(i)}e.scrollIntoView({block:'center',behavior:'smooth'});const f=(id==='sifa'||id==='tim'||id==='asifa'||id==='atim')?e.querySelector('input'):e;setTimeout(()=>f.focus({preventScroll:true}),350)}
 $('dlg-back').addEventListener('click',()=>{const L=missing();closeDlg();if(L[0])goTo(L[0][0])});
 $('dlg-go').addEventListener('click',()=>{closeDlg();const r=pending;pending=null;if(r)r()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
@@ -1013,7 +1113,7 @@ $('frm').addEventListener('change',e=>{e.target.closest('.chips')?.classList.rem
 // Sent in the background after the output starts; a failure or no connection is ignored and never delays the print.
 function logUse(action){
   try{if(inClaude||!navigator.onLine||!document.querySelector('form[name="print-log"]'))return;
-    const body=new URLSearchParams({'form-name':'print-log',form_type:{sahl:'نموذج سهل',cert:'الشهادة',lbl:'الليبل'}[cur()],action,ts:new Date().toISOString()});
+    const body=new URLSearchParams({'form-name':'print-log',form_type:{sahl:'نموذج سهل',cert:'الشهادة',lbl:'الليبل',att:'شهادة حضور'}[cur()],action,ts:new Date().toISOString()});
     // queued by the browser right away, so it still goes out while the phone's print screen is open or after the page closes
     if(!(navigator.sendBeacon&&navigator.sendBeacon('/',body)))fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),credentials:'same-origin',keepalive:true}).catch(()=>{})}catch(e){}
 }
@@ -1092,7 +1192,7 @@ function applyMob(){
   else{$('frm').insertBefore($('fs-fmt'),$('clr'));steps().forEach(f=>f.classList.remove('off'));$('clr').classList.remove('off');layout()}
 }
 MOB.addEventListener?.('change',applyMob);
-$('f-date').value=today();$('f-cq').value=today();$('f-ct').value=today();$('f-ld1').value=today();$('f-ld1-b').value=today();
+$('f-date').value=today();$('f-adate').value=today();$('f-cq').value=today();$('f-ct').value=today();$('f-ld1').value=today();$('f-ld1-b').value=today();
 for(const id of YS)$(id).value=new Date().getFullYear()%10;
 render();
 markDone();
