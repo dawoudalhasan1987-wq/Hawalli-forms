@@ -124,6 +124,7 @@
 .a4two .cut{position:relative;height:0;border-top:.35mm dashed #6a6a6a}
 .stamp{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%) rotate(-27deg);font-family:'CA';font-weight:800;font-size:112pt;line-height:1.2;
  color:#d3121f;border:1.6mm solid #d3121f;border-radius:6mm;padding:0 9mm;opacity:.34;white-space:nowrap;pointer-events:none}
+.stamp.bw{color:#000;border-color:#000;opacity:.4}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ececec,#161616);--card:light-dark(#fff,#222);--ink:light-dark(#1a1a1a,#ededed);--mut:light-dark(#5c5c5c,#a9a9a9);
@@ -710,7 +711,7 @@ function renderCert(){
 function renderLbl(){
   const bl=$('l-blank').checked,v2=$('lt2').checked,E=x=>bl?'':x;
   lblVar(v2);
-  $('l-stamp').hidden=!$('l-mb').checked;
+  $('l-stamp').hidden=!$('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);
   setV('l-case',E(dg(onlyD($('f-lcase').value))));setV('l-cy',E(dg($('f-lcy').value)));
   setV('l-mn',E(dg(onlyD($('f-lmn').value))));setV('l-my',E(dg($('f-lmy').value)));
   const mk=val('f-lmk');setV('l-mk',E(($('lj2').checked?'جنايات':'جنح')+(mk?' '+mk:'')));
