@@ -838,7 +838,7 @@ function renderSahl(){
   if(t){const h=t[0];setV('s-hh',dg(h%12||12));setV('s-mm',dg(t[1]));
     $('s-per').textContent=h<12?'صباحًا':h===12?'ظهرًا':'مساءً';hint('h-time','')}
   else{setV('s-hh','');setV('s-mm','');$('s-per').textContent='صباحًا';hint('h-time',norm($('f-time').value).trim()?'اكتب الوقت بالشكل ٩:١٠ أو ١٥:٠٠ أو ٣:٠٠ م.':'',!!$('f-time').value.trim())}
-  setV('s-floor',val('f-floor'));setV('s-off',val('f-off'));
+  setV('s-floor',dg(norm(val('f-floor'))));setV('s-off',dg(norm(val('f-off'))));
   setV('s-wk',val('f-wk'));
 }
 function renderCert(){
