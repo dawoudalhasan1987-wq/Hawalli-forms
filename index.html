@@ -136,9 +136,12 @@
 .sheetwrap.a4two{padding:0!important}
 .a4two .half{height:148.5mm;padding:7mm 10mm;box-sizing:border-box;position:relative;overflow:hidden}
 .a4two .cut{position:relative;height:0;border-top:.35mm dashed #6a6a6a}
-.stamp{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%) rotate(-27deg);font-family:'CA';font-weight:800;font-size:112pt;line-height:1.2;
- color:#d3121f;border:1.6mm solid #d3121f;border-radius:6mm;padding:0 9mm;opacity:.34;white-space:nowrap;pointer-events:none}
-.stamp.bw{color:#000;border-color:#000;opacity:.4}
+.lbl .box{position:relative}
+.stamp{position:absolute;left:3mm;bottom:2.4mm;background:#7a1f2b;border-radius:1.6mm;padding:1.6mm;pointer-events:none}
+.stamp span{display:block;border:.3mm solid #fff;border-radius:.9mm;padding:0 7mm;font-family:'CA';font-weight:800;font-size:26pt;line-height:1.38;color:#fff;white-space:nowrap}
+.stamp.bw{background:#1a1a1a}
+.stamp.sm{padding:.8mm}
+.stamp.sm span{font-size:15pt;line-height:1.3;padding:0 5mm}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ececec,#161616);--card:light-dark(#fff,#222);--ink:light-dark(#1a1a1a,#ededed);--mut:light-dark(#5c5c5c,#a9a9a9);
@@ -391,7 +394,7 @@ button[disabled]{opacity:.55}
    <div class="chips" role="radiogroup" aria-label="البطاقة الثانية مرسلة إلى"><label class="chip"><input type="radio" name="lto-b" id="lt1-b" checked><span>مدير النيابة</span></label><label class="chip"><input type="radio" name="lto-b" id="lt2-b"><span>النائب العام المساعد</span></label></div>
   </div>
   <div class="l">إضافات
-   <div class="chips"><label class="chip"><input type="checkbox" id="l-mb"><span id="l-mb-t">كلمة «محبوس» بالأحمر</span></label><label class="chip" id="l-mbb-c" hidden><input type="checkbox" id="l-mb-b"><span>«محبوس» في البطاقة الثانية</span></label><label class="chip"><input type="checkbox" id="l-blank"><span>طباعة فارغة</span></label></div>
+   <div class="chips"><label class="chip"><input type="checkbox" id="l-mb"><span id="l-mb-t">ختم «محبوس»</span></label><label class="chip" id="l-mbb-c" hidden><input type="checkbox" id="l-mb-b"><span>«محبوس» في البطاقة الثانية</span></label><label class="chip"><input type="checkbox" id="l-blank"><span>طباعة فارغة</span></label></div>
   </div>
   <div class="hint" id="h-lbl">البطاقة بحجم نصف A4 بالعرض، و«بطاقتان» تُخرجهما على ورقة A4 واحدة مع خط قص في المنتصف. «طباعة فارغة» تُخرجها دون أي بيانات لتُعبّأ باليد. ومع «بيانات مختلفة لكل بطاقة» تظهر حقول البطاقة الثانية بعد حقول الأولى، واسم الوكيل واحد للبطاقتين.</div>
  </fieldset>
@@ -673,14 +676,14 @@ button[disabled]{opacity:.55}
  <div class="row" id="l-mnrow"><span class="lab lw">والمقيدة برقم:</span><span class="ln" style="width:24mm;flex:none"><b class="v" id="l-mn"></b></span><span class="fix">&nbsp;/&nbsp;</span><span class="ltr"><span class="fix y3">٢٠٢</span><span class="ln" style="width:6mm;flex:none"><b class="v yv" id="l-my"></b></span></span><div class="f" style="flex:1;margin-right:5mm"><span class="ln"><b class="v" id="l-mk"></b></span></div></div>
  <div class="row" style="align-items:center;gap:0"><span class="lab" style="margin-left:4mm">مرفق بها:</span><span class="tk"><i id="lk1"></i>مذكرة</span><span class="tk"><i id="lk2"></i><span><span id="l-at2">صحيفة اتهام</span> وقائمة بأدلة الإثبات</span></span><span class="tk"><i id="lk3"></i>قيد ووصف</span></div>
  <div class="row"><span class="fix">وذلك للتصرف والنظر.</span></div>
+ <div class="stamp" id="l-stamp" hidden><span>محبوس</span></div>
 </div>
 <div class="greet">وتفضلوا بقبول وافر تحياتنا،،،</div>
 <div class="lbot">
  <table class="dt"><tr id="l-r1"><th>تاريخ التصرف</th><td><b id="l-d1"></b></td></tr><tr id="l-r2"><th>تاريخ تسليمها لأمين السر</th><td><b id="l-d2"></b></td></tr><tr id="l-r4"><th>تاريخ تسليمها للعرض</th><td><b id="l-d4"></b></td></tr><tr id="l-r3"><th>تاريخ تسليمها للجدول</th><td><b id="l-d3"></b></td></tr></table>
  <table class="rn" id="l-rn"><tr><th class="n">م</th><th>تواريخ جلسات التجديد</th></tr><tr><td class="n" data-n="1">1</td><td></td></tr><tr><td class="n" data-n="2">2</td><td></td></tr><tr><td class="n" data-n="3">3</td><td></td></tr><tr><td class="n" data-n="4">4</td><td></td></tr></table>
  <div class="s">وكيل النيابة<span class="ln"><b class="v vn" id="l-wk"></b></span></div>
-</div>
-<div class="stamp" id="l-stamp" hidden>محبوس</div></div></div></div>
+</div></div></div></div>
  <div class="pvh">بطاقتان على ورقة A4 <small>مع خط قص</small></div>
  <div class="stage" id="st-l2"><div class="sheetwrap a4two"><div class="half" id="l2-a"></div><div class="cut"></div><div class="half" id="l2-b"></div></div></div>
 </section>
@@ -862,7 +865,7 @@ const DIFF=()=>$('lp2').checked&&$('lq3').checked;
 function fillCard(s,v2){
   const q=id=>$(id+s),bl=$('l-blank').checked,E=x=>bl?'':x;
   lblVar(v2);
-  $('l-stamp').hidden=!q('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);
+  $('l-stamp').hidden=!q('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);$('l-stamp').classList.toggle('sm',$('l-blank').checked);
   setV('l-case',E(dg(onlyD(q('f-lcase').value))));setV('l-cy',E(dg(q('f-lcy').value)));
   $('l-mnrow').hidden=!bl&&q('l-nomn').checked;
   setV('l-mn',E(dg(onlyD(q('f-lmn').value))));setV('l-my',E(dg(q('f-lmy').value)));
@@ -878,7 +881,7 @@ function renderLbl(){
   document.querySelectorAll('#st-l [data-n]').forEach(e=>e.textContent=dg(e.dataset.n));
   $('lpair-l').hidden=!two;$('lto-l').hidden=two&&both;$('lto2-l').hidden=$('l-mbb-c').hidden=!df;
   $('lto-t').textContent=df?'البطاقة الأولى مرسلة إلى':'مرسلة إلى';
-  $('l-mb-t').textContent=df?'«محبوس» في البطاقة الأولى':'كلمة «محبوس» بالأحمر';
+  $('l-mb-t').textContent=df?'«محبوس» في البطاقة الأولى':'ختم «محبوس»';
   document.querySelectorAll('#frm legend[data-l1]').forEach(l=>{const t=l.firstChild;if(!l.dataset.l1)l.dataset.l1=t.textContent.trim();t.textContent=l.dataset.l1+(df?' (البطاقة الأولى)':'')});
   // two cards on one A4 sheet, with a cut line between: both kinds, the chosen kind twice, or each card with its own data and kind
   if(two){const cp=(s,x)=>{fillCard(s,x);const c=$('st-l').querySelector('.sheet').cloneNode(true);c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return c};
