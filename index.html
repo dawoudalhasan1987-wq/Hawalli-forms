@@ -427,7 +427,7 @@ button[disabled]{opacity:.55}
   <label class="l">تاريخ تسليمها لأمين السر<input type="date" id="f-ld2"></label>
   <label class="l">تاريخ تسليمها للعرض<input type="date" id="f-ld4"></label>
   <label class="l">تاريخ تسليمها للجدول<input type="date" id="f-ld3"></label>
-  <div class="hint">يبقى التاريخ غير المعبّأ فارغًا للكتابة باليد، وكذلك جدول جلسات التجديد.</div>
+  <div class="hint">يبقى التاريخ غير المعبّأ فارغًا للكتابة باليد، وكذلك جدول جلسات التجديد الذي يظهر مع ختم «محبوس».</div>
  </fieldset>
 
  <fieldset data-form="lbl" data-nb data-l2>
@@ -458,7 +458,7 @@ button[disabled]{opacity:.55}
   <label class="l">تاريخ تسليمها لأمين السر<input type="date" id="f-ld2-b"></label>
   <label class="l">تاريخ تسليمها للعرض<input type="date" id="f-ld4-b"></label>
   <label class="l">تاريخ تسليمها للجدول<input type="date" id="f-ld3-b"></label>
-  <div class="hint">يبقى التاريخ غير المعبّأ فارغًا للكتابة باليد، وكذلك جدول جلسات التجديد.</div>
+  <div class="hint">يبقى التاريخ غير المعبّأ فارغًا للكتابة باليد، وكذلك جدول جلسات التجديد الذي يظهر مع ختم «محبوس».</div>
  </fieldset>
 
  <fieldset data-form="att">
@@ -865,7 +865,7 @@ const DIFF=()=>$('lp2').checked&&$('lq3').checked;
 function fillCard(s,v2){
   const q=id=>$(id+s),bl=$('l-blank').checked,E=x=>bl?'':x;
   lblVar(v2);
-  $('l-stamp').hidden=!q('l-mb').checked;$('l-rn').hidden=v2||!q('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);$('l-stamp').classList.toggle('sm',$('l-blank').checked);
+  $('l-stamp').hidden=!q('l-mb').checked;$('l-rn').hidden=!q('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);$('l-stamp').classList.toggle('sm',$('l-blank').checked);
   setV('l-case',E(dg(onlyD(q('f-lcase').value))));setV('l-cy',E(dg(q('f-lcy').value)));
   $('l-mnrow').hidden=!bl&&q('l-nomn').checked;
   setV('l-mn',E(dg(onlyD(q('f-lmn').value))));setV('l-my',E(dg(q('f-lmy').value)));
@@ -888,7 +888,7 @@ function renderLbl(){
     $('l2-a').replaceChildren(cp('',both?false:v2));$('l2-b').replaceChildren(cp(df?'-b':'',both?true:df?$('lt2-b').checked:v2))}
   fillCard('',v2);
 }
-function lblVar(v2){$('l-to1').hidden=v2;$('l-to2').hidden=!v2;$('l-rn').hidden=v2}
+function lblVar(v2){$('l-to1').hidden=v2;$('l-to2').hidden=!v2}
 function renderAtt(){
   const on=attAny();
   setV('a-name',val('f-aname'));
