@@ -865,7 +865,7 @@ const DIFF=()=>$('lp2').checked&&$('lq3').checked;
 function fillCard(s,v2){
   const q=id=>$(id+s),bl=$('l-blank').checked,E=x=>bl?'':x;
   lblVar(v2);
-  $('l-stamp').hidden=!q('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);$('l-stamp').classList.toggle('sm',$('l-blank').checked);
+  $('l-stamp').hidden=!q('l-mb').checked;$('l-rn').hidden=v2||!q('l-mb').checked;$('l-stamp').classList.toggle('bw',$('v-bw').checked);$('l-stamp').classList.toggle('sm',$('l-blank').checked);
   setV('l-case',E(dg(onlyD(q('f-lcase').value))));setV('l-cy',E(dg(q('f-lcy').value)));
   $('l-mnrow').hidden=!bl&&q('l-nomn').checked;
   setV('l-mn',E(dg(onlyD(q('f-lmn').value))));setV('l-my',E(dg(q('f-lmy').value)));
