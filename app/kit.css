@@ -77,7 +77,9 @@ svg{display:block;flex:none}
  .k-tp{overflow:hidden}.k-tp:before{content:"";position:absolute;inset:0 auto 0 0;width:45%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(170,195,245,.16),transparent);animation:k-lit .8s ease-out both}
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:600px){.k-m[open]{animation:k-up .24s cubic-bezier(.2,.8,.3,1)}}
-@media print{.k-tp,.k-sd,.k-nv,.k-m,.k-note{display:none!important}}
+#k-wm{position:fixed;inset:0;z-index:3;pointer-events:none;background:var(--ink);opacity:.06;-webkit-mask-repeat:repeat;mask-repeat:repeat}
+.k-su form{display:grid;gap:12px}.k-su input{width:100%;min-height:48px;border:1px solid var(--fline);border-radius:12px;background:var(--fld);color:var(--ink);font:500 18px var(--rx);padding:0 13px;text-align:center}.su-m:empty{display:none}.su-m{color:var(--warn,#b3261e);font-weight:500}
+@media print{#k-wm,.k-tp,.k-sd,.k-nv,.k-m,.k-note{display:none!important}}
 
 /* نافذة «الاسم والتوقيع» وخيار «طباعة التوقيع» */
 .sg-l{display:grid;gap:5px;margin-top:13px;font:500 14px var(--rx)}.k-m .sg-l input[type=text]{width:100%;min-height:46px;border:1px solid var(--fline);border-radius:12px;background:var(--fld);color:var(--ink);font:400 16px var(--rx);padding:0 13px}.sg-l input[type=range]{width:100%;accent-color:var(--bar);min-height:30px;margin:0}

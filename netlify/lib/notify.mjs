@@ -7,6 +7,10 @@ const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو',
 const many = n => n === 1 ? 'وكيل واحد' : n === 2 ? 'وكيلان' : n <= 10 ? n + ' وكلاء' : n + ' وكيلًا';
 // الانتظار قبل الجمع، ثم مواعيد الإعادة بالدقائق إن تعذر الإرسال
 const WAIT = 8, AGAIN = [5, 15, 60, 180, 360, 720];
+// تذكير من لم يعتمد: يوم وساعة يختارهما مدير النظام، وإن وافق الجمعة أو السبت فالأحد. بتوقيت الكويت
+export const LATE = { on: true, d: 3, h: 9 };
+const lateDay = (month, d) => { const t = new Date(month + '-' + String(d).padStart(2, '0') + 'T00:00:00Z'), w = t.getUTCDay(); return new Date(+t + (w === 5 ? 2 : w === 6 ? 1 : 0) * 864e5).toISOString().slice(0, 10); };
+export const lateNext = (L, t) => { const kw = new Date(t + 3 * 36e5).toISOString(), m = kw.slice(0, 7), at = x => lateDay(x, L.d) + 'T' + String(L.h).padStart(2, '0'); return (at(m) >= kw.slice(0, 13) ? at(m) : at(K.shift(m, 1))) + ':00'; };
 export const SAMPLE = { t: 'إشعار تجريبي', b: 'الإشعارات تعمل على هذا الجهاز.', k: 'test', u: 'statistics/?t=state' };
 
 export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() }) {
@@ -38,8 +42,8 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
     await tx(async c => { const { rows } = await c.query(`DELETE FROM st_marks m USING st_users u WHERE u.id = m.user_id RETURNING m.kind, m.month, m.at, u.name, m.kind = 'locked' OR EXISTS (SELECT 1 FROM st_subs s WHERE s.user_id = m.user_id AND s.month = m.month AND (s.chg IS NULL) = (m.kind = 'approved')) AS still`);
       // حساب مقفل: لمدير النظام وحده، واسم صاحبه كما في «المستخدمون». لا رمز ولا رقم سري
       const lk = d => [...new Set(rows.filter(r => r.kind === 'locked' && (r.month === 'day') === d).map(r => r.name))], nm = L => L.slice(0, 3).join('، ') + (L.length > 3 ? ' وغيرهم' : ''), day = lk(true), now1 = lk(false).filter(n => !day.includes(n));
-      if (day.length) await put(c, 'locked', 'day', day.length === 1 ? 'حساب مقفل يومًا' : 'حسابات مقفلة يومًا', `${nm(day)}: محاولات دخول خاطئة كثيرة. افتحه من «المستخدمون».`);
-      if (now1.length) await put(c, 'locked', '', now1.length === 1 ? 'حساب مقفل' : 'حسابات مقفلة', `${nm(now1)}: محاولات دخول خاطئة. يُفتح وحده بعد 15 دقيقة من القفل، أو افتحه من «المستخدمون».`);
+      if (day.length) await put(c, 'locked', 'day', day.length === 1 ? 'محاولات كثيرة على حساب' : 'محاولات كثيرة على حسابات', `${nm(day)}: أُوقف الدخول من الجهاز الذي يجرب يومًا. لفك القفل افتح «المستخدمون».`);
+      if (now1.length) await put(c, 'locked', '', now1.length === 1 ? 'حساب مقفل على جهاز' : 'حسابات مقفلة على أجهزة', `${nm(now1)}: محاولات دخول خاطئة. يقف الجهاز الذي يجرب 15 دقيقة، ويبقى الدخول من الأجهزة المعتادة.`);
       for (const month of [...new Set(rows.filter(r => r.kind !== 'locked').map(r => r.month))].sort()) { const of = k => rows.filter(r => r.still && r.kind === k && r.month === month), ok = of('approved'), ch = of('changed');
         if (ok.length) { const s = await state(c, month); if (s.all && s.done === s.all) await put(c, 'complete', month, 'اكتملت إحصائية ' + mname(month), `اعتمدها كل الوكلاء (${s.all})، والكشوف جاهزة للطباعة.`);
           else await put(c, 'approved', month, 'اعتماد إحصائية ' + mname(month), (ok.length === 1 ? `اعتمدها ${ok[0].name}.` : `اعتمدها ${many(ok.length)}.`) + ` المكتمل ${s.done} من ${s.all}.`); }
@@ -48,6 +52,7 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
   }
   const anyone = async () => (await q('SELECT 1 FROM st_push LIMIT 1')).length > 0;
   const N = {
+    setLate: async L => { await flags.put('conf/late', { on: L.on, d: L.d, h: L.h }); },
     admins: async () => (await q("SELECT 1 FROM st_push p JOIN st_users u ON u.id = p.user_id WHERE u.role = 'admin' AND u.active LIMIT 1")).length > 0,
     // بلا انتظار للجمع: يخرج مع أول مرور للمؤقت
     async locked(uid, day) { await q("INSERT INTO st_marks (kind, user_id, month) VALUES ('locked', $1, $2) ON CONFLICT DO NOTHING", [uid, day ? 'day' : '']); await due(0); },
@@ -61,8 +66,8 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
           const r = await pool.query('UPDATE st_subs SET chg = $4 WHERE user_id = $1 AND month = $2 AND fig = $3 RETURNING 1', [uid, s.month, s.fig, diff ? new Date(now()) : null]); if (!r.rowCount) continue;
           if (diff && await anyone()) { await q("INSERT INTO st_marks (kind, user_id, month) VALUES ('changed', $1, $2) ON CONFLICT DO NOTHING", [uid, s.month]); hit = true; } else if (!diff) await q("DELETE FROM st_marks WHERE kind = 'changed' AND user_id = $1 AND month = $2", [uid, s.month]); }
       if (hit) await due(WAIT); },
-    // المؤقت، كل 10 دقائق. يوم 3 من الشهر بين 9 و10 صباحًا بتوقيت الكويت يُحسب من لم يعتمد الشهر الماضي
-    async tick() { const t = now(), kw = new Date(t + 3 * 36e5), late = kw.getUTCDate() === 3 && kw.getUTCHours() === 9 ? K.shift(kw.toISOString().slice(0, 7), -1) : '', due1 = await flags.take(t + 3e4), once = late && await flags.once('late-' + late);
+    // المؤقت، كل 10 دقائق. في يوم التذكير وساعته يُحسب من لم يعتمد الشهر الماضي. الموعد من مخزن الملفات لا من القاعدة
+    async tick() { const t = now(), kw = new Date(t + 3 * 36e5).toISOString(), L = await flags.get('conf/late').catch(() => null) || LATE, late = L.on && lateDay(kw.slice(0, 7), L.d) === kw.slice(0, 10) && +kw.slice(11, 13) === L.h ? K.shift(kw.slice(0, 7), -1) : '', due1 = await flags.take(t + 3e4), once = late && await flags.once('late-' + late);
       if (!due1 && !once) return 'idle';
       try { if (due1) await gather(); if (once) { const s = await state(pool, late), n = s.all - s.done; if (n > 0 && !(await q('SELECT 1 FROM st_closed WHERE month = $1 AND opened_at IS NULL', [late])).length) await tx(c => put(c, 'late', late, 'لم تكتمل إحصائية ' + mname(late), `بقي ${many(n)} من ${s.all} دون اعتماد.`)); } return 'sent ' + await deliver(); }
       catch (e) { await flags.add(t + 5 * 6e4).catch(() => { }); if (once) await flags.undo('late-' + late).catch(() => { }); throw e; } }
@@ -74,5 +79,6 @@ export const blobFlags = store => ({
   add: async at => { await store.set('due/' + Math.round(at), '1'); },
   take: async t => { const L = (await store.list({ prefix: 'due/' })).blobs.map(b => b.key).filter(k => +k.slice(4) <= t); await Promise.all(L.map(k => store.delete(k))); return L.length > 0; },
   once: async k => (await store.set('once/' + k, '1', { onlyIfNew: true })).modified,
-  undo: k => store.delete('once/' + k)
+  undo: k => store.delete('once/' + k),
+  put: (k, v) => store.setJSON(k, v), get: k => store.get(k, { type: 'json' })
 });
