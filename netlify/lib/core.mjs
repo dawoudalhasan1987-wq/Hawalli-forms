@@ -46,11 +46,12 @@ const V = {
   sec: v => typeof v === 'string' && v.length <= 80,
   code: v => typeof v === 'string' && v.length <= 30,
   pin: v => typeof v === 'string' && v.length <= 12,
-  on: v => typeof v === 'boolean',
   key: v => typeof v === 'string' && v.length <= 200
 };
 const list = (shape, max) => v => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(x => typeof shape === 'function' ? shape(x) : fits(x, shape));
 function fits(o, shape) { if (!o || typeof o !== 'object' || Array.isArray(o)) return false; const k = Object.keys(o); return k.length === Object.keys(shape).length && k.every(x => Object.hasOwn(shape, x) && shape[x](o[x])); }
+// رقم الحصر في الرسائل كما يُكتب في النيابة: الرقم ثم السنة
+const hs = h => h.split('/').reverse().join('/');
 const items = list({ id: V.auto, v: V.ver }, 200);
 const SHAPES = {
   setup: { key: V.key, name: V.name }, login: { code: V.code, pin: V.pin }, secret: { old: V.pin, pin: V.pin }, logout: {}, me: {}, demo: {},
@@ -61,11 +62,11 @@ const SHAPES = {
   why: { items, act: V.act, actOn: V.date, why: V.why },
   edit: { id: V.auto, v: V.ver, hasr: V.hasr, crime: V.crime, police: V.police, fam: V.bool, arrived: V.date },
   remove: { id: V.auto, v: V.ver },
-  users: {}, bulk: {}, gate: { on: V.on }, user_add: { name: V.name, sec: V.sec, role: V.role, code: V.code }, user_edit: { id: V.id, code: V.code, name: V.name, sec: V.sec, role: V.role, active: V.bool },
+  users: {}, bulk: {}, user_add: { name: V.name, sec: V.sec, role: V.role, code: V.code }, user_edit: { id: V.id, code: V.code, name: V.name, sec: V.sec, role: V.role, active: V.bool },
   user_code: { id: V.id }, user_unlock: { id: V.id }, log: {}, user_order: { ids: list(V.id, 300) }, handover: { from: V.id, to: V.id, on: V.date }
 };
 const NEEDS = { load: 'agent', submit: 'agent', unsubmit: 'agent', add: 'agent', disp: 'agent', undisp: 'agent', move: 'agent', unmove: 'agent', why: 'agent', edit: 'agent', remove: 'agent',
-  office: 'office', users: 'admin', bulk: 'admin', gate: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_unlock: 'admin', log: 'admin', user_order: 'admin', handover: 'admin' };
+  office: 'office', users: 'admin', bulk: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_unlock: 'admin', log: 'admin', user_order: 'admin', handover: 'admin' };
 
 export function makeCore({ pool, setupKey = '', trial = false }) {
   const q = (sql, a) => pool.query(sql, a).then(r => r.rows);
@@ -111,7 +112,6 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
       FROM st_sessions s JOIN st_users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, [sha(token), HOURS, IDLE]);
     return u || null;
   }
-  const gateOn = async () => (await q("SELECT val FROM st_settings WHERE key = 'gate'"))[0]?.val === '1';
   const agents = () => q(`SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id`);
   async function me(u) { return { user: { id: u.id, name: u.name, sec: u.sec, role: u.role, code: u.code, must: u.must }, fresh: !!u.fresh, until: +new Date(u.until), agents: u.role === 'agent' ? (await agents()).map(a => ({ id: a.id, name: a.name, active: a.active })) : [], today: today(), trial }; }
   // أول حساب لمدير النظام: لمن معه مفتاح التهيئة الذي وضعه صاحب الموقع في Netlify، ومرة واحدة. بلا مفتاح لا يُنشأ أي حساب
@@ -161,8 +161,8 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
       return { cases: out, vs };
     }).catch(e => { if (e.code === '23505') throw no('رقم الحصر مسجل لقضية أخرى.'); throw e; });
   }
-  const checkOn = (n, s, on) => { if (on > today()) throw no('التاريخ بعد اليوم.'); if (on < s.arrived || (s.moves || []).some(v => v.on > on)) throw no('التاريخ يسبق ورود القضية أو نقلها: ' + n.hasr); };
-  const mustOpen = (n, s) => { if (s.disp) throw no('القضية ' + n.hasr + ' متصرف فيها.'); };
+  const checkOn = (n, s, on) => { if (on > today()) throw no('التاريخ بعد اليوم.'); if (on < s.arrived || (s.moves || []).some(v => v.on > on)) throw no('التاريخ يسبق ورود القضية أو نقلها: ' + hs(n.hasr)); };
+  const mustOpen = (n, s) => { if (s.disp) throw no('القضية ' + hs(n.hasr) + ' متصرف فيها.'); };
   const dispOf = d => { if ((d.kind === CFG.JOIN) !== (d.main !== '')) throw no(d.main ? 'رقم القضية الأصلية للضم فقط.' : 'اكتب رقم حصر القضية الأصلية.'); return { kind: d.kind, on: d.on, main: d.main }; };
   const target = async to => { const [t] = await q(`SELECT id, name FROM st_users WHERE id = $1 AND role = 'agent' AND active`, [to]); if (!t) throw no('اختر وكيلًا من القائمة.'); return t; };
   const subsOf = async (uid, month) => (await q('SELECT month, fig, at FROM st_subs WHERE user_id = $1 AND month = $2', [uid, month]))[0] || null;
@@ -178,7 +178,6 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
     // المعاينة فقط: 24 وكيلاً ونحو 4300 قضية وهمية في ثلاثة أشهر، لقياس السرعة بحجم النيابة الفعلي
     async bulk(_, { user: u }) { if (!trial) throw new Refuse(403, 'role', 'هذه البيانات لنسخة المعاينة فقط.'); if ((await q("SELECT 1 FROM st_users WHERE name = 'وكيل تجريبي 30'")).length) throw new Refuse(409, 'done', 'أُضيفت من قبل.');
       const s = await newPin(); return tx(async c => { const { rows } = await c.query("INSERT INTO st_users (name, sec, role, ord, code, salt, hash) SELECT 'وكيل تجريبي ' || n, 'أمين سر تجريبي ' || n, 'agent', 100 + n, 'BLK-' || n, $1, $2 FROM generate_series(7, 30) n RETURNING id", [s.salt, s.hash]); return { n: await insertMany(c, bulk(CFG, rows.map(x => x.id))) }; }); },
-    async gate({ on }, { user: u }) { await tx(async c => { await c.query("INSERT INTO st_settings (key, val) VALUES ('gate', $1) ON CONFLICT (key) DO UPDATE SET val = $1, at = now()", [on ? '1' : '0']); await log(c, u, on ? 'user_gate_on' : 'user_gate_off', null, null); }); return DO.users(); },
     async logout(_, ctx) { if (ctx.token) await q('DELETE FROM st_sessions WHERE token_hash = $1', [sha(ctx.token)]); return { _cookie: '' }; },
     async me(_, ctx) { if (!ctx.user) return { user: null, trial, first: !(await q('SELECT 1 FROM st_users LIMIT 1')).length }; return me(ctx.user); },
     async load({ month }, { user: u }) { const [rows, sub, ag] = await Promise.all([mineRows(u.id, month), subsOf(u.id, month), agents()]); return { month, cases: rows.map(r => view(r, u.id)).filter(Boolean), sub, agents: ag.map(a => ({ id: a.id, name: a.name, active: a.active })), today: today() }; },
@@ -194,16 +193,16 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
           const { rows: [x] } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = $1 FOR UPDATE`, [r.id]), bad = msg => results.push({ id: r.id, st: 'no', msg });
           if (!x) { const { rows: [t] } = await c.query('SELECT holder FROM st_cases WHERE hasr = $1', [r.hasr]); bad('رقم الحصر مسجل لقضية أخرى' + (t ? ' عند ' + await nameOf(t.holder) : '') + '.'); continue; }
           const l = x.spans[x.spans.length - 1], w = await nameOf(x.holder);
-          if (!l.disp) { bad('الرقم الآلي مسجل، والقضية عند ' + w + ' (حصر ' + x.hasr + ').'); continue; }
-          if (b.type !== 's') { bad('الرقم الآلي مسجل، وتصرف فيها ' + w + ' (حصر ' + x.hasr + '). إن عادت للاستيفاء فاختر «استيفاء».'); continue; }
-          if (x.hasr !== r.hasr) { bad('الرقم الآلي مسجل لقضية حصرها ' + x.hasr + '. راجع الرقمين.'); continue; }
+          if (!l.disp) { bad('الرقم الآلي مسجل، والقضية عند ' + w + ' (حصر ' + hs(x.hasr) + ').'); continue; }
+          if (b.type !== 's') { bad('الرقم الآلي مسجل، وتصرف فيها ' + w + ' (حصر ' + hs(x.hasr) + '). إن عادت للاستيفاء فاختر «استيفاء».'); continue; }
+          if (x.hasr !== r.hasr) { bad('الرقم الآلي مسجل لقضية حصرها ' + hs(x.hasr) + '. راجع الرقمين.'); continue; }
           if (b.arrived < l.disp.on) { bad('تاريخ الورود يسبق التصرف السابق في ' + l.disp.on.replaceAll('-', '/') + '.'); continue; }
           const spans = [...x.spans, span], up = await c.query(`UPDATE st_cases SET spans = $2, holder = $3, people = $4, is_open = $5, first_on = $6, last_disp = $7, version = version + 1, updated_at = now(), updated_by = $8 WHERE auto = $1 RETURNING ${COLS}`, [r.id, JSON.stringify(spans), ...derive(spans), u.id]);
           await log(c, u, 'return', r.id, { spans: x.spans }); cases.push(view(up.rows[0], u.id)); results.push({ id: r.id, st: 'back' }); }
         return { results, cases }; });
     },
     disp: (b, { user: u }) => { const d = dispOf(b); return change(u, b.items, 'disp', (n, s) => { mustOpen(n, s); checkOn(n, s, d.on); if (d.main === n.hasr) throw no('لا تُضم القضية إلى نفسها.'); s.disp = d; }); },
-    undisp: (b, { user: u }) => change(u, b.items, 'undisp', (n, s) => { if (!s.disp) throw no('القضية ' + n.hasr + ' باقية.'); s.disp = null; }),
+    undisp: (b, { user: u }) => change(u, b.items, 'undisp', (n, s) => { if (!s.disp) throw no('القضية ' + hs(n.hasr) + ' باقية.'); s.disp = null; }),
     async move(b, { user: u }) { await target(b.to); if (b.to === u.id) throw no('القضية عندك.'); return change(u, b.items, 'move', (n, s) => { mustOpen(n, s); checkOn(n, s, b.on); s.moves.push({ from: u.id, to: b.to, on: b.on }); }); },
     // التراجع عن آخر نقل، ما دام المستلم لم يغير شيئاً (رقم النسخة يضمن ذلك)
     unmove: (b, { user: u }) => change(u, b.items, 'unmove', (n, s, r) => { const l = (s.moves || []).at(-1); if (!l || l.from !== u.id || s.disp) throw new Refuse(403, 'notyours', 'لا يمكن التراجع عن هذا النقل.'); s.moves.pop(); }, { left: true }),
@@ -226,9 +225,9 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
 
     // ---------- إدارة المستخدمين ----------
     async users() {
-      const [gate, us, tr] = await Promise.all([gateOn(), q(`SELECT u.id, u.code, u.must, u.last_in, u.name, u.sec, u.role, u.active, (SELECT count(*)::int FROM st_cases c WHERE c.holder = u.id AND c.is_open) AS open FROM st_users u ORDER BY (role <> 'agent') DESC, ord, id`),
+      const [us, tr] = await Promise.all([q(`SELECT u.id, u.code, u.must, u.last_in, u.name, u.sec, u.role, u.active, (SELECT count(*)::int FROM st_cases c WHERE c.holder = u.id AND c.is_open) AS open FROM st_users u ORDER BY (role <> 'agent') DESC, ord, id`),
         q("SELECT key FROM st_tries WHERE until > now() AND ((key LIKE 'u:%' AND n >= $1) OR (key LIKE 'd:%' AND n >= $2))", [TRIES, DAY_TRIES])]), L = new Set(tr.map(x => x.key));
-      return { gate, users: us.map(u => ({ ...u, locked: uKeys(u.code).some(k => L.has(k)) })) }; },
+      return { users: us.map(u => ({ ...u, locked: uKeys(u.code).some(k => L.has(k)) })) }; },
     async user_add(b, { user: u }) { const s = await newPin(), r = await tx(async c => { await c.query('LOCK TABLE st_users IN SHARE ROW EXCLUSIVE MODE'); const code = b.code.trim() ? askCode(b.code) : await nextCode(c, b.role);
         const { rows: [x] } = await c.query(`INSERT INTO st_users (name, sec, role, ord, code, salt, hash) VALUES ($1, $2, $3, (SELECT coalesce(max(ord), 0) + 1 FROM st_users), $4, $5, $6) RETURNING id, code`, [b.name.trim(), b.sec.trim(), b.role, code, s.salt, s.hash]);
         await log(c, u, 'user_add', null, { id: x.id, code, name: b.name.trim(), role: b.role }); return x; }).catch(codeTaken);
@@ -269,7 +268,5 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
     if (!fits(b, SHAPES[action])) throw new Refuse(400, 'fields', 'في الطلب حقل غير مسموح أو قيمة غير صحيحة.');
     return DO[action](b, { ...ctx, user });
   }
-  // هل تطلب النماذج الدخول؟ يقرؤها الجهاز من وقت إلى آخر
-  run.gate = gateOn;
   return run;
 }

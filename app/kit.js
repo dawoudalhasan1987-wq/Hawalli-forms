@@ -1,30 +1,72 @@
-// ما يشترك فيه التطبيق كله: علامة الدخول على الجهاز، والمظهر، وحجم الخط، ونافذة الحساب
+// ما يشترك فيه التطبيق كله: علامة الدخول على الجهاز، والقائمة والشريطان، والمظهر، وحجم الخط، ونافذة الحساب
 (function (G) {
   const g = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, s = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
-  const P = { home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>', plus: '<path d="M12 5v14M5 12h14"/>', print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10M3 20h18"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/>', name: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', check: '<path d="M4 12l5 5L20 6"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c1-4 3-5 6-5s5 1 6 5M16 5a3.5 3.5 0 010 6.5M18 15c2 .6 3 2 3.5 5"/>', back: '<path d="M9 5l7 7-7 7"/>', doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', sync: '<path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>', out: '<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>' };
-  const ic = (n, z) => `<svg width="${z || 24}" height="${z || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+  const P = { home: '<path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>', plus: '<path d="M12 5v14M5 12h14"/>', print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>', bars: '<path d="M5 20v-7M12 20V5M19 20v-10M3 20h18"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/>', name: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', check: '<path d="M4 12l5 5L20 6"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c1-4 3-5 6-5s5 1 6 5M16 5a3.5 3.5 0 010 6.5M18 15c2 .6 3 2 3.5 5"/>', back: '<path d="M9 5l7 7-7 7"/>', left: '<path d="M15 5l-7 7 7 7"/>', more: '<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="2.6"/>', doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', mail: '<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>', tag: '<path d="M3 12V4h8l10 10-8 8zM7.5 8h.1"/>', seal: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5"/>', sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', moon: '<path d="M19 14.5A8 8 0 019.5 5 7.5 7.5 0 1019 14.5z"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', share: '<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>', gear: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>', sync: '<path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>', out: '<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>' };
+  const ic = (n, z) => `<svg width="${z || 22}" height="${z || 22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
   const D = document.documentElement, esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const ROLE = { agent: 'وكيل النيابة', manager: 'مدير النيابة', admin: 'مدير النظام', forms: 'النماذج' };
+  const ROLE = { agent: 'وكيل نيابة', manager: 'مدير النيابة', admin: 'مدير النظام', forms: 'النماذج' };
+  const ui = new URL('./', document.currentScript.src).href, root = new URL('../../', ui).href;
   const AUTH = {
-    get() { try { const m = JSON.parse(g('nnh-in')); return m && m.until > Date.now() ? m : null; } catch (e) { return null; } },
     raw() { try { return JSON.parse(g('nnh-in')); } catch (e) { return null; } },
-    set(r) { s('nnh-in', JSON.stringify({ id: r.user.id, name: r.user.name, role: r.user.role, code: r.user.code, until: r.until, chk: Date.now() })); s('nnh-out', null); },
-    clear() { s('nnh-in', null); }
+    get() { const m = AUTH.raw(); return m && m.until > Date.now() ? m : null; },
+    set(r) { const o = AUTH.raw(); if (!o || o.id !== r.user.id) s('nnh-home', null); s('nnh-in', JSON.stringify({ id: r.user.id, name: r.user.name, role: r.user.role, code: r.user.code, until: r.until, chk: Date.now() })); s('nnh-out', null); s('nnh-gate', null); s('nnh-gate-at', null); },
+    clear() { s('nnh-in', null); s('nnh-home', null); }
   };
-  const dark = () => D.dataset.look === 'dark';
+  const dark = () => D.dataset.look === 'dark', hour = () => new Date(Date.now() + 3 * 36e5).getUTCHours();
+  // النماذج الأربعة
+  const FORMS = [['sahl', 'نموذج سهل', 'mail', 'طلب حضور لجلسة تحقيق'], ['cert', 'شهادة لمن يهمه الأمر', 'seal', 'الطلب والشهادة'], ['lbl', 'الليبل', 'tag', 'بطاقة أو بطاقتان على ورقة'], ['att', 'شهادة حضور', 'check', 'بعد انتهاء التحقيق']];
+  // شاشات الإحصائية لكل صلاحية: [المعرّف، الاسم، الأيقونة، اسمها في شريط الهاتف]
+  const STATS = { agent: [['list', 'القضايا', 'list'], ['add', 'إدخال قضايا', 'plus'], ['names', 'الأسماء', 'name'], ['print', 'طباعة البيان', 'print']], manager: [['office', 'إحصائية النيابة', 'bars', 'الإحصائية'], ['state', 'المتابعة', 'check'], ['print', 'طباعة الكشوف', 'print']], forms: [] };
+  STATS.admin = [...STATS.manager.slice(0, 2), ['users', 'المستخدمون', 'users'], STATS.manager[2]];
+  const LOW = { agent: ['list', 'add'], manager: ['office', 'state'], admin: ['office', 'users'] };
   const KIT = G.KIT = {
-    root: new URL('../', document.currentScript.src).href, ic, esc, ROLE, AUTH, dark, gated: () => g('nnh-gate') === '1', setGate(on) { s('nnh-gate', on ? '1' : null); s('nnh-gate-at', String(Date.now())); }, gateAt: () => +g('nnh-gate-at') || 0,
-    async api(body) { const r = await fetch(KIT.root + 'api/stats', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.err), { code: j.err, say: j.msg }); return j; },
+    root, ui, ic, esc, ROLE, AUTH, FORMS, STATS, dark, ls: { g, s },
+    hs: h => { const x = String(h).split('/'); return x.length === 2 && /^(19|20)\d\d$/.test(x[0]) ? x[1] + '/' + x[0] : String(h); },       // رقم الحصر كما يُكتب في النيابة: الرقم ثم السنة
+    hello: () => hour() >= 4 && hour() < 12 ? 'صباح الخير' : 'مساء الخير',
+    async api(body) { const r = await fetch(root + 'api/stats', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.err), { code: j.err, say: j.msg }); return j; },
     theme() { const t = dark() ? 'light' : 'dark'; D.dataset.theme = t; s('nnh-theme', t); },
     size() { const n = (+(D.dataset.size || 0) + 1) % 3; if (n) D.dataset.size = n; else delete D.dataset.size; s('nnh-size', n || null); dispatchEvent(new Event('resize')); },
-    async logout() { AUTH.clear(); s('nnh-out', '1'); try { await KIT.api({ action: 'logout' }); s('nnh-out', null); } catch (e) { } location.replace(KIT.root + (KIT.gated() ? 'in/?to=forms' : '')); },
-    // الحساب: المظهر والخط وتغيير الرقم السري والخروج. extra: أسطر تضيفها الصفحة [أيقونة، نص، دالة أو رابط، قيمة]
-    account(extra) {
-      const m = AUTH.get(); let d = document.getElementById('k-acc'); if (!d) { d = document.createElement('dialog'); d.id = 'k-acc'; d.className = 'k-m'; document.body.append(d); }
-      const draw = () => { const L = [...(extra ? extra() : []), [dark() ? 'sun' : 'moon', dark() ? 'المظهر الفاتح' : 'المظهر الداكن', () => { KIT.theme(); setTimeout(draw); }], ['name', 'حجم الخط', () => { KIT.size(); draw(); }, ['عادي', 'كبير', 'أكبر'][+(D.dataset.size || 0)]], ...(m ? [['key', 'تغيير الرقم السري', KIT.root + 'in/?do=secret'], ['out', 'خروج من هذا الجهاز', () => KIT.logout()]] : [])];
-        d.innerHTML = `<h2>${esc(m ? m.name : 'الإعدادات')}</h2><p>${esc(m ? [m.name === ROLE[m.role] ? '' : ROLE[m.role], m.code].filter(Boolean).join('، ') : '')}</p>` + L.map((x, i) => (typeof x[2] === 'string' ? `<a class="k-r" href="${esc(x[2])}">` : `<button type="button" class="k-r" data-i="${i}">`) + ic(x[0]) + `<span>${esc(x[1])}</span>${x[3] ? `<i>${esc(x[3])}</i>` : ''}` + (typeof x[2] === 'string' ? '</a>' : '</button>')).join('') + '<button type="button" class="k-r" data-x><span>إغلاق</span></button>';
-        d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) return d.close(); const b = e.target.closest('[data-i]'); if (b) { const x = L[b.dataset.i]; if (x[4]) d.close(); x[2](); } }; };
-      draw(); d.showModal();
-    }
+    async logout() { AUTH.clear(); s('nnh-out', '1'); try { await KIT.api({ action: 'logout' }); s('nnh-out', null); } catch (e) { } location.replace(root + 'in/'); },
+    formCards: () => FORMS.map(f => `<a class="k-c" data-f="${f[0]}" href="${root}forms/?f=${f[0]}">${ic(f[2])}<img src="${ui}img/p-${f[0]}.webp" alt="" width="72" height="96" loading="lazy"><span><b>${f[1]}</b><small>${f[3]}</small></span></a>`).join(''),
+    // نافذة تصعد من الأسفل على الهاتف. rows: [أيقونة، نص، دالة أو رابط، قيمة، يغلق النافذة]
+    sheet(title, sub, rows, html) {
+      let d = document.getElementById('k-acc'); if (!d) { d = document.createElement('dialog'); d.id = 'k-acc'; d.className = 'k-m'; document.body.append(d); }
+      const draw = () => { const L = rows(); d.innerHTML = `<h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}${html || ''}` + L.map((x, i) => (typeof x[2] === 'string' ? `<a class="k-r" href="${esc(x[2])}"${x[5] ? ` data-t="${x[5]}"` : ''}>` : `<button type="button" class="k-r" data-i="${i}">`) + ic(x[0]) + `<span>${esc(x[1])}</span>${x[3] ? `<i>${esc(x[3])}</i>` : ''}` + (typeof x[2] === 'string' ? '</a>' : '</button>')).join('') + '<button type="button" class="k-r x" data-x><span>إغلاق</span></button>';
+        d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) return d.close(); const a = e.target.closest('a'); if (a && KIT.nav(a)) { e.preventDefault(); return d.close(); } const b = e.target.closest('[data-i]'); if (b) { const x = L[b.dataset.i]; if (x[4]) d.close(); x[2](); if (!x[4]) setTimeout(draw); } }; };
+      draw(); if (!d.open) d.showModal();
+    },
+    look: () => [[dark() ? 'sun' : 'moon', dark() ? 'المظهر الفاتح' : 'المظهر الداكن', KIT.theme], ['name', 'حجم الخط', KIT.size, ['عادي', 'كبير', 'أكبر'][+(D.dataset.size || 0)]]],
+    self: () => AUTH.raw() ? [['key', 'تغيير الرقم السري', root + 'in/?do=secret'], ['out', 'خروج من هذا الجهاز', () => KIT.logout()]] : [],
+    extra: () => [],
+    account() { const m = AUTH.raw() || {}; KIT.sheet(m.name || 'الحساب', [m.name === ROLE[m.role] ? '' : ROLE[m.role], m.code].filter(Boolean).join('، '), () => [...KIT.extra(), ...KIT.look(), ...KIT.self()]); },
+    nav: () => false,        // تغيرها الصفحة لتنتقل بين شاشاتها دون إعادة تحميل
+    /* الهيكل: القائمة الجانبية والشريط العلوي على الكمبيوتر، والشريط السفلي على الهاتف.
+       o: { on: الشاشة الحالية، title، sub، ptitle، psub: نص الهاتف إن اختلف، form: رأس النموذج الصغير، gear: دالة الإعدادات } */
+    shell(o) {
+      const m = AUTH.raw() || { role: 'forms', name: '' }, T = STATS[m.role] || [], st = root + 'statistics/?t=', a = (id, h, i, t) => `<a href="${h}" data-t="${id}">${ic(i, 20)}<span>${t}</span></a>`;
+      const sd = document.createElement('aside'), tp = document.createElement('header'), nv = document.createElement('nav');
+      sd.className = 'k-sd k-l'; sd.innerHTML = `<img class="k-mk k-vt" src="${ui}img/mark-s.webp" alt="" width="84" height="63"><b>نماذج النيابة</b>${a('home', root, 'home', 'الرئيسية')}${T.length ? '<h4>إحصائية الوكلاء</h4>' + T.map(x => a(x[0], st + x[0], x[2], x[1])).join('') : ''}<h4>النماذج</h4>${FORMS.map(f => a(f[0], root + 'forms/?f=' + f[0], f[2], f[1])).join('')}<p>${esc(m.name)}<small>${esc(m.name === ROLE[m.role] ? '' : ROLE[m.role] || '')}</small></p>`;
+      tp.className = 'k-tp k-l' + (o.form ? ' k-fm' : '');
+      tp.innerHTML = `<a class="k-ib k-ph" id="k-back" href="${root}" aria-label="رجوع" hidden>${ic('back')}</a><img class="k-mk k-ph k-vt" id="k-mk" src="${ui}img/mark-s.webp" alt="" width="58" height="43"><div class="k-t"><small id="k-s"></small><h1 id="k-h"></h1></div><button type="button" class="k-ib k-pc" id="k-aa" aria-label="حجم الخط" title="حجم الخط">Aa</button><button type="button" class="k-ib k-pc" id="k-dk" aria-label="المظهر" title="المظهر"></button>${o.gear ? `<button type="button" class="k-ib" id="k-gr" aria-label="الإعدادات" title="الإعدادات">${ic('gear')}</button>` : ''}<button type="button" class="k-ib${o.gear ? ' k-pc' : ''}" id="k-me" aria-label="الحساب" title="الحساب">${ic('user')}</button>`;
+      nv.className = 'k-nv k-l'; nv.setAttribute('aria-label', 'التنقل');
+      const low = (LOW[m.role] || []).map(i => T.find(x => x[0] === i)), item = (id, h, i, t) => `<a href="${h}" data-t="${id}"${i === 'plus' ? ' class="c"' : ''}>${i === 'plus' ? `<i>${ic(i, 26)}</i>` : ic(i)}<span>${t}</span></a>`, btn = (id, i, t) => `<button type="button" data-k="${id}">${ic(i)}<span>${t}</span></button>`;
+      nv.innerHTML = item('home', root, 'home', 'الرئيسية') + (T.length ? low.map(x => item(x[0], st + x[0], x[2], x[3] || x[1])).join('') + btn('forms', 'doc', 'النماذج') + btn('more', 'more', 'المزيد') : btn('set', 'gear', 'الإعدادات') + btn('me', 'user', 'حسابي'));
+      document.body.classList.add('k-app'); document.body.prepend(sd, tp); if (!o.form) document.body.append(nv);
+      const moon = () => { tp.querySelector('#k-dk').innerHTML = ic(dark() ? 'sun' : 'moon'); }; moon(); new MutationObserver(moon).observe(D, { attributes: true, attributeFilter: ['data-look'] });
+      tp.querySelector('#k-aa').onclick = KIT.size; tp.querySelector('#k-dk').onclick = KIT.theme; tp.querySelector('#k-me').onclick = () => KIT.account(); if (o.gear) tp.querySelector('#k-gr').onclick = o.gear;
+      const go = e => { const x = e.target.closest('a'); if (x && !e.ctrlKey && !e.metaKey && !e.shiftKey && KIT.nav(x)) e.preventDefault(); }; sd.onclick = go;
+      nv.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return go(e); const k = b.dataset.k;
+        if (k === 'forms') KIT.sheet('النماذج', 'اختر النموذج', () => [], `<div class="k-g">${KIT.formCards()}</div>`); else if (k === 'me') KIT.sheet(m.name, m.code, KIT.self); else if (k === 'set') KIT.sheet('الإعدادات', '', KIT.look);
+        else KIT.sheet(m.name, [m.name === ROLE[m.role] ? '' : ROLE[m.role], m.code].filter(Boolean).join('، '), () => [...T.filter(x => !low.includes(x)).map(x => [x[2], x[1], st + x[0], '', 1, x[0]]), ...KIT.extra(), ...KIT.look(), ...KIT.self()]); };
+      const set = KIT.head = n => { Object.assign(o, n); const wide = matchMedia('(min-width:980px)').matches; document.getElementById('k-h').textContent = (!wide && o.ptitle) || o.title || ''; document.getElementById('k-s').textContent = (!wide && o.psub != null ? o.psub : o.sub) || '';
+        const b = document.getElementById('k-back'); b.hidden = !(o.form || o.back); b.onclick = o.back ? e => { e.preventDefault(); o.back(); } : null; document.getElementById('k-mk').style.display = o.form || o.back ? 'none' : '';
+        const inLow = !T.length || o.on === 'home' || low.some(x => x[0] === o.on); for (const x of document.querySelectorAll('.k-sd a,.k-nv>*')) { const on = x.dataset.t ? x.dataset.t === o.on : x.dataset.k === 'more' && !inLow; x.classList.toggle('on', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); } };
+      set({}); matchMedia('(min-width:980px)').addEventListener('change', () => set({}));
+    },
+    // يعمل دون اتصال بعد أول فتح
+    worker() { if ('serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js', { updateViaCache: 'none' }).catch(() => { }); }
   };
+  // يتأكد من الخادم مرة كل 12 ساعة أن الحساب ما زال يعمل. وأي فشل في الاتصال يُبقي الحال كما هو
+  let busy = false;
+  KIT.still = async ended => { if (busy || !navigator.onLine) return; busy = true; try { const c = AUTH.raw(); if (c && c.until > Date.now() && Date.now() - c.chk > 12 * 36e5) { const r = await KIT.api({ action: 'me' }); if (r.user && !r.user.must) AUTH.set(r); else AUTH.clear(); } if (!AUTH.get()) ended(); } catch (e) { } busy = false; };
 })(self);

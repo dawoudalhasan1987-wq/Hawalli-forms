@@ -1,17 +1,24 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100dvh;font:400 16px/1.55 var(--rx);background-attachment:scroll;background-size:cover!important}
-#cover{min-height:100dvh;display:grid;padding:16px 18px}
-.cv{position:relative;display:flex;flex-direction:column;align-items:center;border:1.5px solid rgba(3,8,20,.6);border-radius:13px;padding:38px 10px 18px;box-shadow:inset 0 0 0 1px rgba(140,168,230,.25);width:100%;max-width:520px;margin:0 auto;zoom:var(--z)}
-h1{margin:0;font-size:28px;line-height:1.4;font-weight:700;text-align:center}.sub{margin:0;color:var(--on-l)}
-.big{width:184px;height:auto;margin:auto;flex:none}
-.cv form,#codes{width:100%;display:grid;gap:11px}
-.cv h2{margin:0;font-size:20px;text-align:center}
-input{width:100%;min-height:52px;border:1.3px solid var(--cream);border-radius:14px;background:rgba(9,17,32,.5);color:var(--cream);font:400 17px var(--rx);padding:0 17px;appearance:none}input::placeholder{color:#e9e6de;opacity:1}
+html{background:var(--navy)}
+body{margin:0;min-height:100dvh;font:400 15.5px/1.55 var(--rx);background-size:cover!important;-webkit-font-smoothing:antialiased}
+/* إطار مضغوط في الجلد */
+body:before{content:"";position:fixed;inset:17px 18px;pointer-events:none;border-radius:13px;border:1.5px solid rgba(3,8,20,.8);box-shadow:0 0 0 1px rgba(140,168,230,.2),inset 1px 1px 0 1px rgba(140,168,230,.2),0 0 4px rgba(3,8,20,.6),inset 0 0 4px rgba(3,8,20,.45)}
+#cover{position:relative;min-height:calc(100dvh / var(--z));display:flex;flex-direction:column;align-items:center;gap:24px;padding:62px 28px 34px;zoom:var(--z)}
+h1{margin:0;font-size:28px;line-height:1.4;font-weight:700}.sub{margin:0;color:var(--on-l);font-size:14.5px}.tt{text-align:center}
+.big{width:176px;height:auto;margin:auto;flex:none}
+.fm{width:100%;max-width:420px}.fm form,#codes{width:100%;display:grid;gap:10px}
+.fm h2{margin:0;font:600 19px/1.4 var(--rx);text-align:center}
+input{width:100%;min-height:50px;border:1px solid rgba(251,246,234,.9);border-radius:13px;background:rgba(9,17,32,.42);color:var(--cream);font:400 16px var(--rx);padding:0 17px;appearance:none}input::placeholder{color:#ece8dd;opacity:1;font-size:14px}
 #l-code{text-transform:uppercase}#l-code:placeholder-shown{text-transform:none}
-#s-demo{width:100%}button[type=submit],#c-ok{min-height:54px;border:0;border-radius:14px;background:var(--cream);color:var(--navy);font:600 18px var(--rx);cursor:pointer}button[disabled]{opacity:.6}
-.lk{min-height:46px;border:0;background:none;color:var(--cream);font:600 15px var(--rx);text-decoration:underline;text-underline-offset:5px;cursor:pointer;display:grid;place-items:center}
-.msg{margin:0;text-align:center;color:var(--on-l);font-size:15px}.msg:empty{display:none}.msg.bad{color:#ffd0c2;font-weight:600}
+button[type=submit],#c-ok{min-height:50px;border:0;border-radius:13px;background:var(--cream);color:var(--navy);font:500 17px var(--rx);cursor:pointer;transition:transform .12s}button:active{transform:scale(.98)}button[disabled]{opacity:.6}
+.lk{min-height:46px;border:0;background:none;color:var(--cream);font:500 15px var(--rx);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.msg{margin:0;text-align:center;color:var(--on-l);font-size:14.5px}.msg:empty{display:none}.msg.bad{color:#ffd9b0;font-weight:500}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#c-l div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;border-top:1px solid rgba(251,246,234,.28);padding:8px 2px}#c-l b{font-weight:700;direction:ltr;user-select:all}
-@media(max-height:640px){.big{width:110px;margin:12px auto}.cv{padding-top:18px}}
-@media(min-width:1024px){.cv{align-self:center;padding:40px 40px 34px;gap:26px}.big{margin:0}}
+#c-l div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;border-top:1px solid rgba(251,246,234,.28);padding:8px 2px}#c-l b{font-weight:600;direction:ltr;user-select:all}
+@media(max-height:640px) and (max-width:979px){#cover{padding-top:38px;gap:14px}.big{width:104px}}
+@media(min-width:980px){
+ body:before{inset:18px}
+ #cover{display:grid;grid-template-columns:330px 330px;grid-template-rows:1fr auto auto 1fr;column-gap:110px;row-gap:0;justify-content:center;padding:36px}
+ .tt{grid-area:2/1;text-align:start;margin-bottom:22px}.fm{grid-area:3/1}.big{grid-area:2/2/4/3;width:330px;margin:0;align-self:center}h1{font-size:30px}.fm h2,.msg{text-align:start}
+ #cover.wide{grid-template-columns:420px 250px}.wide .big{width:250px}
+}

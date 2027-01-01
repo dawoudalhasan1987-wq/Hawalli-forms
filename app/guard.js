@@ -1,8 +1,10 @@
-// أول ما يُنفذ في صفحة النماذج: إن شغّل مدير النظام «الدخول بالرمز للنماذج» فلا تُفتح قبل الدخول. وما لم يُشغّله، أو لم يُعرف الجواب، تُفتح كما كانت.
+// أول ما يُنفذ في كل شاشة: لا يُفتح التطبيق قبل الدخول. ومن سبق دخوله على هذا الجهاز يعمل دون اتصال.
 (function () {
-  var g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, m = null;
-  if (g('nnh-gate') !== '1') return; try { m = JSON.parse(g('nnh-in')); } catch (e) { }
-  if (m && (m.until > Date.now() || !navigator.onLine)) return;               // دون اتصال لا يُقفل على من سبق دخوله
-  try { if (m && sessionStorage.getItem('nnh-pass') === '1') { sessionStorage.removeItem('nnh-pass'); return; } } catch (e) { }
-  location.replace('./in/?to=forms' + (m ? '&why=ended' : '') + location.hash);
+  var me = document.currentScript, root = new URL('../../', me.src).href, q = new URLSearchParams(location.search), m = null, to = me.dataset.to;
+  try { m = JSON.parse(localStorage.getItem('nnh-in')); } catch (e) { }
+  if (m && m.role && (m.until > Date.now() || !navigator.onLine)) return;
+  try { if (m && to !== 'statistics' && sessionStorage.getItem('nnh-pass') === '1') { sessionStorage.removeItem('nnh-pass'); return; } } catch (e) { }
+  document.documentElement.style.visibility = 'hidden';
+  // اختصار قديم يحمل إعدادات النماذج (#ny=…) يكمل إلى النماذج
+  location.replace(root + 'in/?to=' + (to === 'home' && /[#&]ny=/.test(location.hash) ? 'forms' : to) + (q.get('f') ? '&f=' + encodeURIComponent(q.get('f')) : '') + (q.get('t') ? '&t=' + encodeURIComponent(q.get('t')) : '') + (m ? '&why=ended' : '') + location.hash);
 })();
