@@ -9,9 +9,23 @@
   const AUTH = {
     raw() { try { return JSON.parse(g('nnh-in')); } catch (e) { return null; } },
     get() { const m = AUTH.raw(); return m && m.until > Date.now() ? m : null; },
-    set(r) { const o = AUTH.raw(); if (!o || o.id !== r.user.id) s('nnh-home', null); s('nnh-in', JSON.stringify({ id: r.user.id, name: r.user.name, role: r.user.role, code: r.user.code, until: r.until, chk: Date.now() })); s('nnh-out', null); s('nnh-gate', null); s('nnh-gate-at', null); },
-    clear() { s('nnh-in', null); s('nnh-home', null); }
+    set(r) { const o = AUTH.raw(); if (!o || o.id !== r.user.id) s('nnh-home', null); if (!o || o.id !== r.user.id || o.role !== r.user.role || Math.abs(o.until - r.until) > 6e4) KEEP.clear(); s('nnh-in', JSON.stringify({ id: r.user.id, name: r.user.name, role: r.user.role, code: r.user.code, until: r.until, chk: Date.now() })); s('nnh-out', null); s('nnh-gate', null); s('nnh-gate-at', null); if (r.fresh) KEEP.seen(); },
+    clear() { s('nnh-in', null); s('nnh-home', null); KEEP.clear(); }
   };
+  // آخر رد من الخادم، محفوظ على الجهاز لتُفتح الشاشة عليه فورًا ثم تُحدّث. لا أسماء أطراف فيه لأنها لا تصل إلى الخادم أصلًا.
+  // للحساب الداخل وحده، وبشروط الخادم نفسها: 12 ساعة من الدخول، و3 ساعات من آخر اتصال. وبعدها، أو عند الخروج أو تغير الحساب أو الصلاحية، يُمسح
+  const HR = 36e5, KP = 'nnh-k:', KEEP = {
+    keys() { try { return Object.keys(localStorage).filter(k => k.startsWith(KP)); } catch (e) { return []; } },
+    ok() { const m = AUTH.raw(), n = Date.now(), t = +g('nnh-seen') || 0; return !!(m && m.role && m.until - 7 * 24 * HR + 11.8 * HR > n && Math.abs(n - t) < 2.8 * HR); },
+    seen() { if (AUTH.raw()) s('nnh-seen', Date.now()); },
+    clear() { for (const k of KEEP.keys()) s(k, null); s('nnh-seen', null); },
+    drop(p) { for (const k of KEEP.keys()) if (k.startsWith(KP + p)) s(k, null); },
+    get(k) { if (!KEEP.ok()) return null; try { const m = AUTH.raw(), x = JSON.parse(g(KP + k)); return x && x.id === m.id && x.role === m.role && x.ui === ui ? x : null; } catch (e) { return null; } },
+    put(k, r) { const m = AUTH.raw(); if (!m || !KEEP.ok()) return; const t = JSON.stringify({ at: Date.now(), id: m.id, role: m.role, ui, r }), L = KEEP.keys().filter(x => x !== KP + k).map(x => [+(g(x) || '').slice(6, 19) || 0, x]).sort((a, b) => a[0] - b[0]);
+      while (L.length > 9) s(L.shift()[1], null);
+      try { localStorage.setItem(KP + k, t); } catch (e) { KEEP.drop(''); try { localStorage.setItem(KP + k, t); } catch (x) { s(KP + k, null); } } }
+  };
+  if (!KEEP.ok()) KEEP.clear();
   const dark = () => D.dataset.look === 'dark', hour = () => new Date(Date.now() + 3 * 36e5).getUTCHours();
   // النماذج الأربعة
   const FORMS = [['sahl', 'نموذج سهل', 'mail', 'طلب حضور لجلسة تحقيق'], ['cert', 'شهادة لمن يهمه الأمر', 'seal', 'الطلب والشهادة'], ['lbl', 'الليبل', 'tag', 'بطاقة أو بطاقتان على ورقة'], ['att', 'شهادة حضور', 'check', 'بعد انتهاء التحقيق']];
@@ -20,10 +34,12 @@
   STATS.admin = [...STATS.manager.slice(0, 2), ['users', 'المستخدمون', 'users'], ['lists', 'القوائم', 'list'], STATS.manager[2]];
   const LOW = { agent: ['list', 'add'], manager: ['office', 'state'], admin: ['office', 'users'] };
   const KIT = G.KIT = {
-    root, ui, ic, esc, ROLE, AUTH, FORMS, STATS, dark, ls: { g, s },
+    root, ui, ic, esc, ROLE, AUTH, KEEP, FORMS, STATS, dark, ls: { g, s },
     hs: h => { const x = String(h).split('/'); return x.length === 2 && /^(19|20)\d\d$/.test(x[0]) ? x[1] + '/' + x[0] : String(h); },       // رقم الحصر كما يُكتب في النيابة: الرقم ثم السنة
     hello: () => hour() >= 4 && hour() < 12 ? 'صباح الخير' : 'مساء الخير',
-    async api(body) { const r = await fetch(root + 'api/stats', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.err), { code: j.err, say: j.msg }); return j; },
+    // انتهت كلمة مرور الموقع والصفحة من المحفوظ: تُفتح من الشبكة مرة لتظهر شاشة كلمة المرور
+    shut(r) { if (r && r.status === 401 && !/json/.test(r.headers.get('content-type') || '') && !/[?&]net=/.test(location.search)) { const u = new URL(location.href); u.searchParams.set('net', '1'); location.replace(u.href); return true; } return false; },
+    async api(body) { const r = await fetch(root + 'api/stats', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); KIT.last = r; const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.err), { code: j.err, say: j.msg }); if (body.action !== 'me' || j.fresh) KEEP.seen(); return j; },
     theme() { const t = dark() ? 'light' : 'dark'; D.dataset.theme = t; s('nnh-theme', t); },
     size() { const n = (+(D.dataset.size || 0) + 1) % 3; if (n) D.dataset.size = n; else delete D.dataset.size; s('nnh-size', n || null); dispatchEvent(new Event('resize')); },
     async logout() { AUTH.clear(); s('nnh-out', '1'); try { await KIT.api({ action: 'logout' }); s('nnh-out', null); } catch (e) { } location.replace(root + 'in/'); },

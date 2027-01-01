@@ -11,11 +11,15 @@ cpSync('app/icons', 'dist/icons', { recursive: true }); cpSync('statistics', 'di
 const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'sign.js', 'home.css', 'home.js', 'shell.css', 'shell.js', 'skin.css', 'skin.js'], all = [];
 for (const f of UI) for (const x of /\./.test(f) ? [f] : readdirSync('app/' + f).map(y => f + '/' + y)) all.push([x, readFileSync('app/' + x)]);
 all.push(['calc.js', readFileSync('statistics/calc.js')]);
+// ملفات الإحصائية معها، فتُحفظ على الجهاز. وخطوط المطبوع وشعاراته كبيرة، فتُحفظ عند أول طباعة لا عند التثبيت
+const ST = ['config.js', 'names.js', 'api.js', 'print.js', 'app.js', 'fonts.css', 'logos.js', 'style.css'], LATER = ['st/fonts.css', 'st/logos.js'];
+for (const f of ST) all.push(['st/' + f, f === 'style.css' ? Buffer.from(read('statistics/' + f).replaceAll('../ui/', '../')) : readFileSync('statistics/' + f)]);
 const V = hash(all.map(x => x[0] + hash(x[1])).join()), ui = 'ui/' + V + '/';
-for (const d of ['img', 'font']) mkdirSync('dist/' + ui + d, { recursive: true });
+for (const d of ['img', 'font', 'st']) mkdirSync('dist/' + ui + d, { recursive: true });
 for (const [f, b] of all) writeFileSync('dist/' + ui + f, b);
 const page = (f, to) => writeFileSync('dist/' + to, read(f).replace(/(src|href)="((?:\.\.\/)?)ui\//g, (_, a, up) => `${a}="${up}${ui}`));
 page('app/home/index.html', 'index.html'); page('app/in/index.html', 'in/index.html'); page('statistics/index.html', 'statistics/index.html');
+{ let s = read('dist/statistics/index.html'); s = swap(s, 'src="calc.js"', `src="../${ui}calc.js"`, 'calc.js'); for (const f of ST) if (!LATER.includes('st/' + f)) s = swap(s, `="${f}"`, `="../${ui}st/${f}"`, f); writeFileSync('dist/statistics/index.html', s); }
 writeFileSync('dist/statistics/style.css', read('statistics/style.css').replaceAll('../ui/', '../' + ui));
 
 const m = JSON.parse(read('manifest.webmanifest'));
@@ -49,7 +53,7 @@ h = h.slice(0, at) + `<script src="../${ui}kit.js"></script><script src="../${ui
 h = swap(h, "const SITE='https://dawoudalhasan1987-wq.github.io/Hawalli-forms/';", "const SITE=new URL('../',location.href).href;", 'عنوان الاختصار');
 writeFileSync('dist/forms/index.html', h);
 
-const files = ['./', './in/', './forms/', './manifest.webmanifest', ...readdirSync('dist/icons').filter(f => /^icon-/.test(f)).map(f => './icons/' + f), ...all.map(x => './' + ui + x[0])].sort();
+const files = ['./', './in/', './forms/', './statistics/', './manifest.webmanifest', ...readdirSync('dist/icons').filter(f => /^icon-/.test(f)).map(f => './icons/' + f), ...all.filter(x => !LATER.includes(x[0])).map(x => './' + ui + x[0])].sort();
 const version = hash(read('app/sw.js') + files.map(f => f + hash(readFileSync('dist/' + (f.endsWith('/') ? f.slice(2) + 'index.html' : f.slice(2))))).join());
 writeFileSync('dist/sw.js', read('app/sw.js').replace('@VERSION@', version).replace('@FILES@', JSON.stringify(files)));
 console.log('dist', version, 'ui', V, 'forms', h.length);
