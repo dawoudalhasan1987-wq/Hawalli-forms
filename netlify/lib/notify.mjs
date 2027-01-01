@@ -1,8 +1,8 @@
-// الإشعارات للمدير ونوابه. الحفظ لا ينتظرها: يُسجَّل ما حدث، ثم يجمعه المؤقت في إشعار واحد ويرسله.
+// الإشعارات للمدير ونوابه ومدير النظام. الحفظ لا ينتظرها: يُسجَّل ما حدث، ثم يجمعه المؤقت في إشعار واحد ويرسله.
 // القاعدة تُحاسب على مدة استيقاظها، فالمؤقت لا يلمسها إلا إذا كان عنده موعد مكتوب في مخزن الملفات.
 import { newKeys, pubOf, send } from './push.mjs';
 import K from '../../statistics/calc.js';
-export const KINDS = ['approved', 'complete', 'changed', 'late'];
+export const KINDS = ['approved', 'complete', 'changed', 'late', 'locked'];
 const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], mname = m => MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 const many = n => n === 1 ? 'وكيل واحد' : n === 2 ? 'وكيلان' : n <= 10 ? n + ' وكلاء' : n + ' وكيلًا';
 // الانتظار قبل الجمع، ثم مواعيد الإعادة بالدقائق إن تعذر الإرسال
@@ -14,7 +14,7 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
   // مفتاح الخادم يُنشأ مرة واحدة ويبقى في القاعدة، فلا يُكتب في المستودع ولا يُطلب من أحد
   let keys; const getKeys = async () => keys ||= await (async () => { const read = async () => (await q("SELECT val FROM st_settings WHERE key = 'push'"))[0]; let r = await read(); if (!r) { await q("INSERT INTO st_settings (key, val) VALUES ('push', $1) ON CONFLICT (key) DO NOTHING", [JSON.stringify(newKeys())]); r = await read(); } return JSON.parse(r.val); })();
   const due = mins => flags.add(now() + mins * 6e4);
-  const payload = n => ({ t: n.title, b: n.body, k: n.kind, m: n.month, u: 'statistics/?t=' + (n.kind === 'complete' ? 'print' : 'state') + '&m=' + n.month });
+  const payload = n => ({ t: n.title, b: n.body, k: n.kind, m: n.month, u: n.kind === 'locked' ? 'statistics/?t=users' : 'statistics/?t=' + (n.kind === 'complete' ? 'print' : 'state') + '&m=' + n.month });
 
   // يُرسل ما حان موعده. كل سطر يُحجز قبل إرساله فلا يصل مرتين
   async function deliver() {
@@ -30,13 +30,17 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
     return L.length;
   }
   const put = async (c, kind, month, title, body) => { const { rows: [n] } = await c.query('INSERT INTO st_notes (kind, month, title, body) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id', [kind, month, title, body]); if (!n) return;
-    await c.query(`INSERT INTO st_sends (note_id, push_id) SELECT $1, p.id FROM st_push p JOIN st_users u ON u.id = p.user_id LEFT JOIN st_push_prefs f ON f.user_id = u.id WHERE u.active AND u.role IN ('manager', 'deputy') AND coalesce(f.${kind}, true)`, [n.id]); };
+    await c.query(`INSERT INTO st_sends (note_id, push_id) SELECT $1, p.id FROM st_push p JOIN st_users u ON u.id = p.user_id LEFT JOIN st_push_prefs f ON f.user_id = u.id WHERE u.active AND u.role = ANY($2) AND coalesce(f.${kind}, true)`, [n.id, kind === 'locked' ? ['admin'] : ['manager', 'deputy', 'admin']]); };
   async function tx(f) { const c = await pool.connect(); try { await c.query('BEGIN'); const r = await f(c); await c.query('COMMIT'); return r; } catch (e) { await c.query('ROLLBACK').catch(() => { }); throw e; } finally { c.release(); } }
   // كم وكيلًا يعمل، وكم اعتمد الشهر ولم تتغير أرقامه
   const state = async (c, month) => (await c.query("SELECT count(*)::int AS all, count(s.month) FILTER (WHERE s.chg IS NULL)::int AS done FROM st_users u LEFT JOIN st_subs s ON s.user_id = u.id AND s.month = $1 WHERE u.role = 'agent' AND u.active", [month])).rows[0];
   async function gather() {
-    await tx(async c => { const { rows } = await c.query(`DELETE FROM st_marks m USING st_users u WHERE u.id = m.user_id RETURNING m.kind, m.month, m.at, u.name, EXISTS (SELECT 1 FROM st_subs s WHERE s.user_id = m.user_id AND s.month = m.month AND (s.chg IS NULL) = (m.kind = 'approved')) AS still`);
-      for (const month of [...new Set(rows.map(r => r.month))].sort()) { const of = k => rows.filter(r => r.still && r.kind === k && r.month === month), ok = of('approved'), ch = of('changed');
+    await tx(async c => { const { rows } = await c.query(`DELETE FROM st_marks m USING st_users u WHERE u.id = m.user_id RETURNING m.kind, m.month, m.at, u.name, m.kind = 'locked' OR EXISTS (SELECT 1 FROM st_subs s WHERE s.user_id = m.user_id AND s.month = m.month AND (s.chg IS NULL) = (m.kind = 'approved')) AS still`);
+      // حساب مقفل: لمدير النظام وحده، واسم صاحبه كما في «المستخدمون». لا رمز ولا رقم سري
+      const lk = d => [...new Set(rows.filter(r => r.kind === 'locked' && (r.month === 'day') === d).map(r => r.name))], nm = L => L.slice(0, 3).join('، ') + (L.length > 3 ? ' وغيرهم' : ''), day = lk(true), now1 = lk(false).filter(n => !day.includes(n));
+      if (day.length) await put(c, 'locked', 'day', day.length === 1 ? 'حساب مقفل يومًا' : 'حسابات مقفلة يومًا', `${nm(day)}: محاولات دخول خاطئة كثيرة. افتحه من «المستخدمون».`);
+      if (now1.length) await put(c, 'locked', '', now1.length === 1 ? 'حساب مقفل' : 'حسابات مقفلة', `${nm(now1)}: محاولات دخول خاطئة. يُفتح وحده بعد 15 دقيقة من القفل، أو افتحه من «المستخدمون».`);
+      for (const month of [...new Set(rows.filter(r => r.kind !== 'locked').map(r => r.month))].sort()) { const of = k => rows.filter(r => r.still && r.kind === k && r.month === month), ok = of('approved'), ch = of('changed');
         if (ok.length) { const s = await state(c, month); if (s.all && s.done === s.all) await put(c, 'complete', month, 'اكتملت إحصائية ' + mname(month), `اعتمدها كل الوكلاء (${s.all})، والكشوف جاهزة للطباعة.`);
           else await put(c, 'approved', month, 'اعتماد إحصائية ' + mname(month), (ok.length === 1 ? `اعتمدها ${ok[0].name}.` : `اعتمدها ${many(ok.length)}.`) + ` المكتمل ${s.done} من ${s.all}.`); }
         if (ch.length) await put(c, 'changed', month, 'تغيرت الأرقام بعد الاعتماد', ch.length === 1 ? `إحصائية ${ch[0].name} لشهر ${mname(month)} تحتاج اعتمادًا من جديد.` : `إحصائية ${mname(month)} عند ${many(ch.length)} تحتاج اعتمادًا من جديد.`); }
@@ -44,6 +48,9 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
   }
   const anyone = async () => (await q('SELECT 1 FROM st_push LIMIT 1')).length > 0;
   const N = {
+    admins: async () => (await q("SELECT 1 FROM st_push p JOIN st_users u ON u.id = p.user_id WHERE u.role = 'admin' AND u.active LIMIT 1")).length > 0,
+    // بلا انتظار للجمع: يخرج مع أول مرور للمؤقت
+    async locked(uid, day) { await q("INSERT INTO st_marks (kind, user_id, month) VALUES ('locked', $1, $2) ON CONFLICT DO NOTHING", [uid, day ? 'day' : '']); await due(0); },
     pub: async () => pubOf(await getKeys()),
     test: async s => send(s, SAMPLE, await getKeys(), site, doFetch),
     // يُسجل الاعتماد ثم يُكتب موعد الجمع. إن لم يفعّل أحد الإشعارات فلا شيء يُكتب

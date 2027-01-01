@@ -1,7 +1,7 @@
 -- نائب مدير النيابة: شاشات المدير نفسها
 ALTER TABLE st_users DROP CONSTRAINT st_users_role_check;
 ALTER TABLE st_users ADD CONSTRAINT st_users_role_check CHECK (role IN ('agent', 'manager', 'deputy', 'admin', 'forms'));
--- الإشعارات للمدير ونوابه. لا رقم قضية ولا اسم طرف في أي جدول هنا
+-- الإشعارات للمدير ونوابه ومدير النظام. لا رقم قضية ولا اسم طرف في أي جدول هنا
 -- جهاز فُعّلت عليه الإشعارات، مربوط بالدخول الذي فُعّلت فيه، فيتوقف عند الخروج منه
 CREATE TABLE st_push (
   id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -22,11 +22,12 @@ CREATE TABLE st_push_prefs (
   approved    boolean NOT NULL DEFAULT true,
   complete    boolean NOT NULL DEFAULT true,
   changed     boolean NOT NULL DEFAULT true,
-  late        boolean NOT NULL DEFAULT true
+  late        boolean NOT NULL DEFAULT true,
+  locked      boolean NOT NULL DEFAULT true
 );
--- ما حدث ولم يُجمع في إشعار بعد
+-- ما حدث ولم يُجمع في إشعار بعد. في «locked» الخانة month فارغة، أو day إذا كان القفل يومًا كاملًا
 CREATE TABLE st_marks (
-  kind        text NOT NULL CHECK (kind IN ('approved', 'changed')),
+  kind        text NOT NULL CHECK (kind IN ('approved', 'changed', 'locked')),
   user_id     integer NOT NULL REFERENCES st_users (id) ON DELETE CASCADE,
   month       text NOT NULL,
   at          timestamptz NOT NULL DEFAULT now(),
@@ -34,7 +35,7 @@ CREATE TABLE st_marks (
 );
 CREATE TABLE st_notes (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  kind        text NOT NULL CHECK (kind IN ('approved', 'complete', 'changed', 'late')),
+  kind        text NOT NULL CHECK (kind IN ('approved', 'complete', 'changed', 'late', 'locked')),
   month       text NOT NULL,
   title       text NOT NULL,
   body        text NOT NULL,
