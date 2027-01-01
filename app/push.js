@@ -13,7 +13,7 @@
   // من فعّلها على هذا الجهاز ثم خرج ودخل من جديد تعود له وحده دون أن يعيد التفعيل
   async function again() { if (!boss() || !can() || Notification.permission !== 'granted') return; const f = J(ls.g(flag())); if (!f) return; try { const s = await sub(); if (s && f.u === AUTH.raw().until && f.e === s.endpoint.slice(-40)) return; const r = await KIT.api({ action: 'notes', endpoint: '' }); if (r.key) await make(r.key); } catch (e) { } }
 
-  const STEPS = ['افتح هذا الموقع في متصفح Safari واضغط زر المشاركة.', 'اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».', 'افتح التطبيق من أيقونته الجديدة وسجّل الدخول.', 'ارجع إلى «الإشعارات» واضغط «تفعيل».'];
+  const STEPS = ['افتح هذا الموقع في متصفح Safari واضغط زر المشاركة.', 'اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».', 'افتح التطبيق من أيقونته الجديدة وسجّل الدخول.', 'افتح «الإشعارات» من أيقونة الحساب أعلى الشاشة واضغط «تفعيل».'];
   const list = L => `<ol class="pn-o">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
   async function open() {
     if (!boss()) return; let d = document.getElementById('k-pn'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'k-pn'; d.className = 'k-m'; d.setAttribute('aria-labelledby', 'pn-h'); document.body.append(d);

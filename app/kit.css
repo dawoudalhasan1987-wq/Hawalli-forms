@@ -93,3 +93,7 @@ svg{display:block;flex:none}
 .pn-s{display:flex;align-items:center;gap:9px;margin:6px 0 4px!important;color:var(--ink)!important}.pn-s i{width:11px;height:11px;border-radius:50%;background:var(--mut);flex:none}.pn-s b{font-weight:600;font-size:15.5px}.pn-s.g i{background:#2f6b4b}.pn-s.b i{background:#a3471f}:root[data-look=dark] .pn-s.g i{background:#7fc39d}:root[data-look=dark] .pn-s.b i{background:#f0a983}
 .pn-m:empty{display:none}.pn-m{margin:10px 0 0!important}.pn-m.b{color:#a3471f!important}.pn-m.g{color:#2f6b4b!important}:root[data-look=dark] .pn-m.b{color:#f0a983!important}:root[data-look=dark] .pn-m.g{color:#7fc39d!important}
 .pn-o{margin:8px 0 0;padding:0 22px 0 0;font-size:14.5px;line-height:1.8}.pn-o li::marker{font-weight:600}.pn-n{padding:9px 0;display:grid;gap:1px;line-height:1.55}.pn-n+.pn-n{border-top:1px solid var(--line)}.pn-n b{font-weight:600;font-size:14.5px}.pn-n span{font-size:14px}.pn-n small{font-size:12.5px;color:var(--mut)}
+
+/* الجلد خلف الشاشة كلها وثابت، فلا ينقطع في الصفحات الطويلة */
+@media screen and (max-width:979px){:root:root[data-look=dark] body{background:none}:root[data-look=dark]::before{content:"";position:fixed;z-index:-1;inset:0;height:100lvh;background:var(--navy) url(img/leather.webp) 50% 0/cover;pointer-events:none}}
+.k-c,.k-note{border-width:1.5px}
