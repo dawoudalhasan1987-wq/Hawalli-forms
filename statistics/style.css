@@ -88,3 +88,7 @@ td.n,th.n{text-align:start}tr.t td{font-weight:600;background:var(--soft)}
 @media(max-width:979px){#o-cmp th,#o-cmp td{padding-inline:2px}#o-cmp th{font-size:12px}#o-cmp td{font-size:13px}#o-cmp td span{display:block}#o-cmp table{table-layout:fixed}#o-cmp th.n{width:19%}}
 #p-info p,#p-all p{margin:0}@media(max-width:1365px){.tb td .hz{display:block}}
 @media(max-width:599px){.nm .two{grid-template-columns:minmax(0,1fr)}}
+/* التحديث الهادئ: خط رفيع إن طال، وتخفيف الشاشة عند تغيير الشهر دون إخفائها */
+body[data-sync]::before{content:"";position:fixed;z-index:60;top:0;right:0;left:0;height:2px;background:var(--bar);opacity:0;animation:k-sy 1.3s .7s infinite ease-in-out}@keyframes k-sy{0%{opacity:.9;transform:scaleX(0);transform-origin:right}60%{opacity:.9;transform:scaleX(1);transform-origin:right}100%{opacity:0;transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){body[data-sync]::before{animation:none}}
+main>section{transition:opacity .18s}.k-w{opacity:.45;pointer-events:none}.k-w [data-mon]{pointer-events:auto}.k-hd{opacity:.6}
+.stp{border-top:1px solid var(--edge);margin-top:4px;padding-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.stp .sec{flex:none}.stp p{flex:1 1 200px}
