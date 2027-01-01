@@ -8,7 +8,7 @@ function swap(s, a, b, what) { const n = s.split(a).length - 1; if (n !== 1) thr
 rmSync('dist', { recursive: true, force: true }); mkdirSync('dist/forms', { recursive: true });
 cpSync('app/icons', 'dist/icons', { recursive: true }); cpSync('statistics', 'dist/statistics', { recursive: true }); cpSync('app/in', 'dist/in', { recursive: true });
 // ملفات الشاشات في مجلد باسم نسختها، فلا تختلط نسخة قديمة محفوظة على جهاز بصفحة جديدة
-const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'sign.js', 'home.css', 'home.js', 'shell.css', 'shell.js', 'skin.css', 'skin.js'], all = [];
+const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'sign.js', 'push.js', 'home.css', 'home.js', 'shell.css', 'shell.js', 'skin.css', 'skin.js'], all = [];
 for (const f of UI) for (const x of /\./.test(f) ? [f] : readdirSync('app/' + f).map(y => f + '/' + y)) all.push([x, readFileSync('app/' + x)]);
 all.push(['calc.js', readFileSync('statistics/calc.js')]);
 // ملفات الإحصائية معها، فتُحفظ على الجهاز. وخطوط المطبوع وشعاراته كبيرة، فتُحفظ عند أول طباعة لا عند التثبيت
@@ -48,12 +48,12 @@ h = swap(h, "txt('f-cmk','المخفر')", "txt('f-cmk','نوع القيد')", '
 h = swap(h, "'مشاركة عبر واتساب':'تنزيل PDF'", "'مشاركة':'PDF'", 'اسم الزر');
 h = swap(h, "'الخطوة '+AD(step+1)+' من '+AD(S.length)", "'الخطوة '+(step+1)+' من '+S.length", 'رقم الخطوة');
 const at = h.lastIndexOf('<form name="print-log"'); if (at < 0) throw new Error('index.html تغير: لم أجد عدّاد الاستعمال');
-h = h.slice(0, at) + `<script src="../${ui}kit.js"></script><script src="../${ui}skin.js"></script><script>KIT.worker()</script>\n` + h.slice(at);
+h = h.slice(0, at) + `<script src="../${ui}kit.js"></script><script src="../${ui}push.js"></script><script src="../${ui}skin.js"></script><script>KIT.worker()</script>\n` + h.slice(at);
 // الاختصار الذي ينزله المستخدم يفتح هذا الموقع نفسه
 h = swap(h, "const SITE='https://dawoudalhasan1987-wq.github.io/Hawalli-forms/';", "const SITE=new URL('../',location.href).href;", 'عنوان الاختصار');
 writeFileSync('dist/forms/index.html', h);
 
-const files = ['./', './in/', './forms/', './statistics/', './manifest.webmanifest', ...readdirSync('dist/icons').filter(f => /^icon-/.test(f)).map(f => './icons/' + f), ...all.filter(x => !LATER.includes(x[0])).map(x => './' + ui + x[0])].sort();
+const files = ['./', './in/', './forms/', './statistics/', './manifest.webmanifest', ...readdirSync('dist/icons').filter(f => /^(icon|badge)-/.test(f)).map(f => './icons/' + f), ...all.filter(x => !LATER.includes(x[0])).map(x => './' + ui + x[0])].sort();
 const version = hash(read('app/sw.js') + files.map(f => f + hash(readFileSync('dist/' + (f.endsWith('/') ? f.slice(2) + 'index.html' : f.slice(2))))).join());
 writeFileSync('dist/sw.js', read('app/sw.js').replace('@VERSION@', version).replace('@FILES@', JSON.stringify(files)));
 console.log('dist', version, 'ui', V, 'forms', h.length);
