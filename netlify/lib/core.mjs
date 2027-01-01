@@ -4,7 +4,7 @@ import { createHash, randomBytes, randomInt, scrypt as _scrypt, timingSafeEqual 
 import { promisify } from 'node:util';
 import K from '../../statistics/calc.js';
 import CFG from '../../statistics/config.js';
-import { demo } from './demo.mjs';
+import { demo, bulk } from './demo.mjs';
 
 const scrypt = promisify(_scrypt);
 const HOURS = 12, IDLE = 3, TRIES = 5, IP_TRIES = 40, LOCK = 15;      // ساعات الجلسة، وساعات الخمول، والمحاولات، ودقائق القفل
@@ -51,11 +51,11 @@ const SHAPES = {
   why: { items, act: V.act, actOn: V.date, why: V.why },
   edit: { id: V.auto, v: V.ver, hasr: V.hasr, crime: V.crime, police: V.police, fam: V.bool, arrived: V.date },
   remove: { id: V.auto, v: V.ver },
-  users: {}, user_add: { name: V.name, sec: V.sec, role: V.role }, user_edit: { id: V.id, name: V.name, sec: V.sec, role: V.role, active: V.bool },
+  users: {}, bulk: {}, user_add: { name: V.name, sec: V.sec, role: V.role }, user_edit: { id: V.id, name: V.name, sec: V.sec, role: V.role, active: V.bool },
   user_code: { id: V.id }, user_order: { ids: list(V.id, 300) }, handover: { from: V.id, to: V.id, on: V.date }
 };
 const NEEDS = { load: 'agent', submit: 'agent', unsubmit: 'agent', add: 'agent', disp: 'agent', undisp: 'agent', move: 'agent', unmove: 'agent', why: 'agent', edit: 'agent', remove: 'agent',
-  office: 'office', users: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_order: 'admin', handover: 'admin' };
+  office: 'office', users: 'admin', bulk: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_order: 'admin', handover: 'admin' };
 
 export function makeCore({ pool, setupKey, trial = false }) {
   const q = (sql, a) => pool.query(sql, a).then(r => r.rows);
@@ -114,6 +114,8 @@ export function makeCore({ pool, setupKey, trial = false }) {
     const l = spans[spans.length - 1], d = spans.filter(s => s.disp).map(s => s.disp.on).sort();
     return [K.holder(l), [...new Set(spans.flatMap(s => [s.agent, ...(s.moves || []).map(v => v.to)]))], !l.disp, spans.map(s => s.arrived).sort()[0], d.length ? d[d.length - 1] : null];
   }
+  const insertMany = async (c, list) => { const rows = list.map(k => { const [holder, people, is_open, first_on, last_disp] = derive(k.spans); return { ...k, holder, people, is_open, first_on, last_disp }; });
+    await c.query(`INSERT INTO st_cases (auto, hasr, police, crime, fam, spans, holder, people, is_open, first_on, last_disp, updated_by) SELECT auto, hasr, police, crime, fam, spans, holder, ARRAY(SELECT jsonb_array_elements_text(people)::int), is_open, first_on, last_disp, holder FROM jsonb_to_recordset($1::jsonb) AS x (auto text, hasr text, police text, crime text, fam boolean, spans jsonb, holder int, people jsonb, is_open boolean, first_on date, last_disp date)`, [JSON.stringify(rows)]); return rows.length; };
   const nameOf = async id => (await q('SELECT name FROM st_users WHERE id = $1', [id]))[0]?.name || '';
   const log = (c, u, action, auto, before) => c.query('INSERT INTO st_log (user_id, action, auto, before) VALUES ($1, $2, $3, $4)', [u.id, action, auto, before ? JSON.stringify(before) : null]);
   // تعديل مجموعة قضايا: تُقفل الصفوف، ويُتحقق من الحائز ومن رقم النسخة، ثم يُحفظ الكل أو لا شيء
@@ -145,9 +147,10 @@ export function makeCore({ pool, setupKey, trial = false }) {
     async demo() { if (!trial) throw new Refuse(403, 'role', 'هذه التهيئة لنسخة المعاينة فقط.'); const d = demo(CFG), us = []; for (const u of d.users) us.push({ ...u, s: await newSecret() });
       return tx(async c => { await c.query('LOCK TABLE st_users IN EXCLUSIVE MODE'); if ((await c.query('SELECT 1 FROM st_users LIMIT 1')).rowCount) throw new Refuse(409, 'done', 'التهيئة تمت من قبل.');
         const ids = {}, codes = []; for (const [i, u] of us.entries()) { const { rows: [x] } = await c.query('INSERT INTO st_users (name, sec, role, ord, salt, hash) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [u.name, u.sec, u.role, i, u.s.salt, u.s.hash]); ids[u.key] = x.id; codes.push({ name: u.name, role: u.role, code: show(x.id, u.s.code) }); }
-        const rows = d.cases(ids).map(k => { const [holder, people, is_open, first_on, last_disp] = derive(k.spans); return { ...k, holder, people, is_open, first_on, last_disp }; });
-        await c.query(`INSERT INTO st_cases (auto, hasr, police, crime, fam, spans, holder, people, is_open, first_on, last_disp, updated_by) SELECT auto, hasr, police, crime, fam, spans, holder, ARRAY(SELECT jsonb_array_elements_text(people)::int), is_open, first_on, last_disp, holder FROM jsonb_to_recordset($1::jsonb) AS x (auto text, hasr text, police text, crime text, fam boolean, spans jsonb, holder int, people jsonb, is_open boolean, first_on date, last_disp date)`, [JSON.stringify(rows)]);
-        return { codes, n: rows.length }; }); },
+        return { codes, n: await insertMany(c, d.cases(ids)) }; }); },
+    // المعاينة فقط: 24 وكيلاً ونحو 4300 قضية وهمية في ثلاثة أشهر، لقياس السرعة بحجم النيابة الفعلي
+    async bulk(_, { user: u }) { if (!trial) throw new Refuse(403, 'role', 'هذه البيانات لنسخة المعاينة فقط.'); if ((await q("SELECT 1 FROM st_users WHERE name = 'وكيل تجريبي 30'")).length) throw new Refuse(409, 'done', 'أُضيفت من قبل.');
+      const s = await newSecret(); return tx(async c => { const { rows } = await c.query("INSERT INTO st_users (name, sec, role, ord, salt, hash) SELECT 'وكيل تجريبي ' || n, 'أمين سر تجريبي ' || n, 'agent', 100 + n, $1, $2 FROM generate_series(7, 30) n RETURNING id", [s.salt, s.hash]); return { n: await insertMany(c, bulk(CFG, rows.map(x => x.id))) }; }); },
     async logout(_, ctx) { if (ctx.token) await q('DELETE FROM st_sessions WHERE token_hash = $1', [sha(ctx.token)]); return { _cookie: '' }; },
     async me(_, ctx) { if (!ctx.user) return { user: null, trial, fresh: !(await q('SELECT 1 FROM st_users LIMIT 1')).length }; return me(ctx.user); },
     async load({ month }, { user: u }) { const [rows, sub, ag] = await Promise.all([mineRows(u.id, month), subsOf(u.id, month), agents()]); return { month, cases: rows.map(r => view(r, u.id)).filter(Boolean), sub, agents: ag.map(a => ({ id: a.id, name: a.name, active: a.active })), today: today() }; },

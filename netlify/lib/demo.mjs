@@ -32,3 +32,9 @@ export const demo = CFG => ({
     return out;
   }
 });
+export function bulk(CFG, ids) {
+  const out = []; let k = 0;
+  for (const [m, n] of [['2026-10', 1400], ['2026-11', 1400], ['2026-12', 1500]]) for (let i = 0; i < n; i++) { k++; const day = 1 + k % 25, on = m + '-' + String(day + 3).padStart(2, '0'), keep = k % 60 === 0;
+    out.push({ auto: String(980000000 + k), hasr: '2026/' + (80000 + k), police: '', crime: CFG.common[k % 6], fam: false, spans: [{ type: k % 25 === 0 ? 's' : 'w', agent: ids[k % ids.length], src: 'new', arrived: m + '-' + String(day).padStart(2, '0'), moves: [], disp: keep ? null : { kind: CFG.disp[k % 3], on, main: '' }, act: '', actOn: '', why: '' }] }); }
+  return out;
+}
