@@ -39,6 +39,8 @@ h = swap(h, 'window.__sahl={render,pdfFrom};', 'window.__sahl={render,pdfFrom,gu
 h = swap(h, 'async function doPdf(){\n  if(readyFile)', 'async function doPdf(only){\n  if(readyFile&&!only)', 'زر الملف');
 h = swap(h, 'if(CAN_SHARE){btn.disabled=false;', 'if(CAN_SHARE&&!only){btn.disabled=false;', 'المشاركة');
 h = swap(h, "msg('تم تجهيز الملف.');\n", "msg('تم تجهيز الملف.');return true\n", 'نهاية الملف');
+h = swap(h, '<label class="l">المخفر<input type="text" id="f-cmk" placeholder="مثال: مخفر السالمية">', '<label class="l">نوع القيد<input type="text" id="f-cmk" placeholder="مثال: جنح الجابرية">', 'نوع القيد');
+h = swap(h, "txt('f-cmk','المخفر')", "txt('f-cmk','نوع القيد')", 'تنبيه نوع القيد');
 h = swap(h, "'مشاركة عبر واتساب':'تنزيل PDF'", "'مشاركة':'PDF'", 'اسم الزر');
 h = swap(h, "'الخطوة '+AD(step+1)+' من '+AD(S.length)", "'الخطوة '+(step+1)+' من '+S.length", 'رقم الخطوة');
 const at = h.lastIndexOf('<form name="print-log"'); if (at < 0) throw new Error('index.html تغير: لم أجد عدّاد الاستعمال');
