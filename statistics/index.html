@@ -36,15 +36,15 @@
     <label class="l">تاريخ الورود<input type="date" id="a-date"></label>
     <div class="l">المصدر<div class="chips" id="a-src"></div></div>
     <div class="chips"><label class="chip"><input type="checkbox" id="a-fam"><span>عنف أسري</span></label><label class="chip"><input type="checkbox" id="a-dn"><span>متصرف فيها كلها</span></label></div>
-    <div id="a-dbox" hidden><div class="two"><label class="l">نوع التصرف<select id="a-dk"></select></label><label class="l">تاريخ التصرف<input type="date" id="a-dd"></label></div><label class="l" id="a-ml" hidden>رقم حصر القضية الأصلية<input type="text" id="a-main" inputmode="numeric" placeholder="90001/2026"></label></div>
+    <div id="a-dbox" hidden><div class="two"><label class="l">نوع التصرف<select id="a-dk"></select></label><label class="l">تاريخ التصرف<input type="date" id="a-dd"></label></div><div class="l" id="a-ml" hidden></div></div>
     <label class="l">المجني عليه لكل القضايا (اختياري)<input type="text" id="a-vic"></label>
     <p class="dev">يُحفظ على هذا الجهاز فقط</p>
    </div>
    <div class="card">
     <h2>أرقام القضايا</h2>
-    <label class="l yr">سنة الحصر<select id="a-year"></select></label>
+    <label class="l yr">سنة الحصر لكل القضايا<select id="a-year"></select></label>
     <div id="rows"></div>
-    <div class="btns"><button type="button" class="sec" id="r-one">إضافة صف</button><button type="button" class="sec" id="r-seq">حصر متتالٍ</button><button type="button" class="sec" id="r-paste">لصق قائمة</button><button type="button" class="sec" id="r-pol">رقم المخفر</button></div>
+    <div class="btns"><button type="button" class="sec" id="r-one">إضافة صف</button><button type="button" class="sec" id="r-seq">حصر متتالٍ</button><button type="button" class="sec" id="r-paste">لصق قائمة</button><button type="button" class="sec" id="r-pol">رقم القيد</button></div>
     <p class="note bad" id="a-msg" role="alert"></p>
     <button type="button" class="pri" id="a-go">حفظ القضايا</button>
    </div>
@@ -83,6 +83,7 @@
  </section>
 </main>
 <div class="act k-l" id="act" hidden><b id="act-n"></b><button type="button" data-a="disp">تصرف</button><button type="button" data-a="move">نقل</button><button type="button" data-a="why">آخر إجراء</button><button type="button" class="x" data-a="none" aria-label="إلغاء التحديد">إلغاء</button></div>
+<datalist id="zones"></datalist>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="dlg" class="k-m"><form id="dlg-f"></form></dialog>
 <script src="../ui/kit.js"></script><script src="../ui/sign.js"></script><script src="config.js"></script><script src="calc.js"></script><script src="names.js"></script><script src="api.js"></script><script src="print.js"></script><script src="app.js"></script>

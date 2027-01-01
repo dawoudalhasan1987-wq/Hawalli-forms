@@ -34,7 +34,8 @@ const V = {
   main: v => v === '' || V.hasr(v),
   month: v => typeof v === 'string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(v),
   date: v => typeof v === 'string' && /^20\d\d-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v,
-  police: v => typeof v === 'string' && /^[\d\/ -]{0,30}$/.test(v),                            // أرقام فقط، فلا يُكتب فيها اسم
+  // أرقام فقط، أو «123/2026 جنح الجابرية»: النوع والمنطقة من قائمتين ثابتتين، فلا يُكتب فيها اسم
+  police: v => { if (typeof v !== 'string' || v.length > 30) return false; if (/^[\d\/ -]*$/.test(v)) return true; const x = /^\d{1,7}\/(?:19|20)\d\d ([^ ]+)(?: (.+))?$/.exec(v); return !!x && CFG.polKinds.includes(x[1]) && (x[2] === undefined || CFG.zones.includes(x[2])); },
   type: v => v === 'w' || v === 's',
   src: v => Object.hasOwn(CFG.sources, v),
   crime: v => [...CFG.common, ...CFG.charges, CFG.OTHER].includes(v),
