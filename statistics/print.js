@@ -40,7 +40,7 @@
     c.font = F(18.7, 800); const tw = c.measureText(dg(title)).width + 84; box(c, W / 2 - tw / 2, 126, tw, 32, SOFT, 1.7); text(c, title, W / 2, 149, 18.7, { w: 800 });
     text(c, per, W / 2, 176, 13.3, { color: '#444' });
     if (G.PRINT.mark) text(c, G.PRINT.mark, R, 760, 12, { a: 'right', color: '#9a3b12', w: 700 }); text(c, 'صفحة ' + n + ' من ' + N, W / 2, 760, 12, { color: '#555' });
-    if (sign) { text(c, sign, L + 113, 726, 14.7, { w: 800 }); c.beginPath(); c.strokeStyle = '#555'; c.lineWidth = 1.1; c.setLineDash([1.5, 2.5]); c.moveTo(L, 757); c.lineTo(L + 227, 757); c.stroke(); c.setLineDash([]); }
+    if (sign) { if (sign === SIGN && G.PRINT.sign) { const s = G.PRINT.sign, k = Math.min(190 / s.naturalWidth, 40 / s.naturalHeight), w = s.naturalWidth * k, h = s.naturalHeight * k; c.drawImage(s, L + 113 - w / 2, 751 - h / 2, w, h); } text(c, sign, L + 113, 726, 14.7, { w: 800 }); c.beginPath(); c.strokeStyle = '#555'; c.lineWidth = 1.1; c.setLineDash([1.5, 2.5]); c.moveTo(L, 757); c.lineTo(L + 227, 757); c.stroke(); c.setLineDash([]); }
   }
   const who = (c, a, b) => { box(c, L, 187, TW, 32, SOFT, 1.3); text(c, a, R - 19, 208, 14.7, { w: 700, a: 'right' }); text(c, b, L + 19, 208, 14.7, { w: 700, a: 'left' }); };
   const perOf = m => { const { s, e } = K.range(m); return 'عن الفترة من ' + slash(s) + ' حتى ' + slash(e); };
@@ -134,5 +134,5 @@
   }
   const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   G.monthName = m => MN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
-  G.PRINT = { mark: '', agentPages, officePages, jpegs, pdf };
+  G.PRINT = { mark: '', sign: null, agentPages, officePages, jpegs, pdf };
 })(self);

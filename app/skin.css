@@ -56,3 +56,7 @@ html .bar #prt:before,html .bar #pdf:before{content:"";width:20px;height:20px;fl
 }
 }
 @media print{#k-end,#k-set,.k-side>.bar{display:none!important}}
+/* خيار «طباعة التوقيع» فوق أزرار الإخراج */
+@media screen{html .bar .k-sg{order:-2;flex:1 0 100%}html .bar .k-sg>button{min-height:40px;flex:0 1 auto;border:0;background:none;padding:0;border-radius:6px;font-size:14.5px;color:inherit;text-decoration:underline}.mob[data-tab=fill] .bar .k-sg{display:none}}
+@media screen and (max-width:979px){.bar .k-sw{min-height:34px}}
+@media screen and (min-width:980px){.k-side:has(>.bar>.k-sg:not([hidden])) .stage:not(.a5st){width:min(100%,calc((100vh - 84px * var(--z) - 184px * var(--z)) * .7071))!important}}
