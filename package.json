@@ -3,6 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "description": "نماذج النيابة والإحصائية الشهرية",
-  "scripts": { "build": "node build.mjs" },
-  "dependencies": { "@netlify/database": "2.0.6" }
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.15",
+    "@netlify/database": "2.0.6"
+  }
 }

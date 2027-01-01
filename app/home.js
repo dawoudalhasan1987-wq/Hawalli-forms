@@ -4,7 +4,7 @@
   if (/[#&]ny=/.test(location.hash)) location.replace(root + 'forms/' + location.hash);        // اختصار قديم يحمل إعدادات النماذج
   const day = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10), nowM = day.slice(0, 7), M = (x => /^20\d\d-\d\d$/.test(x || '') && x <= K.shift(nowM, 1) ? x : +day.slice(8) <= 10 ? K.shift(nowM, -1) : nowM)(ls.g('ehs-m'));
   const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], mname = x => MON[+x.slice(5) - 1] + ' ' + x.slice(0, 4);
-  const many = (n, one, two, few, lot) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + lot, agent = m.role === 'agent', forms = !['agent', 'manager', 'admin'].includes(m.role);
+  const many = (n, one, two, few, lot) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + lot, agent = m.role === 'agent', forms = !['agent', 'manager', 'deputy', 'admin'].includes(m.role);
   KIT.shell({ on: 'home', title: 'الرئيسية', sub: KIT.hello(), ptitle: m.name, psub: KIT.hello() + (forms ? '' : '، ' + (agent ? 'وكيل النيابة' : KIT.ROLE[m.role])) });
   $('f-h').textContent = forms ? 'اختر النموذج' : 'النماذج'; $('f-l').innerHTML = KIT.formCards(); document.body.classList.toggle('only', forms);
   const note = (t, b) => { $('note').hidden = !t; $('note').innerHTML = t ? `<span>${esc(t)}</span>${b || ''}` : ''; };

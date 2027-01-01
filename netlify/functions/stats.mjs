@@ -12,7 +12,7 @@ export async function handle(req, ctx, core) {
   try {
     const text = await req.text(); if (text.length > 200000) return out(413, { err: 'bad', msg: 'الطلب كبير.' });
     let body; try { body = JSON.parse(text); } catch { return out(400, { err: 'bad', msg: 'طلب غير مقبول.' }); }
-    const { _cookie, ...r } = await core(body, { token, ip: ctx.ip });
+    const { _cookie, ...r } = await core(body, { token, ip: ctx.ip, waitUntil: ctx.waitUntil ? p => ctx.waitUntil(p) : null });
     return out(200, r, _cookie === undefined ? {} : { 'set-cookie': `${COOKIE}=${_cookie}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${_cookie ? 604800 : 0}` });
   } catch (e) {
     if (e instanceof Refuse) return out(e.status, { err: e.code, msg: e.message, ...e.more });

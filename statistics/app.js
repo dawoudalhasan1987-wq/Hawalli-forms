@@ -11,7 +11,7 @@
   const sl = d => d ? d.split('-').join('/') : '-';
   const count = n => n === 0 ? 'لا قضايا' : n === 1 ? 'قضية واحدة' : n === 2 ? 'قضيتان' : n <= 10 ? n + ' قضايا' : n + ' قضية';     // عدد القضايا بصيغة عربية سليمة
   const nowM = today().slice(0, 7), first = +today().slice(8) <= 10 ? K.shift(nowM, -1) : nowM;    // أول أيام الشهر تُطبع إحصائية الشهر الماضي
-  const S = { me: null, who: 0, agents: [], cases: [], sub: null, rep: null, users: [], m: LS.g('m') || first, tab: '', type: 'all', st: 'all', cid: '', q: '', sel: new Set(), nf: 'no', ot: 'w', pol: false, live: false, trial: false };
+  const S = { me: null, who: 0, agents: [], cases: [], sub: null, rep: null, users: [], m: (x => /^20\d\d-\d\d$/.test(x || '') ? x : '')(new URLSearchParams(location.search).get('m')) || LS.g('m') || first, tab: '', type: 'all', st: 'all', cid: '', q: '', sel: new Set(), nf: 'no', ot: 'w', pol: false, live: false, trial: false };
   const ag = id => S.agents.find(a => a.id === id) || { id, name: 'وكيل سابق' };
   const ROLE = { ...KIT.ROLE, forms: 'النماذج فقط' }, IC = KIT.ic;
 
@@ -279,7 +279,7 @@
     $('o-cmp').innerHTML = `<table><tr><th class="n">الشهر</th><th>الباقية</th><th>الواردة</th><th>المجموع</th><th>التصرف</th><th>النسبة</th></tr>${R.total[t].map(f => `<tr><td class="n">${E(monthName(f.m).split(' ')[0])} <span>${f.m.slice(0, 4)}</span></td>${[f.A, f.D, f.G, f.H, K.rateText(f.rate)].map(x => `<td>${E(x)}</td>`).join('')}</tr>`).join('')}</table>`;
   }
   $('o-type').onchange = e => { S.ot = e.target.value; drawOffice(); };
-  function drawState() {
+  function drawState() { $('st-p').hidden = !PUSH.boss(); $('st-p').onclick = () => PUSH.open();
     $('o-st').innerHTML = `<table><tr><th class="n">وكيل النيابة</th><th>الواردة المدخلة</th><th>الحالة</th></tr>${S.rep.agents.map((g, i) => { const r = S.rep.report.rows[g.id], s = S.rep.subs.find(x => x.user_id === g.id), T = stateOf(s, r.fig, r.entered); return `<tr><td class="n"><button type="button" class="lnk" data-g="${g.id}">${E((i + 1) + '. ' + g.name)}</button></td><td>${E(r.entered)}</td><td><span class="tag ${T[0]}">${E(T[1])}</span></td></tr>`; }).join('')}</table>`;
   }
 
@@ -290,7 +290,7 @@
     const act = S.users.filter(u => u.active), wait = act.filter(u => !u.last_in).length, lock = act.filter(u => u.locked).length;
     $('us-w').innerHTML = wait || lock ? folder(lock ? 'تحتاج إليك' : 'لم يدخلوا بعد', lock ? (lock === 1 ? 'حساب مقفل' : 'حسابات مقفلة: ' + lock) : wait === 1 ? 'مستخدم واحد' : 'مستخدمون: ' + wait, lock ? 'افتح الحساب لفك القفل أو لرقم جديد' + (wait ? '. ولم يدخل بعد: ' + wait : '') : 'سلّمهم أرقامهم المؤقتة ليدخلوا أول مرة', S.uw ? 'عرض الكل' : 'عرضهم', 'us-go') : ''; if ($('us-go')) $('us-go').onclick = () => { S.uw = !S.uw; drawUsers(); }; if (!wait && !lock) S.uw = false;
     $('us-c').innerHTML = [[act.length, 'المستخدمون'], [wait, 'لم يدخلوا بعد'], [S.users.length - act.length, 'موقوفون']].map(x => `<div><b>${E(x[0])}</b><small>${E(x[1])}</small></div>`).join(''); const see = u => !S.uw || (u.active && (u.locked || !u.last_in));
-    $('us-n').textContent = dg(agentsU().filter(u => u.active).length); $('us-a').innerHTML = agentsU().map((u, i) => see(u) ? row(u, i) : '').join('') || '<p class="mut">أضف وكلاء النيابة بترتيب الأقدمية.</p>'; $('us-m').innerHTML = of(u => u.role === 'manager' || u.role === 'admin'); $('us-f').innerHTML = of(u => u.role === 'forms') || '<p class="mut">أمناء السر ومن لا إحصائية لهم: أضفهم بصلاحية «النماذج فقط».</p>';
+    $('us-n').textContent = dg(agentsU().filter(u => u.active).length); $('us-a').innerHTML = agentsU().map((u, i) => see(u) ? row(u, i) : '').join('') || '<p class="mut">أضف وكلاء النيابة بترتيب الأقدمية.</p>'; $('us-m').innerHTML = of(u => ['manager', 'deputy', 'admin'].includes(u.role)); $('us-f').innerHTML = of(u => u.role === 'forms') || '<p class="mut">أمناء السر ومن لا إحصائية لهم: أضفهم بصلاحية «النماذج فقط».</p>';
   }
   const showCodes = (list, t) => dialog(`<h2>${E(t)}</h2><p class="note bad">الرقم السري مؤقت ويظهر هذه المرة فقط. سلّمه لصاحبه وحده، ويغيره عند أول دخول.</p><div class="codes">${list.map(x => `<div><span>${E(x.name)}</span><b>${esc(x.code)}</b><b>${esc(x.pin)}</b></div>`).join('')}</div><button type="button" class="pri" id="d-go">نسخ</button><button type="button" class="sec" data-close>تم</button>`, () => { $('d-go').onclick = async () => { try { await navigator.clipboard.writeText(list.map(x => x.name + ': ' + x.code + ' ، ' + x.pin).join('\n')); dmsg('نُسخت.'); } catch (e) { dmsg('تعذّر النسخ. اكتبها يدويًا.'); } }; });
   const DID = { user_add: 'أضاف', user_edit: 'عدّل بيانات', user_stop: 'أوقف', user_start: 'أعاد تشغيل', user_code: 'أصدر رقمًا جديدًا لـ', user_unlock: 'فك قفل', user_order: 'غيّر ترتيب الأقدمية', list_add: 'أضاف إلى القوائم', list_hide: 'أخفى من القوائم', list_show: 'أظهر في القوائم', list_up: 'نقل إلى الأكثر استعمالًا', list_down: 'أخرج من الأكثر استعمالًا', user_gate_on: 'شغّل الدخول بالرمز للنماذج', user_gate_off: 'أوقف الدخول بالرمز للنماذج', admin_handover: 'نقل قضايا' };
