@@ -22,7 +22,7 @@
     // أكثر من اسم: كل اسم في سطر وبرقم، بالحجم المعتاد
     if (s.L) { const z = s.z, lh = s.lh, N = nameLines(c, s.L, w, z); let yy = y + h / 2 - (N.length - 1) * lh / 2; c.textBaseline = 'middle'; c.textAlign = 'right'; for (const [n, t] of N) { if (n) { c.font = F(z, 800); c.fillStyle = AC; c.fillText(dg(n + '.'), x + w - 9, yy); } c.font = F(z, o.w); c.fillStyle = INK; c.fillText(dg(t), x + w - 9 - NUM, yy); yy += lh; } return; }
     if (s.flow) s = s.flow;
-    if (s === 0) o = Object.assign({}, o, { w: 800, size: (o.size || 13) + 4 });          // الصفر العربي نقطة صغيرة، فيُكبَّر ليظهر في الطباعة
+    if (s === 0 && dg(0) !== '0') o = Object.assign({}, o, { w: 800, size: (o.size || 13) + 4 });          // الصفر العربي نقطة صغيرة، فيُكبَّر ليظهر في الطباعة
     const pad = o.a === 'right' ? 14 : 8; let z = o.size || 13, T; for (; ; z -= .5) { c.font = F(z, o.w); T = wrap(c, String(s), w - pad); if (z <= 7.5 || (T.length * z * 1.3 <= h && T.every(t => c.measureText(t).width <= w - pad + 2))) break; }
     c.fillStyle = o.color || INK; c.textAlign = o.a || 'center'; c.textBaseline = 'middle';
     const lh = z * 1.3, y0 = y + h / 2 - (T.length - 1) * lh / 2 + z * .05, tx = o.a === 'right' ? x + w - 9 : x + w / 2;
@@ -62,7 +62,7 @@
       [[pct(f.w.rate), 'نسبة التصرف في الواردة', 1], [f.w.I, 'الباقي من الواردة'], [pct(f.s.rate), 'نسبة التصرف في الاستيفاء', 1], [f.s.I, 'الباقي من الاستيفاء']].forEach((v, i) => { const x = R - cw - i * (cw + 15); box(c, x, 232, cw, 70, v[2] ? SOFT : '#fff'); text(c, v[0], x + cw / 2, 267, 28, { w: 800 }); text(c, v[1], x + cw / 2, 291, 12.8); });
       const hw = (TW - 23) / 2, tab = (right, t, head) => { const q = f[t], ws = [hw * .34, hw * .22, hw * .22, hw * .22]; h3(c, head, right, 316); let y = 343; const y0 = y;
         row(c, right, y, 28, ws, ['', 'العدد', 'التصرف', 'الباقي'], Object.assign({ size: 14 }, HEAD)); y += 28;
-        for (const v of [['القضايا الباقية', q.A, q.B, q.C], ['القضايا الواردة', q.D, q.E, q.F]]) { row(c, right, y, 28, ws, v, { size: 14.5, each: i => i ? {} : { a: 'right', w: 700 } }); y += 28; }
+        for (const v of [['القضايا الباقية', q.A, q.B, q.C], ['القضايا الواردة', q.D, q.E, q.F]]) { row(c, right, y, 28, ws, v, { size: 14.5, each: i => i ? { w: 800 } : { a: 'right', w: 700 } }); y += 28; }
         row(c, right, y, 28, ws, ['المجموع', q.G, q.H, q.I], Object.assign({ size: 14.5, each: i => i ? {} : { a: 'right' } }, SUM)); thick(c, right, y, hw); y += 28;
         row(c, right, y, 28, [ws[0], hw - ws[0]], ['نسبة التصرف', pct(q.rate)], { size: 14.5, each: i => i ? { w: 800 } : { a: 'right', w: 700 } }); y += 28; outline(c, right, y0, hw, y - y0); };
       tab(R, 'w', 'القضايا الواردة'); tab(R - hw - 23, 's', 'قضايا الاستيفاء');
@@ -134,6 +134,8 @@
       const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); if (!b) throw new Error('canvas'); out.push({ blob: b, w: cv.width, h: cv.height }); tick && tick(i + 1, pages.length); await new Promise(r => setTimeout(r)); }
     cv.width = cv.height = 1; return out;
   }
+  // صفحة واحدة بدقة أعلى، للتكبير على الشاشة
+  async function one(build, i, scale, digits) { dg = digits; await ready(); const P = build(), cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); const c = cv.getContext('2d'); c.scale(scale, scale); P[i](c, i + 1, P.length); const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); cv.width = cv.height = 1; if (!b) throw new Error('canvas'); return b; }
   // ملف PDF: صورة لكل صفحة، بالطريقة نفسها المستعملة في أداة النماذج
   async function pdf(js) {
     const enc = new TextEncoder(), parts = [], off = []; let len = 0; const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
@@ -148,5 +150,5 @@
   }
   const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   G.monthName = m => MN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
-  G.PRINT = { mark: '', sign: null, signer: '', agentPages, officePages, allPages, jpegs, pdf };
+  G.PRINT = { mark: '', sign: null, signer: '', agentPages, officePages, allPages, jpegs, one, pdf };
 })(self);

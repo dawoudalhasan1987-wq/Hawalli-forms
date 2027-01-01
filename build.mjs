@@ -12,7 +12,7 @@ const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'sign.js
 for (const f of UI) for (const x of /\./.test(f) ? [f] : readdirSync('app/' + f).map(y => f + '/' + y)) all.push([x, readFileSync('app/' + x)]);
 all.push(['calc.js', readFileSync('statistics/calc.js')]);
 // ملفات الإحصائية معها، فتُحفظ على الجهاز. وخطوط المطبوع وشعاراته كبيرة، فتُحفظ عند أول طباعة لا عند التثبيت
-const ST = ['config.js', 'names.js', 'api.js', 'print.js', 'app.js', 'fonts.css', 'logos.js', 'style.css'], LATER = ['st/fonts.css', 'st/logos.js'];
+const ST = ['config.js', 'names.js', 'api.js', 'print.js', 'view.js', 'app.js', 'fonts.css', 'logos.js', 'style.css'], LATER = ['st/fonts.css', 'st/logos.js'];
 for (const f of ST) all.push(['st/' + f, f === 'style.css' ? Buffer.from(read('statistics/' + f).replaceAll('../ui/', '../')) : readFileSync('statistics/' + f)]);
 const V = hash(all.map(x => x[0] + hash(x[1])).join()), ui = 'ui/' + V + '/';
 for (const d of ['img', 'font', 'st']) mkdirSync('dist/' + ui + d, { recursive: true });
