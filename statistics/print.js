@@ -10,16 +10,18 @@
   function text(c, s, x, y, size, o = {}) { c.font = o.f || F(size, o.w); c.textAlign = o.a || 'center'; c.fillStyle = o.color || INK; c.textBaseline = 'alphabetic'; c.fillText(dg(s), x, y); }
   function box(c, x, y, w, h, fill, lw = 1.5, r = 7.5) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); if (fill) { c.fillStyle = fill; c.fill(); } c.strokeStyle = AC; c.lineWidth = lw; c.stroke(); }
   function wrap(c, s, w) { const out = []; let l = ''; for (const t of dg(s).split(' ')) { const n = l ? l + ' ' + t : t; if (c.measureText(n).width > w && l) { out.push(l); l = t; } else l = n; } if (l) out.push(l); return out; }
-  const NUM = 21, nameLines = (c, L, w, z) => { c.font = F(z, 600); return L.flatMap((x, i) => wrap(c, x, w - NUM - 14).map((t, k) => [k ? 0 : i + 1, t])); };
+  const NUM = 20, nameLines = (c, L, w, z) => { c.font = F(z, 600); return L.flatMap((x, i) => wrap(c, x, w - NUM - 11).map((t, k) => [k ? 0 : i + 1, t])); };
   // خلية: يلتف النص، ثم يصغر الخط إن لم يتسع
   function cell(c, s, x, y, w, h, o = {}) {
     if (o.fill) { c.fillStyle = o.fill; c.fillRect(x, y, w, h); }
     c.strokeStyle = o.line || LN; c.lineWidth = .8; c.strokeRect(x, y, w, h);
     if (s === '' || s == null) return;
-    // رقم الحصر وتحته «حصر حولي» بخط أصغر
-if (s.no) { const z = o.size || 13, m = y + h / 2; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = INK; let k = z; for (c.font = F(k, 800); c.measureText(dg(s.no)).width > w - 8; c.font = F(k -= .5, 800)); c.fillText(dg(s.no), x + w / 2, m - 6.2); c.font = F(10.6, 600); c.fillStyle = '#555'; c.fillText(G.CFG.at, x + w / 2, m + 7.8); return; }
+    // رقم الحصر ومعه «حصر حولي» وتحته الآلي، أو رقم القيد وتحته نوعه: أسطر في وسط الخانة، وكل سطر قطع [النص، الوزن، المقاس، اللون]
+    if (s.S) { const H = s.S.map((_, i) => i ? 13 : 15), T = H.reduce((a, b) => a + b, 0); let yy = y + (h - T) / 2; c.textBaseline = 'middle'; c.textAlign = 'right';
+      s.S.forEach((L, i) => { let k = 1, W; const m = () => { W = L.map(g => { c.font = F(g[2] * k, g[1]); return c.measureText(dg(g[0])).width; }); return W.reduce((a, b) => a + b, 0) + 4 * (L.length - 1); }; let t = m(); while (t > w - 6 && k > .7) { k -= .03; t = m(); } let X = x + w / 2 + t / 2; L.forEach((g, q) => { c.font = F(g[2] * k, g[1]); c.fillStyle = g[3]; c.fillText(dg(g[0]), X, yy + H[i] / 2); X -= W[q] + 4; }); yy += H[i]; }); return; }
     // أكثر من اسم: كل اسم في سطر وبرقم، بالحجم المعتاد
-    if (s.L) { const z = o.size || 13, lh = 17, N = nameLines(c, s.L, w, z); let yy = y + h / 2 - (N.length - 1) * lh / 2; c.textBaseline = 'middle'; c.textAlign = 'right'; for (const [n, t] of N) { if (n) { c.font = F(z, 800); c.fillStyle = AC; c.fillText(dg(n + '.'), x + w - 9, yy); } c.font = F(z, o.w); c.fillStyle = INK; c.fillText(dg(t), x + w - 9 - NUM, yy); yy += lh; } return; }
+    if (s.L) { const z = s.z, lh = s.lh, N = nameLines(c, s.L, w, z); let yy = y + h / 2 - (N.length - 1) * lh / 2; c.textBaseline = 'middle'; c.textAlign = 'right'; for (const [n, t] of N) { if (n) { c.font = F(z, 800); c.fillStyle = AC; c.fillText(dg(n + '.'), x + w - 9, yy); } c.font = F(z, o.w); c.fillStyle = INK; c.fillText(dg(t), x + w - 9 - NUM, yy); yy += lh; } return; }
+    if (s.flow) s = s.flow;
     if (s === 0) o = Object.assign({}, o, { w: 800, size: (o.size || 13) + 4 });          // الصفر العربي نقطة صغيرة، فيُكبَّر ليظهر في الطباعة
     const pad = o.a === 'right' ? 14 : 8; let z = o.size || 13, T; for (; ; z -= .5) { c.font = F(z, o.w); T = wrap(c, String(s), w - pad); if (z <= 7.5 || (T.length * z * 1.3 <= h && T.every(t => c.measureText(t).width <= w - pad + 2))) break; }
     c.fillStyle = o.color || INK; c.textAlign = o.a || 'center'; c.textBaseline = 'middle';
@@ -74,19 +76,21 @@ if (s.no) { const z = o.size || 13, m = y + h / 2; c.textBaseline = 'middle'; c.
   // names فارغ: نسخة المدير. تسقط خانتا المتهم والمجني عليه كاملتين، لأن الأسماء على جهاز الوكيل وحده
   function agentPages(cases, m, ag, names) {
     const its = K.items(cases, m).filter(x => x.who === ag.id), per = perOf(m), r = K.bayans(cases, m, [ag.id])[ag.id], P = [bayan(ag, m, r.f, r.y)];
-    const MAX = END - 258, many = (s, w) => { const L = s.split('\n').filter(x => x.trim()); if (L.length < 2) return L[0] || ''; return nameLines(mc, L, w, 12.7).length * 17 + 5 <= MAX ? { L } : L.map((x, i) => i + 1 + '. ' + x).join(' '); }, hs = h => h.split('/').reverse().join('/');      // ما لا تسعه صفحة كاملة يُكتب متصلًا بخط أصغر
+    const many = (s, w, MAX) => { const L = s.split('\n').filter(x => x.trim()); if (L.length < 2) return L[0] || ''; for (let z = 12.7, lh = 17; z > 9; z -= .5, lh = z * 1.32) { const h = nameLines(mc, L, w, z).length * lh + 5; if (h <= MAX) return { L, z, lh, h }; } return { flow: L.map((x, i) => i + 1 + '. ' + x).join(' ') }; }, hs = h => h.split('/').reverse().join('/');      // ما لا تسعه صفحة كاملة يصغر خطه، ثم يُكتب متصلًا
     const ord = (a, b) => (a.sp.arrived + a.c.hasr).localeCompare(b.sp.arrived + b.c.hasr), mc = document.createElement('canvas').getContext('2d');
     const list = (t, done, title) => {
       const A = its.filter(x => x.type === t && x.done === done).sort(ord), st = t === 's' ? 'ورود الاستيفاء' : 'تاريخ الورود';
-      const ws = (names ? done ? [4, 11, 22, 16, 16, 10, 10, 11] : [4, 10, 17, 13.5, 13.5, 9.5, 10.5, 10, 12] : done ? [5, 13, 36, 14, 14, 18] : [5, 12, 30, 12, 13, 13, 15]).map(x => x * TW / 100), Z = 12.7;
-      const head = ['م', 'رقم الحصر', 'التهمة', ...(names ? ['المتهم', 'المجني عليه'] : []), st].concat(done ? ['تاريخ التصرف', 'نوع التصرف'] : ['تاريخ آخر إجراء', 'آخر إجراء', 'سبب البقاء']);
-      const each = i => i === 1 ? { w: 800 } : i === 2 ? { a: 'right', w: 700 } : {};
-      const rows = A.map((x, i) => { const d = x.sp.disp, v = [i + 1, { no: hs(x.c.hasr) }, x.c.crime + (x.c.fam ? ' (عنف أسري)' : ''), ...(names ? [0, 1].map(k => many((names[x.c.id] || ['', ''])[k] || '', ws[3 + k])) : []), slash(x.sp.arrived)].concat(done ? [slash(d.on), d.kind + (d.main ? ' ' + hs(d.main) : '')] : [slash(x.sp.actOn), x.sp.act, x.sp.why]);
-        const n = Math.max(...v.map((s, k) => { if (s === '' || s.no) return 1; if (s.L) return nameLines(mc, s.L, ws[k], Z).length; mc.font = F(Z, each(k).w); return Math.min(3, wrap(mc, String(s), ws[k] - (k === 2 ? 14 : 8)).length); })), big = v.some(s => typeof s === 'string' && s.length > 400); return { v, h: big ? MAX : Math.max(32, n * 17 + 5) }; });
+      const ws = (names ? done ? [3.5, 13.5, 10, 16.5, 15, 15.5, 8.5, 8.5, 9] : [3.2, 13, 9.5, 11.6, 14.2, 13.5, 8, 8.4, 9.1, 9.5] : done ? [4, 15, 12, 30, 12, 12, 15] : [4, 14, 11, 22, 11, 12, 12, 14]).map(x => x * TW / 100), Z = 12.7, HH = done ? 27 : 36, MAX = END - 231 - HH, K0 = 3;
+      const head = ['م', 'رقم الحصر', 'رقم القيد', 'التهمة', ...(names ? ['المتهم', 'المجني عليه'] : []), st].concat(done ? ['تاريخ التصرف', 'نوع التصرف'] : ['تاريخ آخر إجراء', 'آخر إجراء', 'سبب البقاء']);
+      const each = i => i === K0 ? { a: 'right', w: 700 } : {};
+      // القيد: الرقم والسنة، ونوعه ومخفره تحته. والمكتوب بشكل قديم يُطبع كما هو
+      const qaid = p => { const x = /^([\d/]+) ([^\d].*)$/.exec(p || ''); if (!p) return ''; if (!x) return { S: [[[p, 700, Z, INK]]] }; mc.font = F(10.6, 600); return { S: [[[x[1], 700, Z, INK]], ...wrap(mc, x[2], ws[2] - 6).map(t => [[t, 600, 10.6, '#555']])] }; };
+      const rows = A.map((x, i) => { const d = x.sp.disp, v = [i + 1, { S: [[[hs(x.c.hasr), 800, Z, INK], [G.CFG.at, 600, 10.6, '#555']], [['آلي', 700, 10.8, AC], [x.c.id, 600, 10.8, INK]]] }, qaid(x.c.police), x.c.crime + (x.c.fam ? ' (عنف أسري)' : ''), ...(names ? [0, 1].map(k => many((names[x.c.id] || ['', ''])[k] || '', ws[4 + k], MAX)) : []), slash(x.sp.arrived)].concat(done ? [slash(d.on), d.kind + (d.main ? ' ' + hs(d.main) : '')] : [slash(x.sp.actOn), x.sp.act, x.sp.why]);
+        const n = Math.max(...v.map((s, k) => { if (s === '' || s.S) return 1; if (s.L || s.flow) return 1; mc.font = F(Z, each(k).w); return Math.min(3, wrap(mc, String(s), ws[k] - (k === K0 ? 14 : 8)).length); })), big = Math.max(0, ...v.map(s => s.flow ? MAX : s.h || 0)); return { v, h: Math.max(big, 34, n * 17 + 5, 20 + 13 * (v[2].S || []).length) }; });
       const pages = [[]]; let u = 0; for (const r of rows) { if (u + r.h > MAX) { pages.push([]); u = 0; } pages[pages.length - 1].push(r); u += r.h; }
       pages.forEach((rs, p) => P.push((c, n, N) => {
         frame(c, n, N, title + (p ? ' (تابع)' : ''), per, SIGN); who(c, 'وكيل النيابة: ' + ag.name, 'عدد القضايا: ' + A.length);
-        let y = 231; row(c, R, y, 27, ws, head, Object.assign({ size: 13 }, HEAD)); y += 27;
+        let y = 231; row(c, R, y, HH, ws, head, Object.assign({ size: 13 }, HEAD)); y += HH;
         if (!rs.length) { cell(c, 'لا توجد قضايا', L, y, TW, 34, { size: 14 }); y += 34; }
         rs.forEach(r => { row(c, R, y, r.h, ws, r.v, { size: Z, fill: r.v[0] % 2 ? '' : SOFT, each }); y += r.h; }); outline(c, R, 231, TW, y - 231);
       }));

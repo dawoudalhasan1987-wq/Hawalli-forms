@@ -144,7 +144,7 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
     for (const s of r.spans) { const mv = s.moves || [], at = [s.agent, ...mv.map(v => v.to)]; const i = at.lastIndexOf(uid); if (i < 0) continue;
       spans.push(i === at.length - 1 ? s : { ...s, moves: mv.slice(0, i + 1), disp: null, act: '', actOn: '', why: '' }); }
     const mine = r.holder === uid; if (!spans.length) return null;
-    return { id: r.auto, hasr: r.hasr, police: mine ? r.police : '', crime: r.crime, fam: r.fam, spans, v: mine ? r.version : 0, mine };
+    return { id: r.auto, hasr: r.hasr, police: r.police, crime: r.crime, fam: r.fam, spans, v: mine ? r.version : 0, mine };
   }
   function derive(spans) {
     const l = spans[spans.length - 1], d = spans.filter(s => s.disp).map(s => s.disp.on).sort();
@@ -235,7 +235,7 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
     // إحصائية وكيل كما هي عنده، للمدير: للقراءة فقط. لا أسماء ولا توقيع في الخادم أصلًا
     async agent({ id, month }) {
       const [[a], rows, sub] = await Promise.all([q("SELECT id, name, sec, active FROM st_users WHERE id = $1 AND role = 'agent'", [id]), mineRows(id, month), subsOf(id, month)]); if (!a) throw no('الوكيل غير موجود.');
-      return { month, agent: a, sub, cases: rows.map(r => view(r, id)).filter(Boolean).map(({ id, hasr, crime, fam, spans }) => ({ id, hasr, crime, fam, spans })) }; },
+      return { month, agent: a, sub, cases: rows.map(r => view(r, id)).filter(Boolean).map(({ id, hasr, police, crime, fam, spans }) => ({ id, hasr, police, crime, fam, spans })) }; },
     // صفحة البيان لكل الوكلاء: أرقام فقط. قراءة واحدة عند طلب الملف، لا عند فتح الشاشة
     async bayans({ month }) {
       const a = month.slice(0, 4) + '-01-01', [rows, ag] = await Promise.all([q('SELECT spans FROM st_cases WHERE first_on <= $1 AND (is_open OR last_disp >= $2)', [K.range(month).e, a]), q("SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id")]);
