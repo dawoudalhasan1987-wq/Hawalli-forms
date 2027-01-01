@@ -1,0 +1,8 @@
+{
+  "name": "hawalli-forms",
+  "private": true,
+  "version": "1.0.0",
+  "description": "نماذج النيابة والإحصائية الشهرية",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@netlify/database": "2.0.6" }
+}
