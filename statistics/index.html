@@ -20,9 +20,9 @@
  <p class="note" id="net" role="status"></p>
 
  <section id="t-list" hidden>
-  <div class="tool"><div class="find"><input type="text" id="q" aria-label="بحث" placeholder="ابحث بالحصر أو الرقم الآلي أو التهمة"><span id="q-i"></span></div><div class="flt"><div class="chips" id="flt"></div><span data-mon></span></div><button type="button" class="pri sm pc" id="l-add"></button></div>
-  <div class="lh"><span id="cnt" aria-live="polite"></span><button type="button" class="lnk" id="all">تحديد الكل</button></div>
-  <div id="lst"></div>
+  <div class="tool"><div class="find"><input type="text" id="q" aria-label="بحث" placeholder="ابحث بالحصر أو الرقم الآلي أو التهمة"><span id="q-i"></span></div><div class="flt"><div class="chips" id="flt"></div></div><button type="button" class="pri sm pc" id="l-add"></button></div>
+  <div class="lh"><span class="mc"><span data-mon></span><span id="cnt" aria-live="polite"></span></span><button type="button" class="lnk" id="all">تحديد الكل</button></div>
+  <div id="lst"></div><div id="oth" aria-live="polite"></div>
  </section>
 
  <section id="t-case" hidden><button type="button" class="lnk pc" id="c-back">رجوع إلى القضايا</button><div class="card"><form id="cv" novalidate autocomplete="off"></form></div></section>
@@ -69,12 +69,23 @@
   <div class="card"><div class="lh"><h2>المعاينة</h2><button type="button" class="pri sm" id="pdf"></button></div><div class="flt"><p class="note" id="p-msg" role="status"></p><div class="chips" id="p-d"></div></div><div class="k-sg" id="p-sg" hidden></div><p class="mut" id="pv-h">اضغط الصفحة لتكبيرها.</p><div id="pv"></div></div></div>
  </section>
 
+ <section id="t-guide" hidden><article class="card gd">
+  <div class="lh"><h1>دليل الوكيل</h1><button type="button" class="sec sm" id="g-pr">طباعة الدليل</button></div>
+  <h2>أول دخول</h2><p>ادخل برمزك والرقم السري المؤقت، ثم اختر رقمًا سريًا من 6 أرقام تعرفه وحدك. إن نسيته أو قُفل حسابك فاطلب رقمًا جديدًا من مدير النظام.</p>
+  <h2>الواردة والاستيفاء</h2><ul><li><b>الواردة:</b> قضية وصلت إليك لأول مرة، جديدة أو من وكيل آخر أو من نيابة أخرى.</li><li><b>الاستيفاء:</b> قضية سبق التصرف فيها ثم عادت لاستكمال التحقيق. أدخلها برقمها الآلي نفسه.</li></ul>
+  <h2>إدخال القضايا</h2><ol><li>افتح «إدخال قضايا»، واختر النوع والتهمة وتاريخ الورود.</li><li>اكتب الرقم الآلي ورقم الحصر لكل قضية. وإن اختلفت تهمة قضية فاخترها في صفها.</li><li>راجع سنة الحصر، ثم اضغط حفظ.</li></ol>
+  <h2>القضية الباقية</h2><p>سجّل لها آخر إجراء وتاريخه وسبب البقاء. ما ينقصها يظهر في الرئيسية وفي «القضايا» باسم «بلا آخر إجراء».</p>
+  <h2>التصرف والنقل</h2><p>حدد القضية، أو أكثر من قضية، ثم اضغط «تصرف» واختر نوعه وتاريخه. تُحسب في شهر تاريخ التصرف. والنقل ينقلها إلى إحصائية الوكيل الآخر من تاريخ النقل.</p>
+  <h2>متى تعتمد الإحصائية؟</h2><p>في نهاية الشهر، بعد إدخال كل قضاياه وإكمال آخر إجراء للباقية. افتح «طباعة البيان»، وراجع الأرقام، ثم اضغط «اعتماد الإحصائية». إن غيّرت شيئًا بعدها فاعتمدها من جديد. وبعد أن يقفل مدير النيابة الشهر لا يتغير فيه شيء.</p>
+  <h2>أسماء الأطراف</h2><p>تُحفظ على جهازك وحده ولا تصل إلى الخادم ولا إلى مدير النيابة. إن غيّرت الجهاز أو مسحت بيانات المتصفح ضاعت، فاحفظها في ملف من شاشة «الأسماء» من وقت إلى آخر.</p>
+ </article></section>
+
  <section id="t-office" hidden>
   <div class="tool"><div class="flt"><div class="chips" id="o-type"></div><span data-mon></span></div><div class="s3 s4" id="o-n"></div><button type="button" class="pri sm pc" id="o-pr"></button></div>
   <div class="card tb" id="o-bars"></div><div id="o-notes"></div>
   <div class="card"><h2>آخر ثلاثة أشهر</h2><div id="o-cmp"></div><details><summary>الجدول الكامل للباقية والواردة</summary><div class="scroll" id="o-tab"></div></details></div>
  </section>
- <section id="t-state" hidden><div class="card"><div class="flt"><h2>من اعتمد إحصائيته</h2><button type="button" class="sec sm" id="st-p" hidden>الإشعارات</button><span data-mon></span></div><div id="o-st"></div></div></section>
+ <section id="t-state" hidden><div class="card"><div class="flt"><h2>من اعتمد إحصائيته</h2><button type="button" class="sec sm" id="st-p" hidden>الإشعارات</button><span data-mon></span></div><div id="o-st"></div></div><div class="card" id="st-c"></div></section>
  <section id="t-lists" hidden><div class="card">
   <div class="chips" id="ls-k"></div><p class="mut" id="ls-h"></p>
   <form id="ls-f"><label class="l"><span id="ls-l"></span><input type="text" id="ls-n" maxlength="90" autocomplete="off"></label><div class="chips" id="ls-cw"><label class="chip"><input type="checkbox" id="ls-c"><span>ضمن الأكثر استعمالًا</span></label></div><p class="note bad" id="ls-m" role="alert"></p><div class="btns"><button class="pri sm" id="ls-go">إضافة إلى القائمة</button></div></form>
@@ -86,6 +97,7 @@
   <div class="card"><div class="lh"><h2>وكلاء النيابة حسب الأقدمية</h2><span id="us-n" class="mut"></span></div><div class="btns"><button type="button" class="pri sm" id="us-add">إضافة مستخدم</button><button type="button" class="sec" id="us-list">إضافة قائمة</button><button type="button" class="sec" id="us-bulk" hidden>بيانات كبيرة لقياس السرعة</button></div><div id="us-a"></div>
   <h2>الإدارة</h2><div id="us-m"></div><h2>مستخدمو النماذج فقط</h2><div id="us-f"></div>
   <details id="us-log"><summary>سجل الإدارة</summary><div id="us-ll"></div></details></div>
+  <div class="card"><h2>نسخة من البيانات</h2><p class="mut">نزّلها آخر كل شهر واحفظها خارج الموقع. ليس فيها أسماء أطراف ولا أرقام سرية.</p><div class="btns"><button type="button" class="sec" id="ex-c">كل القضايا في جدول Excel</button><button type="button" class="sec" id="ex-j">نسخة كاملة للاسترجاع</button></div><p class="note" id="ex-m" role="status"></p><h2>تصحيح رقم آلي</h2><p class="mut">لقضية كُتب رقمها خطأ ثم نُقلت إلى وكيل آخر.</p><div class="btns"><button type="button" class="sec" id="fx-go">تصحيح رقم آلي</button></div></div>
  </section>
 </main>
 <div class="act k-l" id="act" hidden><b id="act-n"></b><button type="button" data-a="disp">تصرف</button><button type="button" data-a="move">نقل</button><button type="button" data-a="why">آخر إجراء</button><button type="button" class="x" data-a="none" aria-label="إلغاء التحديد">إلغاء</button></div>

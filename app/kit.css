@@ -31,7 +31,7 @@ svg{display:block;flex:none}
 .k-nv{position:fixed;inset:auto 0 0;z-index:5;height:calc(72px + env(safe-area-inset-bottom));display:flex;border-top:1px solid #0b1730;padding:0 6px env(safe-area-inset-bottom);background-position:0 60%;zoom:var(--z);font-family:var(--rx)}
 .k-nv>*{flex:1;min-width:0;padding:12px 0 0;background:none;border:0;color:#c7d0e0;font:400 12px/1.5 var(--rx);text-align:center;text-decoration:none;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
 .k-nv .on{color:var(--cream);font-weight:600}.k-nv .on:after{content:"";position:absolute;bottom:4px;width:22px;height:3px;border-radius:2px;background:var(--cream)}
-.k-nv .c i{margin-top:-46px;width:56px;height:56px;border-radius:50%;background:var(--cream);color:var(--navy);display:grid;place-items:center;box-shadow:0 2px 7px rgba(5,10,22,.35)}.k-nv .c{gap:5px}
+.k-nv .c i{margin:-9px 0 -6px;width:40px;height:40px;border-radius:50%;background:var(--cream);color:var(--navy);display:grid;place-items:center;}
 /* النوافذ: تصعد من الأسفل على الهاتف */
 .k-m{border:0;border-radius:18px;background:var(--page);color:var(--ink);width:min(440px,calc(100vw - 20px));max-height:calc(90dvh / var(--z));padding:18px;overflow:auto;font:400 15.5px/1.55 var(--rx);zoom:var(--z)}.k-m::backdrop{background:rgba(5,10,22,.6)}
 .k-m h2{margin:0;font:600 18px/1.4 var(--rx)}.k-m p{margin:2px 0 0;color:var(--mut);font-size:14px}

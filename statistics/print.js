@@ -74,8 +74,8 @@
   };
   const allPages = r => r.agents.map(a => bayan(a, r.month, a.f, a.y));
   // names فارغ: نسخة المدير. تسقط خانتا المتهم والمجني عليه كاملتين، لأن الأسماء على جهاز الوكيل وحده
-  function agentPages(cases, m, ag, names) {
-    const its = K.items(cases, m).filter(x => x.who === ag.id), per = perOf(m), r = K.bayans(cases, m, [ag.id])[ag.id], P = [bayan(ag, m, r.f, r.y)];
+  function agentPages(cases, m, ag, names, y) {
+    const its = K.items(cases, m).filter(x => x.who === ag.id), per = perOf(m), r = K.bayans(cases, m, [ag.id])[ag.id], P = [bayan(ag, m, r.f, y || r.y)];
     const many = (s, w, MAX) => { const L = s.split('\n').filter(x => x.trim()); if (L.length < 2) return L[0] || ''; for (let z = 12.7, lh = 17; z > 9; z -= .5, lh = z * 1.32) { const h = nameLines(mc, L, w, z).length * lh + 5; if (h <= MAX) return { L, z, lh, h }; } return { flow: L.map((x, i) => i + 1 + '. ' + x).join(' ') }; }, hs = h => h.split('/').reverse().join('/');      // ما لا تسعه صفحة كاملة يصغر خطه، ثم يُكتب متصلًا
     const ord = (a, b) => (a.sp.arrived + a.c.hasr).localeCompare(b.sp.arrived + b.c.hasr), mc = document.createElement('canvas').getContext('2d');
     const list = (t, done, title) => {

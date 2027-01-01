@@ -26,6 +26,7 @@
    <label><span class="vh">الرقم السري</span><input type="password" id="l-pin" placeholder="الرقم السري" inputmode="numeric" autocomplete="current-password" maxlength="6"></label>
    <p class="msg bad" id="l-msg" role="alert"></p>
    <button type="submit" id="l-go">دخول</button>
+   <button type="button" class="lk" id="l-rec" hidden>مدير النظام: استرجاع الحساب</button>
   </form>
   <form id="f-new" novalidate hidden>
    <h2 id="n-h">اختر رقمك السري</h2>
@@ -36,6 +37,15 @@
    <p class="msg bad" id="n-msg" role="alert"></p>
    <button type="submit" id="n-go">حفظ الرقم</button>
    <button type="button" class="lk" id="n-out">خروج</button>
+  </form>
+  <form id="f-rec" novalidate hidden>
+   <h2>استرجاع حساب مدير النظام</h2>
+   <p class="msg">بالمفتاح المحفوظ في إعدادات الموقع. يصدر رقم سري مؤقت، ويخرج الحساب من كل الأجهزة.</p>
+   <label><span class="vh">رمز مدير النظام</span><input type="text" id="r-code" placeholder="رمز مدير النظام" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16"></label>
+   <label><span class="vh">مفتاح الاسترجاع</span><input type="password" id="r-key" placeholder="مفتاح الاسترجاع" autocomplete="off" maxlength="200"></label>
+   <p class="msg bad" id="r-msg" role="alert"></p>
+   <button type="submit" id="r-go">إصدار رقم مؤقت</button>
+   <button type="button" class="lk" id="r-x">رجوع</button>
   </form>
   <form id="f-setup" novalidate hidden>
    <h2>التهيئة الأولى</h2>
