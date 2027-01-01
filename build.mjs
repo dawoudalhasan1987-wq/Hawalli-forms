@@ -52,6 +52,10 @@ h = h.slice(0, at) + `<script src="../${ui}kit.js"></script><script src="../${ui
 // الاختصار الذي ينزله المستخدم يفتح هذا الموقع نفسه
 h = swap(h, "const SITE='https://dawoudalhasan1987-wq.github.io/Hawalli-forms/';", "const SITE=new URL('../',location.href).href;", 'عنوان الاختصار');
 writeFileSync('dist/forms/index.html', h);
+// حماية الرئيسية والنماذج: لا يعمل فيها إلا نص هذه النسخة نفسها، ولا تتصل إلا بهذا الموقع، ولا تُفتح داخل موقع آخر
+const own = [...h.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(x => "'sha256-" + createHash('sha256').update(x[1]).digest('base64') + "'"); if (own.length !== 5) throw new Error('نصوص النماذج: ' + own.length);
+const csp = x => `default-src 'none'; script-src 'self'${x}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`;
+writeFileSync('dist/_headers', [['/', ''], ['/index.html', ''], ['/forms/*', ' ' + own.join(' ')]].map(([p, x]) => `${p}\n  Content-Security-Policy: ${csp(x)}\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  X-Robots-Tag: noindex\n`).join(''));
 
 const files = ['./', './in/', './forms/', './statistics/', './manifest.webmanifest', ...readdirSync('dist/icons').filter(f => /^(icon|badge)-/.test(f)).map(f => './icons/' + f), ...all.filter(x => !LATER.includes(x[0])).map(x => './' + ui + x[0])].sort();
 const version = hash(read('app/sw.js') + files.map(f => f + hash(readFileSync('dist/' + (f.endsWith('/') ? f.slice(2) + 'index.html' : f.slice(2))))).join());

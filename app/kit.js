@@ -57,6 +57,18 @@
     extra: () => [],
     sign: () => [...(G.SIGN ? SIGN.row() : []), ...(G.PUSH ? PUSH.row() : [])],       // «الاسم والتوقيع» لحساب الوكيل وحده
     account() { const m = AUTH.raw() || {}; KIT.sheet(m.name || 'الحساب', [m.name === ROLE[m.role] ? '' : ROLE[m.role], m.code].filter(Boolean).join('، '), () => { const [k, ...o] = KIT.self(); return [...KIT.sign(), ...KIT.look(), ...(k ? [k] : []), ...KIT.extra(), ...o]; }); },
+    // الرقم السري مرة ثانية قبل الإجراءات الحساسة. ask تتحقق منه عند الخادم
+    sure: ask => new Promise((ok, no) => {
+      const d = document.createElement('dialog'); d.className = 'k-m k-l k-su'; d.setAttribute('aria-labelledby', 'su-h'); let done = false; document.body.append(d);
+      d.innerHTML = '<form novalidate><h2 id="su-h">أكّد برقمك السري</h2><p>هذا إجراء حساس، ويُسجل باسمك. لا يُطلب منك مرة أخرى خلال 5 دقائق.</p><label><span class="vh">الرقم السري</span><input type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="الرقم السري"></label><p class="su-m" role="alert"></p><button type="submit" class="k-b k-nb">تأكيد</button><button type="button" class="k-r x"><span>رجوع</span></button></form>';
+      const i = d.querySelector('input'), m = d.querySelector('.su-m'), b = d.querySelector('[type=submit]');
+      d.querySelector('.x').onclick = () => d.close(); d.onclose = () => { d.remove(); if (!done) no(Object.assign(new Error('sure'), { code: 'sure', say: 'لم يتغير شيء، لأن الرقم السري لم يُؤكد.' })); };
+      d.querySelector('form').onsubmit = async e => { e.preventDefault(); if (b.disabled) return; const v = i.value.replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)); if (!/^\d{6}$/.test(v)) { m.textContent = 'الرقم السري 6 أرقام.'; return; }
+        b.disabled = true; m.textContent = ''; try { await ask(v); done = true; d.close(); ok(); } catch (x) { i.value = ''; m.textContent = x.say || 'تعذّر الاتصال. أعد المحاولة.'; i.focus(); } finally { b.disabled = false; } };
+      d.showModal(); i.focus(); }),
+    // علامة مائية خافتة برمز المستخدم والتاريخ، على شاشات الإحصائية وحدها. لا تمنع اللمس ولا تظهر في المطبوع ولا فوق معاينته
+    mark(on) { let e = document.getElementById('k-wm'); s('nnh-wm', on ? null : '0'); const u = AUTH.raw(); if (!on || !u || !u.code) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'k-wm'; e.setAttribute('aria-hidden', 'true'); document.body.append(e); }
+      const t = u.code + '  ' + new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10).replace(/-/g, '/'); if (e.dataset.t === t) return; e.dataset.t = t; const v = 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="250" height="150"><g font-family="sans-serif" font-size="14" font-weight="600"><text transform="translate(18 84) rotate(-22)">${esc(t)}</text></g></svg>`) + '")'; e.style.webkitMaskImage = v; e.style.maskImage = v; },
     nav: () => false,        // تغيرها الصفحة لتنتقل بين شاشاتها دون إعادة تحميل
     /* الهيكل: القائمة الجانبية والشريط العلوي على الكمبيوتر، والشريط السفلي على الهاتف.
        o: { on: الشاشة الحالية، title، sub، ptitle، psub: نص الهاتف إن اختلف، form: رأس النموذج الصغير، gear: دالة الإعدادات } */
