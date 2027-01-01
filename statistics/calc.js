@@ -44,7 +44,13 @@
     for (const t of ['w', 's']) out.total[t] = [0, 1, 2].map(i => Object.assign({ m: shift(m, -i) }, forOffice(i ? items(cases, shift(m, -i)) : its, t)));
     return out;
   }
-  const api = { report, range, shift, holderAt, holder, last, items, derive, sum, forAgent, forOffice, figKey, rateText };
+  // بيانات كل الوكلاء لشهر: أرقامه، ونسب التصرف من أول السنة حتى ذلك الشهر (نص فارغ لشهر بلا قضايا)
+  function bayans(cases, m, ids) {
+    const months = Array.from({ length: +m.slice(5) }, (_, i) => m.slice(0, 5) + pad(i + 1)), Y = months.map(x => items(cases, x)), by = its => { const o = {}; for (const x of its) (o[x.who] = o[x.who] || []).push(x); return o; }, G = Y.map(by), out = {};
+    for (const id of ids) { const f = {}; for (const t of ['w', 's']) f[t] = forAgent(G[G.length - 1][id] || [], id, t); out[id] = { f, y: G.map(g => ['w', 's'].map(t => { const r = forAgent(g[id] || [], id, t); return r.G ? r.rate : ''; })) }; }
+    return out;
+  }
+  const api = { bayans, report, range, shift, holderAt, holder, last, items, derive, sum, forAgent, forOffice, figKey, rateText };
   G.CALC = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);

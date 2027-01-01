@@ -1,4 +1,4 @@
-// القوائم الثابتة، يقرأها المتصفح والخادم معاً. قائمة التهم معتمدة في 2027-01-01.
+// القوائم الأصلية، وفوقها ما يضيفه مدير النظام أو يخفيه من شاشة «القوائم» (merge). يقرأها المتصفح والخادم معاً. قائمة التهم معتمدة في 2027-01-01.
 (function (G) {
   G.CFG = {
     office: 'نيابة حولي',
@@ -22,5 +22,23 @@
     charges: ['بيئة: مخالفات أخرى', 'اشتراطات هندسية', 'مخالفات تشغيل العمالة', 'تزوير في محرر عرفي', 'تزوير بنكي', 'تزوير إلكتروني', 'نصب واحتيال', 'سرقة', 'سلب بالقوة', 'ضرب واعتداء', 'سب وقذف', 'تهديد', 'ابتزاز', 'إساءة استعمال هاتف', 'إهانة موظف عام', 'خطأ طبي', 'مزاولة مهنة طبية دون ترخيص', 'تشغيل منشأة صحية دون ترخيص', 'إفشاء أسرار المرضى', 'وفاة', 'قتل خطأ وإصابة خطأ', 'شروع بالقتل', 'شروع بالانتحار', 'خطف وحجز حرية', 'إهمال في رعاية قاصر', 'حرمان طفل من رؤية أحد والديه', 'حرمان من حق التعليم', 'امتناع عن استخراج ثبوتات لطفل', 'إساءة نفسية أو تعريض للخطر', 'استغلال طفل', 'مواقعة وهتك عرض', 'زنا', 'التحريض على الفسق والفجور', 'فعل فاضح', 'المساس بكرامة الأشخاص', 'إتلاف عمدي', 'حريق عمد', 'إخفاء أموال', 'تهريب أموال', 'غسل أموال', 'رشوة', 'تقليد أوراق النقد', 'الإضرار بالمال العام', 'استغلال نفوذ', 'امتناع عن تنفيذ حكم', 'مخالفات البلدية والإعلانات', 'مخالفة إطفاء', 'فقدان أوراق رسمية', 'استعمال محرر فقد قوته القانونية', 'إكراه على توقيع', 'بلاغ كاذب', 'شهادة زور', 'الاتجار بالبشر', 'مخالفات الإقامة', 'دخول مسكن', 'منع حيازة عقار', 'مخدرات', 'حيازة سلاح', 'صيد مخالف', 'إجهاض', 'إعاقة الدخول لجهاز حاسب آلي'],
     OTHER: 'تهمة غير مدرجة في القائمة'
   };
+  const C = G.CFG, B = { disp: C.disp, crime: [...C.common, ...C.charges, C.OTHER], acts: C.acts, whys: C.whys, polKinds: C.polKinds, zones: C.zones }, COM = C.common, LAST = ['أخرى', C.OTHER];
+  // «90081/2026 حصر حولي»: للعرض والطباعة فقط. المحفوظ رقم بلا عبارة، والقضية الأصلية في الضم قد تكون لنيابة أخرى فتبقى بلا عبارة
+  C.at = 'حصر ' + C.office.replace(/^نيابة /, ''); C.hz = h => String(h).split('/').reverse().join('/') + ' ' + C.at;
+  C.LISTS = { disp: 'نوع التصرف', crime: 'التهم', acts: 'آخر إجراء', whys: 'سبب البقاء', polKinds: 'نوع القيد', zones: 'المخافر' };
+  C.FIXED = [C.JOIN, C.FOOD, ...LAST];      // بنود لها عمل في البرنامج، فلا تُخفى
+  // كتابتان للبند نفسه: لا فرق بين أ و ا، و ة و ه، ولا في التشكيل والمسافات و«ال»
+  C.key = v => v.replace(/[\s\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '');
+  // القائمة كاملة: المضاف قبل «أخرى»، ولكل بند: هل هو مضاف أو مخفي أو من الأكثر استعمالًا
+  C.full = rows => Object.fromEntries(Object.keys(B).map(k => { const R = rows.filter(r => r.list === k), by = new Map(R.map(r => [r.val, r])), add = R.filter(r => !B[k].includes(r.val)).map(r => r.val), end = B[k].filter(v => LAST.includes(v));
+    return [k, [...B[k].filter(v => !end.includes(v)), ...add, ...end].map(v => { const r = by.get(v); return { v, added: add.includes(v), hidden: !!(r && r.hidden) && !C.FIXED.includes(v), common: k === 'crime' && v !== C.OTHER && (r && r.common !== null ? r.common : COM.includes(v)) }; })]; }));
+  // ما يظهر عند الإدخال، وكل البنود حتى المخفي منها (ALL) لقراءة القضايا التي استعملته
+  C.merge = rows => { const F = C.full(rows), on = k => F[k].filter(x => !x.hidden).map(x => x.v), cr = F.crime.filter(x => !x.hidden && x.v !== C.OTHER); return { disp: on('disp'), acts: on('acts'), whys: on('whys'), polKinds: on('polKinds'), zones: on('zones'), common: cr.filter(x => x.common).map(x => x.v), charges: cr.filter(x => !x.common).map(x => x.v), ALL: Object.fromEntries(Object.keys(F).map(k => [k, F[k].map(x => x.v)])) }; };
+  // «123/2026 جنح الجابرية»: الرقم والسنة والنوع والمنطقة، أو لا شيء إن لم يكن النوع والمنطقة من القائمتين
+  C.pol = (s, A) => { const x = /^(\d{1,7})\/((?:19|20)\d\d) (.+)$/.exec(s); if (!x || /\n/.test(s)) return null; for (const k of [...A.polKinds].sort((a, b) => b.length - a.length)) { if (x[3] === k) return { n: x[1], y: x[2], k, z: '' }; if (x[3].startsWith(k + ' ') && A.zones.includes(x[3].slice(k.length + 1))) return { n: x[1], y: x[2], k, z: x[3].slice(k.length + 1) }; } return null; };
+  // بند جديد: حروف ومسافات، وأرقام قليلة وعلامات في التهم وما شابهها. يرجع سبب الرفض أو نصًا فارغًا
+  C.badItem = (k, v) => { const pl = k === 'polKinds' || k === 'zones', max = pl ? (k === 'zones' ? 22 : 14) : k === 'disp' ? 40 : 60;
+    return v.length < 2 ? 'اكتب البند.' : v.length > max ? 'البند أطول من ' + max + ' حرفًا.' : pl && !/^[\u0621-\u064A ]+$/.test(v) ? 'حروف عربية فقط، بلا أرقام ولا علامات.' : !/^[\u0621-\u0652A-Za-z0-9 :()،.\/-]+$/.test(v) || !/[\u0621-\u064AA-Za-z]{2}/.test(v) ? 'في البند علامة غير مقبولة.' : /\d{5}/.test(v) ? 'لا تكتب أرقام قضايا أو هويات في القوائم.' : ''; };
+  Object.assign(C, C.merge([]));
   if (typeof module !== 'undefined') module.exports = G.CFG;
 })(typeof self !== 'undefined' ? self : globalThis);

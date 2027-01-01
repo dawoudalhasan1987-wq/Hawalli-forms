@@ -10,6 +10,8 @@
   set.onclick = e => { if (e.target === set) set.close(); };
   KIT.shell({ form: 1, gear }); set.append(nyb.closest('label'));
   KIT.nav = a => { const f = new URL(a.href).searchParams.get('f'); if (!f || !a.href.startsWith(root + 'forms/')) return false; pickForm(f); return true; };
+  // «حصر حولي» بعد الرقم والسنة في التعبئة، من إعداد النيابة نفسه الذي تكتب منه الورقة
+  const hzs = ['f-cyear', 'f-lcy', 'f-lcy-b', 'f-acy', 'f-ccy'].map(id => { const l = $(id).closest('.l'), e = document.createElement('span'); e.className = 'k-hz'; l.parentNode.classList.add('k-own'); l.after(e); return e; }), hz = () => hzs.forEach(e => e.textContent = 'حصر ' + (nyb.value || 'حولي')); hz(); nyb.addEventListener('change', hz);
   nyb.addEventListener('change', head); document.querySelector('.hd .fm').addEventListener('change', head);
 
   // التعبئة والمعاينة زران فوق النموذج على الهاتف، والمعاينة وأزرارها عمود واحد على الكمبيوتر

@@ -17,7 +17,7 @@
   const FORMS = [['sahl', 'نموذج سهل', 'mail', 'طلب حضور لجلسة تحقيق'], ['cert', 'شهادة لمن يهمه الأمر', 'seal', 'الطلب والشهادة'], ['lbl', 'الليبل', 'tag', 'بطاقة أو بطاقتان على ورقة'], ['att', 'شهادة حضور', 'check', 'بعد انتهاء التحقيق']];
   // شاشات الإحصائية لكل صلاحية: [المعرّف، الاسم، الأيقونة، اسمها في شريط الهاتف]
   const STATS = { agent: [['list', 'القضايا', 'list'], ['add', 'إدخال قضايا', 'plus'], ['names', 'الأسماء', 'name'], ['print', 'طباعة البيان', 'print']], manager: [['office', 'إحصائية النيابة', 'bars', 'الإحصائية'], ['state', 'المتابعة', 'check'], ['print', 'طباعة الكشوف', 'print']], forms: [] };
-  STATS.admin = [...STATS.manager.slice(0, 2), ['users', 'المستخدمون', 'users'], STATS.manager[2]];
+  STATS.admin = [...STATS.manager.slice(0, 2), ['users', 'المستخدمون', 'users'], ['lists', 'القوائم', 'list'], STATS.manager[2]];
   const LOW = { agent: ['list', 'add'], manager: ['office', 'state'], admin: ['office', 'users'] };
   const KIT = G.KIT = {
     root, ui, ic, esc, ROLE, AUTH, FORMS, STATS, dark, ls: { g, s },

@@ -24,7 +24,7 @@
       if (!navigator.onLine) return; try {
         if (agent) { const r = await KIT.api({ action: 'load', month: M }), its = K.items(r.cases, M), w = K.forAgent(its, m.id, 'w'), s = K.forAgent(its, m.id, 's'), G = w.G + s.G, H = w.H + s.H; save([G, H, K.rateText(G ? H / G : null)]);
           const N = its.filter(x => x.who === m.id && x.c.mine && x.i === x.c.spans.length - 1 && !x.sp.disp && !x.sp.act), chg = r.sub && r.sub.fig !== K.figKey(its, m.id);
-          if (N.length) wait('تحتاج إكمال', many(N.length, 'قضية باقية واحدة', 'قضيتان باقيتان', 'قضايا باقية', 'قضية باقية'), N.length === 1 ? 'حصر ' + hs(N[0].c.hasr) + '، بلا آخر إجراء' : 'بلا آخر إجراء', N.length === 1 ? 'إكمالها' : 'عرضها', () => jump('list', N.length === 1 ? N[0].c.id : 'need'));
+          if (N.length) wait('تحتاج إكمال', many(N.length, 'قضية باقية واحدة', 'قضيتان باقيتان', 'قضايا باقية', 'قضية باقية'), N.length === 1 ? hs(N[0].c.hasr) + ' حصر حولي' + '، بلا آخر إجراء' : 'بلا آخر إجراء', N.length === 1 ? 'إكمالها' : 'عرضها', () => jump('list', N.length === 1 ? N[0].c.id : 'need'));
           else if (chg) wait('تحتاج اعتمادًا', 'تغيرت الأرقام', 'بعد أن اعتمدت إحصائية الشهر', 'مراجعتها', () => jump('print'));
           else if (!G) calm('لا قضايا في هذا الشهر بعد.'); else if (!r.sub) calm('كل الباقية مكتملة. بقي اعتماد الإحصائية.', 'اعتمادها', () => jump('print')); else calm('كل الباقية مكتملة، والإحصائية معتمدة.');
         } else { const r = await KIT.api({ action: 'office', month: M }), t = ['w', 's'].map(k => r.report.total[k][0]), G = t[0].G + t[1].G, H = t[0].H + t[1].H, L = r.agents.filter(g => g.active), late = L.filter(g => !r.subs.some(x => x.user_id === g.id && x.fig === r.report.rows[g.id].fig)).length; save([G, H, K.rateText(G ? H / G : null)]);

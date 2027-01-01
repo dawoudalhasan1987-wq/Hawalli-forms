@@ -25,7 +25,11 @@ const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.
 
 // ---------- فحص الحقول ----------
 const today = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);               // تاريخ الكويت
+// كل بنود القوائم، المخفي معها حتى لا تُرفض قضية استعملته. تُقرأ من القاعدة مع كل طلب يحتاجها، وقبل فحص حقوله مباشرة
+let ALL = CFG.ALL;
 const V = {
+  list: v => Object.hasOwn(CFG.LISTS, v),
+  item: v => typeof v === 'string' && v.length <= 200,
   id: v => Number.isInteger(v) && v > 0 && v < 2 ** 31,
   ver: v => Number.isInteger(v) && v > 0 && v < 2 ** 31,
   bool: v => typeof v === 'boolean',
@@ -34,14 +38,14 @@ const V = {
   main: v => v === '' || V.hasr(v),
   month: v => typeof v === 'string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(v),
   date: v => typeof v === 'string' && /^20\d\d-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v,
-  // أرقام فقط، أو «123/2026 جنح الجابرية»: النوع والمنطقة من قائمتين ثابتتين، فلا يُكتب فيها اسم
-  police: v => { if (typeof v !== 'string' || v.length > 30) return false; if (/^[\d\/ -]*$/.test(v)) return true; const x = /^\d{1,7}\/(?:19|20)\d\d ([^ ]+)(?: (.+))?$/.exec(v); return !!x && CFG.polKinds.includes(x[1]) && (x[2] === undefined || CFG.zones.includes(x[2])); },
+  // أرقام فقط، أو «123/2026 جنح الجابرية»: النوع والمنطقة من القائمتين وحدهما، فلا يُكتب فيها اسم
+  police: v => { if (typeof v !== 'string' || v.length > 50) return false; return /^[\d\/ -]*$/.test(v) ? v.length <= 30 : !!CFG.pol(v, ALL); },
   type: v => v === 'w' || v === 's',
   src: v => Object.hasOwn(CFG.sources, v),
-  crime: v => [...CFG.common, ...CFG.charges, CFG.OTHER].includes(v),
-  kind: v => CFG.disp.includes(v),
-  act: v => CFG.acts.includes(v),
-  why: v => CFG.whys.includes(v),
+  crime: v => ALL.crime.includes(v),
+  kind: v => ALL.disp.includes(v),
+  act: v => ALL.acts.includes(v),
+  why: v => ALL.whys.includes(v),
   role: v => Object.hasOwn(PREFIX, v),
   name: v => typeof v === 'string' && v.trim().length >= 2 && v.length <= 80,
   sec: v => typeof v === 'string' && v.length <= 80,
@@ -52,7 +56,7 @@ const V = {
 const list = (shape, max) => v => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(x => typeof shape === 'function' ? shape(x) : fits(x, shape));
 function fits(o, shape) { if (!o || typeof o !== 'object' || Array.isArray(o)) return false; const k = Object.keys(o); return k.length === Object.keys(shape).length && k.every(x => Object.hasOwn(shape, x) && shape[x](o[x])); }
 // رقم الحصر في الرسائل كما يُكتب في النيابة: الرقم ثم السنة
-const hs = h => h.split('/').reverse().join('/');
+const hs = CFG.hz;
 const items = list({ id: V.auto, v: V.ver }, 200);
 const SHAPES = {
   setup: { key: V.key, name: V.name }, login: { code: V.code, pin: V.pin }, secret: { old: V.pin, pin: V.pin }, logout: {}, me: {}, demo: {},
@@ -64,10 +68,13 @@ const SHAPES = {
   edit: { id: V.auto, v: V.ver, hasr: V.hasr, crime: V.crime, police: V.police, fam: V.bool, arrived: V.date },
   remove: { id: V.auto, v: V.ver },
   users: {}, bulk: {}, user_add: { name: V.name, sec: V.sec, role: V.role, code: V.code }, user_edit: { id: V.id, code: V.code, name: V.name, sec: V.sec, role: V.role, active: V.bool },
+  agent: { id: V.id, month: V.month }, bayans: { month: V.month },
+  lists: {}, list_add: { list: V.list, val: V.item, common: V.bool }, list_set: { list: V.list, val: V.item, hidden: V.bool, common: V.bool },
   user_code: { id: V.id }, user_unlock: { id: V.id }, log: {}, user_order: { ids: list(V.id, 300) }, handover: { from: V.id, to: V.id, on: V.date }
 };
+const READS = new Set(['add', 'disp', 'why', 'edit']);
 const NEEDS = { load: 'agent', submit: 'agent', unsubmit: 'agent', add: 'agent', disp: 'agent', undisp: 'agent', move: 'agent', unmove: 'agent', why: 'agent', edit: 'agent', remove: 'agent',
-  office: 'office', users: 'admin', bulk: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_unlock: 'admin', log: 'admin', user_order: 'admin', handover: 'admin' };
+  office: 'office', agent: 'office', bayans: 'office', lists: 'admin', list_add: 'admin', list_set: 'admin', users: 'admin', bulk: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_unlock: 'admin', log: 'admin', user_order: 'admin', handover: 'admin' };
 
 export function makeCore({ pool, setupKey = '', trial = false }) {
   const q = (sql, a) => pool.query(sql, a).then(r => r.rows);
@@ -113,6 +120,7 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
       FROM st_sessions s JOIN st_users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, [sha(token), HOURS, IDLE]);
     return u || null;
   }
+  const listRows = (c = pool) => c.query('SELECT list, val, hidden, common FROM st_lists ORDER BY ord').then(r => r.rows);
   const agents = () => q(`SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id`);
   async function me(u) { return { user: { id: u.id, name: u.name, sec: u.sec, role: u.role, code: u.code, must: u.must }, fresh: !!u.fresh, until: +new Date(u.until), agents: u.role === 'agent' ? (await agents()).map(a => ({ id: a.id, name: a.name, active: a.active })) : [], today: today(), trial }; }
   // أول حساب لمدير النظام: لمن معه مفتاح التهيئة الذي وضعه صاحب الموقع في Netlify، ومرة واحدة. بلا مفتاح لا يُنشأ أي حساب
@@ -136,7 +144,7 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
     for (const s of r.spans) { const mv = s.moves || [], at = [s.agent, ...mv.map(v => v.to)]; const i = at.lastIndexOf(uid); if (i < 0) continue;
       spans.push(i === at.length - 1 ? s : { ...s, moves: mv.slice(0, i + 1), disp: null, act: '', actOn: '', why: '' }); }
     const mine = r.holder === uid; if (!spans.length) return null;
-    return { id: r.auto, hasr: r.hasr, police: mine ? r.police : '', crime: r.crime, fam: r.fam, spans, v: mine ? r.version : 0, mine };
+    return { id: r.auto, hasr: r.hasr, police: r.police, crime: r.crime, fam: r.fam, spans, v: mine ? r.version : 0, mine };
   }
   function derive(spans) {
     const l = spans[spans.length - 1], d = spans.filter(s => s.disp).map(s => s.disp.on).sort();
@@ -181,7 +189,7 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
       const s = await newPin(); return tx(async c => { const { rows } = await c.query("INSERT INTO st_users (name, sec, role, ord, code, salt, hash) SELECT 'وكيل تجريبي ' || n, 'أمين سر تجريبي ' || n, 'agent', 100 + n, 'BLK-' || n, $1, $2 FROM generate_series(7, 30) n RETURNING id", [s.salt, s.hash]); return { n: await insertMany(c, bulk(CFG, rows.map(x => x.id))) }; }); },
     async logout(_, ctx) { if (ctx.token) await q('DELETE FROM st_sessions WHERE token_hash = $1', [sha(ctx.token)]); return { _cookie: '' }; },
     async me(_, ctx) { if (!ctx.user) return { user: null, trial, first: !(await q('SELECT 1 FROM st_users LIMIT 1')).length }; return me(ctx.user); },
-    async load({ month }, { user: u }) { const [rows, sub, ag] = await Promise.all([mineRows(u.id, month), subsOf(u.id, month), agents()]); return { month, cases: rows.map(r => view(r, u.id)).filter(Boolean), sub, agents: ag.map(a => ({ id: a.id, name: a.name, active: a.active })), today: today() }; },
+    async load({ month }, { user: u }) { const [rows, sub, ag, lists] = await Promise.all([mineRows(u.id, month), subsOf(u.id, month), agents(), listRows()]); return { month, lists, cases: rows.map(r => view(r, u.id)).filter(Boolean), sub, agents: ag.map(a => ({ id: a.id, name: a.name, active: a.active })), today: today() }; },
     async add(b, { user: u }) {
       if (b.arrived > today()) throw no('تاريخ الورود بعد اليوم.'); const disp = b.disp ? dispOf(b.disp) : null; if (disp && (disp.on < b.arrived || disp.on > today())) throw no('راجع تاريخ التصرف: لا يسبق الورود ولا يتجاوز اليوم.');
       if (new Set(b.rows.map(r => r.id)).size !== b.rows.length || new Set(b.rows.map(r => r.hasr)).size !== b.rows.length) throw no('رقم مكرر في القائمة.');
@@ -194,9 +202,9 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
           const { rows: [x] } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = $1 FOR UPDATE`, [r.id]), bad = msg => results.push({ id: r.id, st: 'no', msg });
           if (!x) { const { rows: [t] } = await c.query('SELECT holder FROM st_cases WHERE hasr = $1', [r.hasr]); bad('رقم الحصر مسجل لقضية أخرى' + (t ? ' عند ' + await nameOf(t.holder) : '') + '.'); continue; }
           const l = x.spans[x.spans.length - 1], w = await nameOf(x.holder);
-          if (!l.disp) { bad('الرقم الآلي مسجل، والقضية عند ' + w + ' (حصر ' + hs(x.hasr) + ').'); continue; }
-          if (b.type !== 's') { bad('الرقم الآلي مسجل، وتصرف فيها ' + w + ' (حصر ' + hs(x.hasr) + '). إن عادت للاستيفاء فاختر «استيفاء».'); continue; }
-          if (x.hasr !== r.hasr) { bad('الرقم الآلي مسجل لقضية حصرها ' + hs(x.hasr) + '. راجع الرقمين.'); continue; }
+          if (!l.disp) { bad('الرقم الآلي مسجل، والقضية عند ' + w + ' (' + hs(x.hasr) + ').'); continue; }
+          if (b.type !== 's') { bad('الرقم الآلي مسجل، وتصرف فيها ' + w + ' (' + hs(x.hasr) + '). إن عادت للاستيفاء فاختر «استيفاء».'); continue; }
+          if (x.hasr !== r.hasr) { bad('الرقم الآلي مسجل لقضية أخرى رقمها ' + hs(x.hasr) + '. راجع الرقمين.'); continue; }
           if (b.arrived < l.disp.on) { bad('تاريخ الورود يسبق التصرف السابق في ' + l.disp.on.replaceAll('-', '/') + '.'); continue; }
           const spans = [...x.spans, span], up = await c.query(`UPDATE st_cases SET spans = $2, holder = $3, people = $4, is_open = $5, first_on = $6, last_disp = $7, version = version + 1, updated_at = now(), updated_by = $8 WHERE auto = $1 RETURNING ${COLS}`, [r.id, JSON.stringify(spans), ...derive(spans), u.id]);
           await log(c, u, 'return', r.id, { spans: x.spans }); cases.push(view(up.rows[0], u.id)); results.push({ id: r.id, st: 'back' }); }
@@ -224,6 +232,28 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
       const [rows, ag, subs] = await Promise.all([q(`SELECT auto AS id, spans FROM st_cases WHERE first_on <= $1 AND (is_open OR last_disp >= $2)`, [K.range(month).e, K.range(K.shift(month, -2)).s]), agents(), q('SELECT user_id, fig, at FROM st_subs WHERE month = $1', [month])]);
       const r = K.report(rows, month, ag.map(a => a.id)), list = ag.filter(a => a.active || r.rows[a.id].w.G || r.rows[a.id].s.G); return { report: r, agents: list.map(a => ({ id: a.id, name: a.name, active: a.active })), subs }; },
 
+    // إحصائية وكيل كما هي عنده، للمدير: للقراءة فقط. لا أسماء ولا توقيع في الخادم أصلًا
+    async agent({ id, month }) {
+      const [[a], rows, sub] = await Promise.all([q("SELECT id, name, sec, active FROM st_users WHERE id = $1 AND role = 'agent'", [id]), mineRows(id, month), subsOf(id, month)]); if (!a) throw no('الوكيل غير موجود.');
+      return { month, agent: a, sub, cases: rows.map(r => view(r, id)).filter(Boolean).map(({ id, hasr, police, crime, fam, spans }) => ({ id, hasr, police, crime, fam, spans })) }; },
+    // صفحة البيان لكل الوكلاء: أرقام فقط. قراءة واحدة عند طلب الملف، لا عند فتح الشاشة
+    async bayans({ month }) {
+      const a = month.slice(0, 4) + '-01-01', [rows, ag] = await Promise.all([q('SELECT spans FROM st_cases WHERE first_on <= $1 AND (is_open OR last_disp >= $2)', [K.range(month).e, a]), q("SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id")]);
+      const r = K.bayans(rows, month, ag.map(x => x.id)); return { month, agents: ag.filter(x => x.active || r[x.id].f.w.G || r[x.id].f.s.G).map(({ id, name, sec }) => ({ id, name, sec, ...r[id] })) }; },
+
+    // ---------- القوائم ----------
+    lists: async () => ({ lists: await listRows() }),
+    async list_add(b, { user: u }) { const v = latin(b.val).normalize('NFC').trim().replace(/\s+/g, ' '), e = CFG.badItem(b.list, v); if (e) throw no(e);
+      return tx(async c => { await c.query('LOCK TABLE st_lists IN SHARE ROW EXCLUSIVE MODE'); const F = CFG.full(await listRows(c))[b.list], was = F.find(x => CFG.key(x.v) === CFG.key(v));
+        if (was) throw no(was.hidden ? '«' + was.v + '» موجود ومخفي. أظهره بدل إضافته.' : '«' + was.v + '» موجود في القائمة.'); if (F.filter(x => x.added).length >= 200) throw no('بلغت الإضافات حدها في هذه القائمة.');
+        await c.query('INSERT INTO st_lists (list, val, common, by) VALUES ($1, $2, $3, $4)', [b.list, v, b.list === 'crime' ? b.common : null, u.id]); await log(c, u, 'list_add', null, { list: b.list, name: v }); return { lists: await listRows(c), val: v }; }); },
+    // إخفاء أو إظهار، ومكان التهمة. البند المخفي يبقى في قضاياه
+    async list_set(b, { user: u }) {
+      return tx(async c => { await c.query('LOCK TABLE st_lists IN SHARE ROW EXCLUSIVE MODE'); const F = CFG.full(await listRows(c))[b.list], o = F.find(x => x.v === b.val); if (!o) throw no('البند غير موجود.');
+        if (b.hidden && CFG.FIXED.includes(b.val)) throw no('هذا البند يعتمد عليه البرنامج، فلا يُخفى.'); if (b.hidden && !F.some(x => x.v !== b.val && !x.hidden)) throw no('لا تُخفى كل بنود القائمة.'); if (b.common && (b.list !== 'crime' || b.val === CFG.OTHER)) throw no('هذا البند لا يُنقل.');
+        await c.query('INSERT INTO st_lists (list, val, hidden, common, by) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (list, val) DO UPDATE SET hidden = $3, common = $4, by = $5, at = now()', [b.list, b.val, b.hidden, b.list === 'crime' ? b.common : null, u.id]);
+        if (b.hidden !== o.hidden) await log(c, u, b.hidden ? 'list_hide' : 'list_show', null, { list: b.list, name: b.val }); if (b.list === 'crime' && b.common !== o.common) await log(c, u, b.common ? 'list_up' : 'list_down', null, { list: b.list, name: b.val }); return { lists: await listRows(c) }; }); },
+
     // ---------- إدارة المستخدمين ----------
     async users() {
       const [us, tr] = await Promise.all([q(`SELECT u.id, u.code, u.must, u.last_in, u.name, u.sec, u.role, u.active, (SELECT count(*)::int FROM st_cases c WHERE c.holder = u.id AND c.is_open) AS open FROM st_users u ORDER BY (role <> 'agent') DESC, ord, id`),
@@ -247,7 +277,7 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
     async user_unlock(b, { user: u }) { const [x] = await q('SELECT code FROM st_users WHERE id = $1', [b.id]); if (!x) throw no('المستخدم غير موجود.'); await clearTries(x.code); await log(pool, u, 'user_unlock', null, { id: b.id, code: x.code }); return DO.users(); },
     async user_order({ ids }, { user: u }) { await tx(async c => { await c.query('UPDATE st_users u SET ord = x.n FROM unnest($1::int[]) WITH ORDINALITY AS x (id, n) WHERE u.id = x.id AND u.role = \'agent\'', [ids]); await log(c, u, 'user_order', null, { ids }); }); return DO.users(); },
     // سجل الإدارة: من غيّر حسابًا ومتى. لا أرقام سرية فيه
-    log: async () => ({ log: await q("SELECT l.at, l.action, a.name AS by, coalesce(t.name, l.before->>'name', '') AS who, coalesce(l.before->>'code', '') AS code FROM st_log l LEFT JOIN st_users a ON a.id = l.user_id LEFT JOIN st_users t ON t.id = (l.before->>'id')::int WHERE l.action LIKE 'user\\_%' OR l.action = 'admin_handover' ORDER BY l.id DESC LIMIT 60") }),
+    log: async () => ({ log: await q("SELECT l.at, l.action, a.name AS by, coalesce(t.name, l.before->>'name', '') AS who, coalesce(l.before->>'code', '') AS code FROM st_log l LEFT JOIN st_users a ON a.id = l.user_id LEFT JOIN st_users t ON t.id = (l.before->>'id')::int WHERE l.action LIKE 'user\\_%' OR l.action LIKE 'list\\_%' OR l.action = 'admin_handover' ORDER BY l.id DESC LIMIT 60") }),
     async handover(b, { user: u }) { await target(b.to); if (b.to === b.from) throw no('اختر وكيلًا آخر.'); if (b.on > today()) throw no('التاريخ بعد اليوم.');
       const n = await tx(async c => { const { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE holder = $1 AND is_open ORDER BY auto FOR UPDATE`, [b.from]);
         for (const r of rows) { const spans = structuredClone(r.spans), s = spans[spans.length - 1]; checkOn(r, s, b.on); s.moves.push({ from: b.from, to: b.to, on: b.on });
@@ -266,6 +296,7 @@ export function makeCore({ pool, setupKey = '', trial = false }) {
       if (need === 'office' ? !['manager', 'admin'].includes(user.role) : user.role !== need) throw new Refuse(403, 'role', 'هذه الصفحة ليست ضمن صلاحيتك.');
       if (user.old) await q('UPDATE st_sessions SET seen_at = now() WHERE token_hash = $1', [sha(ctx.token)]);
     }
+    if (READS.has(action)) { const rows = await listRows(); ALL = CFG.merge(rows).ALL; }      // لا انتظار بين هذا السطر والفحص
     if (!fits(b, SHAPES[action])) throw new Refuse(400, 'fields', 'في الطلب حقل غير مسموح أو قيمة غير صحيحة.');
     return DO[action](b, { ...ctx, user });
   }
