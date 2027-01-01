@@ -1,5 +1,5 @@
 // نماذج نيابة حولي: works offline; the page itself is fetched fresh when online, so a new version shows on the next open.
-const CACHE = 'nnh-v49';
+const CACHE = 'nnh-v48';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -12,7 +12,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  if (/\/(statistics|api)\//.test(new URL(r.url).pathname)) return;   // الإحصائية الشهرية تأتي من الخادم دائماً ولا تُحفظ هنا
   if (r.mode === 'navigate' || r.url.endsWith('/index.html') || r.url.endsWith('.webmanifest')) {
     // network first: newest version when online, cached copy when offline
     e.respondWith(fetch(r, {cache: 'no-cache'}).then(res => {

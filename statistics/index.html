@@ -2,67 +2,47 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الإحصائية الشهرية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إحصائية الوكلاء</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14294b">
 <link rel="icon" href="../icons/icon-192.png">
-<script src="theme.js"></script>
-<link rel="stylesheet" href="fonts.css">
+<script src="../ui/early.js"></script>
+<link rel="stylesheet" href="../ui/kit.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hd">
- <div class="in">
-  <div class="bar0"><a class="pill back" href="../">النماذج</a><h1>الإحصائية الشهرية</h1><button type="button" class="pill" id="dgt" aria-label="شكل الأرقام"></button><button type="button" class="pill" id="thm"></button></div>
-  <p class="try" id="try" hidden>نسخة معاينة، وكل القضايا والوكلاء فيها وهميون. لا تُدخل قضية حقيقية. <span id="ms"></span></p>
-  <div id="top" hidden>
-   <div class="usr"><b id="u-n"></b><button type="button" class="pill" id="rf">تحديث</button><button type="button" class="pill" id="out">خروج</button></div>
-   <label class="hl" id="mon-l">الشهر<select id="mon"></select></label>
-   <nav class="tabs" role="tablist" id="tabs"></nav>
-  </div>
- </div>
+<header class="k-hd k-l">
+ <div class="k-in"><img class="k-mk" src="../ui/img/mark-s.webp" alt="" width="58" height="42"><div class="k-t"><small id="h-s"></small><h1 id="h-t">إحصائية الوكلاء</h1></div>
+  <button type="button" class="k-ib wide" id="rf" aria-label="تحديث" title="تحديث"></button><a class="k-ib" id="h-f" href="../" aria-label="النماذج" title="النماذج"></a><button type="button" class="k-ib" id="h-u" aria-label="الحساب" title="الحساب" hidden></button><button type="button" class="k-ib" id="h-b" aria-label="رجوع إلى القضايا" title="رجوع" hidden></button></div>
 </header>
+<nav class="k-nv k-l" id="tabs" role="tablist" aria-label="الشاشات" hidden></nav>
 <main class="in" id="main">
+ <p class="try" id="try" hidden>نسخة معاينة، وكل ما فيها وهمي. لا تُدخل قضية حقيقية. <span id="ms"></span></p>
+ <label class="mon" id="mon-l" hidden><span>الشهر</span><select id="mon"></select></label>
  <p class="note" id="net" role="status">جارٍ الاتصال بالخادم…</p>
 
- <section id="t-login" hidden>
-  <div class="card log">
-   <h2>الدخول</h2>
-   <label class="l">رمز الدخول<input type="text" id="l-code" class="code" inputmode="numeric" autocomplete="off" maxlength="24" dir="ltr" placeholder="000-0000-0000"></label>
-   <p class="note bad" id="l-msg" role="alert"></p>
-   <button type="button" class="pri" id="l-go">دخول</button>
-   <p class="mut">الرمز شخصي، ويسلمه لك مدير النظام. إن فقدته فاطلب رمزًا جديدًا.</p>
-   <p class="dev">تُحفظ أرقام القضايا والتهم والتواريخ في الخادم بلا أسماء، وأسماء الأطراف تبقى على جهازك.</p>
-  </div>
- </section>
-
- <section id="t-setup" hidden>
-  <div class="card log">
-   <h2>التهيئة الأولى</h2>
-   <p class="mut">تتم مرة واحدة، وتنشئ حساب مدير النظام الذي يضيف الوكلاء ويسلمهم رموزهم.</p>
-   <label class="l">مفتاح التهيئة<input type="text" id="s-key" autocomplete="off" dir="ltr"></label>
-   <label class="l">اسم مدير النظام<input type="text" id="s-name" autocomplete="off"></label>
-   <p class="note bad" id="s-msg" role="alert"></p>
-   <button type="button" class="pri" id="s-go">إنشاء الحساب</button>
-   <button type="button" class="sec" id="s-demo" hidden>تهيئة المعاينة ببيانات وهمية</button>
-  </div>
+ <section id="t-home" hidden>
+  <div id="m-wait"></div>
+  <div class="s3" id="m-n"></div>
+  <div class="acts"><button type="button" id="m-add"></button><button type="button" id="m-disp"></button><button type="button" id="m-pr"></button></div>
+  <div class="card low"><h2 id="m-h"></h2><div id="sum"></div></div>
  </section>
 
  <section id="t-list" hidden>
-  <div class="card" id="sum"></div>
-  <div class="card">
-   <div class="chips" id="flt"></div>
-   <label class="l">بحث<input type="text" id="q" placeholder="رقم الحصر أو الرقم الآلي أو التهمة"></label>
-   <div class="lh"><span id="cnt" aria-live="polite"></span><button type="button" class="lnk" id="all">تحديد الكل</button></div>
-   <div id="lst"></div>
-  </div>
+  <input type="text" id="q" class="find" aria-label="بحث" placeholder="ابحث بالحصر أو الرقم الآلي أو التهمة">
+  <div class="chips" id="flt"></div>
+  <div class="lh"><span id="cnt" aria-live="polite"></span><button type="button" class="lnk" id="all">تحديد الكل</button></div>
+  <div id="lst"></div>
  </section>
+
+ <section id="t-case" hidden><div class="card low"><form id="cv" novalidate autocomplete="off"></form></div></section>
 
  <section id="t-add" hidden>
   <form id="frm" novalidate autocomplete="off">
    <div class="card">
-    <h2>بيانات مشتركة لكل الأرقام</h2>
+    <h2>بيانات مشتركة لكل القضايا</h2>
     <div class="l">نوع القضايا<div class="chips" id="a-type"></div></div>
     <label class="l">التهمة<select id="a-crime"></select></label>
     <label class="l">تاريخ الورود<input type="date" id="a-date"></label>
@@ -95,24 +75,29 @@
 
  <section id="t-print" hidden>
   <div class="card" id="p-info"></div>
-  <div class="card"><div class="lh"><h2>المعاينة</h2><button type="button" class="pri sm" id="pdf">تنزيل PDF</button></div><p class="note" id="p-msg" role="status"></p><div id="pv"></div></div>
+  <div class="card low"><div class="lh"><h2>المعاينة</h2><button type="button" class="pri sm" id="pdf">تنزيل PDF</button></div><p class="note" id="p-msg" role="status"></p><div id="pv"></div></div>
  </section>
 
  <section id="t-office" hidden>
-  <div class="card"><div class="chips" id="o-type"></div><div class="scroll" id="o-tab"></div><div id="o-notes"></div></div>
-  <div class="card"><h2>آخر ثلاثة أشهر</h2><div id="o-cmp"></div></div>
+  <div id="o-wait"></div>
+  <div class="s3 s4" id="o-n"></div>
+  <div class="card low"><div class="chips" id="o-type"></div><div id="o-bars"></div><div id="o-notes"></div>
+   <details><summary>الجدول الكامل</summary><div class="scroll" id="o-tab"></div></details>
+   <h2>آخر ثلاثة أشهر</h2><div id="o-cmp"></div></div>
  </section>
- <section id="t-state" hidden>
-  <div class="card"><h2>من أدخل إحصائيته</h2><div id="o-st"></div></div>
- </section>
+ <section id="t-state" hidden><div class="card low"><h2>من اعتمد إحصائيته</h2><div id="o-st"></div></div></section>
  <section id="t-users" hidden>
-  <div class="card"><div class="lh"><h2>وكلاء النيابة حسب الأقدمية</h2><span id="us-n" class="mut"></span></div><div id="us-a"></div><div class="btns"><button type="button" class="pri" id="us-add">إضافة مستخدم</button><button type="button" class="sec" id="us-list">إضافة قائمة وكلاء</button><button type="button" class="sec" id="us-bulk" hidden>بيانات كبيرة لقياس السرعة</button></div></div>
-  <div class="card"><h2>الإدارة</h2><div id="us-m"></div></div>
+  <div id="us-w"></div>
+  <div class="s3" id="us-c"></div>
+  <div class="card low"><div class="lh"><h2>وكلاء النيابة حسب الأقدمية</h2><span id="us-n" class="mut"></span></div><div class="btns"><button type="button" class="pri sm" id="us-add">إضافة مستخدم</button><button type="button" class="sec" id="us-list">إضافة قائمة</button><button type="button" class="sec" id="us-bulk" hidden>بيانات كبيرة لقياس السرعة</button></div><div id="us-a"></div>
+  <h2>الإدارة</h2><div id="us-m"></div><h2>مستخدمو النماذج فقط</h2><div id="us-f"></div>
+  <h2>الدخول إلى النماذج</h2><label class="sw"><span><b>الدخول بالرمز للنماذج</b><small id="us-gt"></small></span><input type="checkbox" role="switch" id="us-g"></label>
+  <details id="us-log"><summary>سجل الإدارة</summary><div id="us-ll"></div></details></div>
  </section>
 </main>
-<div class="act" id="act" hidden><b id="act-n"></b><button type="button" data-a="disp">تصرف</button><button type="button" data-a="move">نقل</button><button type="button" data-a="why">سبب البقاء</button><button type="button" class="x" data-a="none" aria-label="إلغاء التحديد">إلغاء</button></div>
+<div class="act k-l" id="act" hidden><b id="act-n"></b><button type="button" data-a="disp">تصرف</button><button type="button" data-a="move">نقل</button><button type="button" data-a="why">آخر إجراء</button><button type="button" class="x" data-a="none" aria-label="إلغاء التحديد">إلغاء</button></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<dialog id="dlg"><form id="dlg-f"></form></dialog>
-<script src="config.js"></script><script src="calc.js"></script><script src="names.js"></script><script src="api.js"></script><script src="logos.js"></script><script src="print.js"></script><script src="app.js"></script>
+<dialog id="dlg" class="k-m"><form id="dlg-f"></form></dialog>
+<script src="../ui/kit.js"></script><script src="config.js"></script><script src="calc.js"></script><script src="names.js"></script><script src="api.js"></script><script src="print.js"></script><script src="app.js"></script>
 </body>
 </html>

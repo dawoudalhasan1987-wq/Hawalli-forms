@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نماذج النيابة</title>
+<meta name="application-name" content="نماذج النيابة">
+<meta name="apple-mobile-web-app-title" content="نماذج النيابة">
+<meta name="theme-color" content="#14294b">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest" crossorigin="use-credentials">
+<script src="../ui/early.js"></script>
+<link rel="stylesheet" href="../ui/kit.css">
+<link rel="stylesheet" href="../ui/shell.css">
+</head>
+<body class="k-l">
+<main id="cover" hidden>
+ <div class="cv">
+  <h1>نماذج النيابة</h1><p class="sub">نيابة حولي</p>
+  <img class="big" src="../ui/img/mark.webp" alt="" width="184" height="134">
+  <form id="f-login" novalidate>
+   <p class="msg" id="note"></p>
+   <label><span class="vh">رمز المستخدم</span><input type="text" id="l-code" placeholder="رمز المستخدم" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="16"></label>
+   <label><span class="vh">الرقم السري</span><input type="password" id="l-pin" placeholder="الرقم السري" inputmode="numeric" autocomplete="current-password" maxlength="6"></label>
+   <p class="msg bad" id="l-msg" role="alert"></p>
+   <button type="submit" id="l-go">دخول</button>
+   <a class="lk" id="back" href="../">العودة إلى النماذج</a>
+  </form>
+  <form id="f-new" novalidate hidden>
+   <h2 id="n-h">اختر رقمك السري</h2>
+   <p class="msg" id="n-sub">الرقم الذي دخلت به مؤقت. اختر 6 أرقام تعرفها وحدك.</p>
+   <label id="n-oldl" hidden><span class="vh">الرقم الحالي</span><input type="password" id="n-old" placeholder="الرقم السري الحالي" inputmode="numeric" autocomplete="current-password" maxlength="6"></label>
+   <label><span class="vh">الرقم الجديد</span><input type="password" id="n-pin" placeholder="الرقم السري الجديد" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
+   <label><span class="vh">تأكيد الرقم الجديد</span><input type="password" id="n-pin2" placeholder="اكتبه مرة ثانية" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
+   <p class="msg bad" id="n-msg" role="alert"></p>
+   <button type="submit" id="n-go">حفظ الرقم</button>
+   <button type="button" class="lk" id="n-out">خروج</button>
+  </form>
+  <form id="f-setup" novalidate hidden>
+   <h2>التهيئة الأولى</h2>
+   <p class="msg">تتم مرة واحدة، وتنشئ حساب مدير النظام الذي يضيف المستخدمين ويسلمهم رموزهم.</p>
+   <label><span class="vh">مفتاح التهيئة</span><input type="password" id="s-key" placeholder="مفتاح التهيئة" autocomplete="off"></label>
+   <label><span class="vh">اسم مدير النظام</span><input type="text" id="s-name" placeholder="اسم مدير النظام" autocomplete="off"></label>
+   <p class="msg bad" id="s-msg" role="alert"></p>
+   <button type="submit" id="s-go">إنشاء الحساب</button>
+   <button type="button" class="lk" id="s-demo" hidden>تهيئة المعاينة ببيانات وهمية</button>
+   <a class="lk" href="../">العودة إلى النماذج</a>
+  </form>
+  <div id="codes" hidden><h2>الرموز والأرقام المؤقتة</h2><p class="msg">تظهر هذه المرة فقط. سلّم كل سطر لصاحبه وحده.</p><div id="c-l"></div><button type="button" id="c-ok">تم، إلى الدخول</button></div>
+ </div>
+</main>
+<script src="../ui/kit.js"></script><script src="../ui/shell.js"></script>
+</body>
+</html>

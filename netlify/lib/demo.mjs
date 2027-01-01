@@ -1,6 +1,6 @@
 // بيانات وهمية بالكامل لنسخة المعاينة: الأرقام الآلية تبدأ بـ 990 وأرقام الحصر من 90001، ولا تقابل أي قضية.
 export const demo = CFG => ({
-  users: [{ key: 'admin', name: 'مدير النظام التجريبي', sec: '', role: 'admin' }, { key: 'mgr', name: 'مدير النيابة التجريبي', sec: '', role: 'manager' }, ...[1, 2, 3, 4, 5, 6].map(n => ({ key: 'p' + n, name: 'وكيل تجريبي ' + n, sec: 'أمين سر تجريبي ' + n, role: 'agent' }))],
+  users: [{ key: 'admin', name: 'مدير النظام التجريبي', sec: '', role: 'admin' }, { key: 'mgr', name: 'مدير النيابة التجريبي', sec: '', role: 'manager' }, ...[1, 2, 3, 4, 5, 6].map(n => ({ key: 'p' + n, name: 'وكيل تجريبي ' + n, sec: 'أمين سر تجريبي ' + n, role: 'agent' })), { key: 'sec', name: 'أمين سر تجريبي للنماذج', sec: '', role: 'forms' }],
   cases(ids) {
     const agents = [1, 2, 3, 4, 5, 6].map(n => ids['p' + n]);
     let r = 7; const rnd = n => (r = (r * 1103515245 + 12345) % 2147483648) % n;

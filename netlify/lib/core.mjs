@@ -7,12 +7,20 @@ import CFG from '../../statistics/config.js';
 import { demo, bulk } from './demo.mjs';
 
 const scrypt = promisify(_scrypt);
-const HOURS = 12, IDLE = 3, TRIES = 5, IP_TRIES = 40, LOCK = 15;      // ساعات الجلسة، وساعات الخمول، والمحاولات، ودقائق القفل
-export const COOKIE = 'nnh_stats';
+// الدخول يفتح النماذج 7 أيام، والإحصائية 12 ساعة أو إلى أن تمضي 3 ساعات بلا عمل
+const DAYS = 7, HOURS = 12, IDLE = 3;
+// 5 محاولات ثم قفل 15 دقيقة، و20 في اليوم ثم قفل يوم كامل: فلا يُخمَّن رقم من 6 أرقام. والعدّ لكل رمز مستخدم مهما تغير الجهاز
+const TRIES = 5, LOCK = 15, DAY_TRIES = 20, DAY = 1440, IP_TRIES = 40;
+const PREFIX = { agent: 'PRS', manager: 'MGR', admin: 'ADM', forms: 'SEC' };
+export const COOKIE = 'nnh_in';
 export class Refuse extends Error { constructor(status, code, msg, more) { super(msg); Object.assign(this, { status, code, more }); } }
 const no = (msg, more) => new Refuse(422, 'invalid', msg, more);
 const sha = s => createHash('sha256').update(s).digest('hex');
 const hashCode = async (code, salt) => (await scrypt(code, salt, 32)).toString('hex');
+const latin = s => s.replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x));
+const codeKey = s => latin(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+// الأرقام السهلة: أقل من 3 أرقام مختلفة، أو متتالية صعودًا أو نزولًا، أو مقطع مكرر
+export const easy = p => new Set(p).size < 3 || [1, 9].some(d => [...p].every((c, i) => !i || (+c - +p[i - 1] + 10) % 10 === d)) || p.slice(0, 3) === p.slice(3) || (p.slice(0, 2) === p.slice(2, 4) && p.slice(2, 4) === p.slice(4)) || /^(..)(..)(..)$/.exec(p).slice(1).every(x => x[0] === x[1]);
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
 // ---------- فحص الحقول ----------
@@ -33,17 +41,19 @@ const V = {
   kind: v => CFG.disp.includes(v),
   act: v => CFG.acts.includes(v),
   why: v => CFG.whys.includes(v),
-  role: v => ['agent', 'manager', 'admin'].includes(v),
+  role: v => Object.hasOwn(PREFIX, v),
   name: v => typeof v === 'string' && v.trim().length >= 2 && v.length <= 80,
   sec: v => typeof v === 'string' && v.length <= 80,
-  code: v => typeof v === 'string' && v.length <= 60,
+  code: v => typeof v === 'string' && v.length <= 30,
+  pin: v => typeof v === 'string' && v.length <= 12,
+  on: v => typeof v === 'boolean',
   key: v => typeof v === 'string' && v.length <= 200
 };
 const list = (shape, max) => v => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(x => typeof shape === 'function' ? shape(x) : fits(x, shape));
 function fits(o, shape) { if (!o || typeof o !== 'object' || Array.isArray(o)) return false; const k = Object.keys(o); return k.length === Object.keys(shape).length && k.every(x => Object.hasOwn(shape, x) && shape[x](o[x])); }
 const items = list({ id: V.auto, v: V.ver }, 200);
 const SHAPES = {
-  setup: { key: V.key, name: V.name }, login: { code: V.code }, logout: {}, me: {}, demo: {},
+  setup: { key: V.key, name: V.name }, login: { code: V.code, pin: V.pin }, secret: { old: V.pin, pin: V.pin }, logout: {}, me: {}, demo: {},
   load: { month: V.month }, submit: { month: V.month }, unsubmit: { month: V.month }, office: { month: V.month },
   add: { type: V.type, crime: V.crime, fam: V.bool, src: V.src, arrived: V.date, disp: v => v === null || fits(v, { kind: V.kind, on: V.date, main: V.main }), rows: list({ id: V.auto, hasr: V.hasr, police: V.police }, 200) },
   disp: { items, kind: V.kind, on: V.date, main: V.main }, undisp: { items },
@@ -51,54 +61,71 @@ const SHAPES = {
   why: { items, act: V.act, actOn: V.date, why: V.why },
   edit: { id: V.auto, v: V.ver, hasr: V.hasr, crime: V.crime, police: V.police, fam: V.bool, arrived: V.date },
   remove: { id: V.auto, v: V.ver },
-  users: {}, bulk: {}, user_add: { name: V.name, sec: V.sec, role: V.role }, user_edit: { id: V.id, name: V.name, sec: V.sec, role: V.role, active: V.bool },
-  user_code: { id: V.id }, user_order: { ids: list(V.id, 300) }, handover: { from: V.id, to: V.id, on: V.date }
+  users: {}, bulk: {}, gate: { on: V.on }, user_add: { name: V.name, sec: V.sec, role: V.role, code: V.code }, user_edit: { id: V.id, code: V.code, name: V.name, sec: V.sec, role: V.role, active: V.bool },
+  user_code: { id: V.id }, user_unlock: { id: V.id }, log: {}, user_order: { ids: list(V.id, 300) }, handover: { from: V.id, to: V.id, on: V.date }
 };
 const NEEDS = { load: 'agent', submit: 'agent', unsubmit: 'agent', add: 'agent', disp: 'agent', undisp: 'agent', move: 'agent', unmove: 'agent', why: 'agent', edit: 'agent', remove: 'agent',
-  office: 'office', users: 'admin', bulk: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_order: 'admin', handover: 'admin' };
+  office: 'office', users: 'admin', bulk: 'admin', gate: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_unlock: 'admin', log: 'admin', user_order: 'admin', handover: 'admin' };
 
-export function makeCore({ pool, setupKey, trial = false }) {
+export function makeCore({ pool, setupKey = '', trial = false }) {
   const q = (sql, a) => pool.query(sql, a).then(r => r.rows);
   async function tx(f) { const c = await pool.connect(); try { await c.query('BEGIN'); const r = await f(c); await c.query('COMMIT'); return r; } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); } }
 
   // ---------- الدخول ----------
-  const makeCode = () => String(randomInt(0, 1e8)).padStart(8, '0');
-  const show = (id, c) => id + '-' + c.slice(0, 4) + '-' + c.slice(4);
-  async function newSecret() { const code = makeCode(), salt = randomBytes(16).toString('hex'); return { code, salt, hash: await hashCode(code, salt) }; }
+  // الرقم السري المؤقت: عشوائي، ولا يفتح شيئًا حتى يغيره صاحبه
+  async function newPin(pin) { if (!pin) do pin = String(randomInt(0, 1e6)).padStart(6, '0'); while (easy(pin)); const salt = randomBytes(16).toString('hex'); return { pin, salt, hash: await hashCode(pin, salt) }; }
   // تُحجز المحاولة قبل التحقق، فلا تنفع المحاولات المتزامنة في تجاوز الحد
-  async function attempt(key, max) {
+  async function attempt(key, max, mins, msg) {
     const [r] = await q(`INSERT INTO st_tries (key, n, until) VALUES ($1, 1, now() + $2 * interval '1 minute')
       ON CONFLICT (key) DO UPDATE SET n = CASE WHEN st_tries.until < now() THEN 1 ELSE st_tries.n + 1 END,
-        until = CASE WHEN st_tries.until < now() OR st_tries.n < $3 THEN now() + $2 * interval '1 minute' ELSE st_tries.until END RETURNING n`, [key, LOCK, max]);
-    if (r.n > max) throw new Refuse(429, 'locked', 'محاولات كثيرة. انتظر ' + LOCK + ' دقيقة ثم أعد المحاولة.');
+        until = CASE WHEN st_tries.until < now() OR st_tries.n < $3 THEN now() + $2 * interval '1 minute' ELSE st_tries.until END RETURNING n`, [key, mins, max]);
+    if (r.n > max) throw new Refuse(429, 'locked', msg || 'محاولات كثيرة. انتظر ' + LOCK + ' دقيقة ثم أعد المحاولة.');
   }
-  async function login({ code }, ctx) {
-    const d = code.replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, ''), id = d.length >= 11 && d.length <= 14 ? +d.slice(0, -8) : 0, ipKey = 'ip:' + sha(ctx.ip || '-').slice(0, 24);
-    await attempt(ipKey, IP_TRIES); if (id) await attempt('u:' + id, TRIES);
-    const [u] = id ? await q('SELECT * FROM st_users WHERE id = $1', [id]) : [];
-    const ok = same(await hashCode(d.slice(-8), u ? u.salt : 'x'.repeat(32)), u ? u.hash : 'y'.repeat(64));
-    if (!u || !ok || !u.active) throw new Refuse(401, 'code', 'الرمز غير صحيح.');
+  const uKeys = code => { const k = sha('c:' + codeKey(code)).slice(0, 24); return ['u:' + k, 'd:' + k]; };
+  // القفل على رمز المستخدم نفسه، موجودًا كان أو لا، فلا يكشف القفل أي الرموز صحيح
+  async function tryUser(code) { const [u, d] = uKeys(code); await attempt(u, TRIES, LOCK); await attempt(d, DAY_TRIES, DAY, 'قُفل هذا الرمز يومًا لكثرة المحاولات. اطلب من مدير النظام رقمًا سريًا جديدًا.'); }
+  const clearTries = code => q('DELETE FROM st_tries WHERE key = ANY($1) OR until < now() - interval \'1 day\'', [uKeys(code)]);
+  async function login({ code, pin }, ctx) {
+    const k = codeKey(code), p = latin(pin).replace(/[\s-]/g, ''), ipKey = 'ip:' + sha(ctx.ip || '-').slice(0, 24);
+    await attempt(ipKey, IP_TRIES, LOCK); await tryUser(k);
+    const [u] = await q("SELECT * FROM st_users WHERE replace(code, '-', '') = $1", [k]);
+    const ok = same(await hashCode(p, u ? u.salt : 'x'.repeat(32)), u ? u.hash : 'y'.repeat(64));
+    if (!u || !ok || !u.active) throw new Refuse(401, 'code', 'رمز المستخدم أو الرقم السري غير صحيح.');
     const token = randomBytes(32).toString('base64url');
-    await q('DELETE FROM st_tries WHERE key = $1 OR until < now() - interval \'1 day\'', ['u:' + id]); await q('UPDATE st_tries SET n = greatest(n - 1, 0) WHERE key = $1', [ipKey]);
-    await q('DELETE FROM st_sessions WHERE expires_at < now()'); await q(`INSERT INTO st_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + $3 * interval '1 hour')`, [sha(token), id, HOURS]);
-    return Object.assign(await me(u), { _cookie: token });
+    await clearTries(k); await q('UPDATE st_users SET last_in = now() WHERE id = $1', [u.id]); await q('UPDATE st_tries SET n = greatest(n - 1, 0) WHERE key = $1', [ipKey]);
+    await q('DELETE FROM st_sessions WHERE expires_at < now()'); await q(`INSERT INTO st_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + $3 * interval '1 day')`, [sha(token), u.id, DAYS]);
+    return Object.assign(await me({ ...u, fresh: true, until: new Date(Date.now() + DAYS * 864e5) }), { _cookie: token });
+  }
+  // تغيير الرقم السري: أول دخول بلا الرقم القديم لأنه دخل به الآن، وبعده لا بد منه
+  async function secret({ old, pin }, { user: u, token }) {
+    if (!u) throw new Refuse(401, 'signin', 'انتهت مدة الدخول. ادخل من جديد.');
+    if (!u.must) { await tryUser(u.code); if (!same(await hashCode(latin(old), u.salt), u.hash)) throw new Refuse(422, 'old', 'الرقم السري الحالي غير صحيح.'); await clearTries(u.code); }
+    const p = latin(pin); if (!/^\d{6}$/.test(p)) throw no('الرقم السري 6 أرقام.'); if (easy(p)) throw no('هذا الرقم سهل التخمين. اختر أرقامًا غير متتالية ولا مكررة.');
+    if (same(await hashCode(p, u.salt), u.hash)) throw no('اختر رقمًا يختلف عن الرقم الحالي.');
+    const s = await newPin(p); await q('UPDATE st_users SET salt = $2, hash = $3, must = false WHERE id = $1', [u.id, s.salt, s.hash]);
+    await q('DELETE FROM st_sessions WHERE user_id = $1 AND token_hash <> $2', [u.id, sha(token)]); return me({ ...u, must: false });
   }
   async function userOf(token) {
     if (!token || !/^[\w-]{43}$/.test(token)) return null;
-    const [u] = await q(`SELECT u.*, s.seen_at < now() - interval '5 minutes' AS old FROM st_sessions s JOIN st_users u ON u.id = s.user_id
-      WHERE s.token_hash = $1 AND s.expires_at > now() AND s.seen_at > now() - $2 * interval '1 hour' AND u.active`, [sha(token), IDLE]);
-    if (u && u.old) await q('UPDATE st_sessions SET seen_at = now() WHERE token_hash = $1', [sha(token)]);
+    const [u] = await q(`SELECT u.*, s.expires_at AS until, s.seen_at < now() - interval '5 minutes' AS old, s.created_at > now() - $2 * interval '1 hour' AND s.seen_at > now() - $3 * interval '1 hour' AS fresh
+      FROM st_sessions s JOIN st_users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, [sha(token), HOURS, IDLE]);
     return u || null;
   }
+  const gateOn = async () => (await q("SELECT val FROM st_settings WHERE key = 'gate'"))[0]?.val === '1';
   const agents = () => q(`SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id`);
-  async function me(u) { return { user: { id: u.id, name: u.name, sec: u.sec, role: u.role }, agents: u.role === 'agent' ? (await agents()).map(a => ({ id: a.id, name: a.name, active: a.active })) : [], today: today(), hours: HOURS, trial }; }
+  async function me(u) { return { user: { id: u.id, name: u.name, sec: u.sec, role: u.role, code: u.code, must: u.must }, fresh: !!u.fresh, until: +new Date(u.until), agents: u.role === 'agent' ? (await agents()).map(a => ({ id: a.id, name: a.name, active: a.active })) : [], today: today(), trial }; }
+  // أول حساب لمدير النظام: لمن معه مفتاح التهيئة الذي وضعه صاحب الموقع في Netlify، ومرة واحدة. بلا مفتاح لا يُنشأ أي حساب
   async function setup({ key, name }, ctx) {
-    await attempt('setup:' + sha(ctx.ip || '-').slice(0, 24), TRIES);
-    if (!setupKey || setupKey.length < 12 || !same(sha(key), sha(setupKey))) throw new Refuse(401, 'code', 'مفتاح التهيئة غير صحيح.');
-    const s = await newSecret();
+    await attempt('setup:' + sha(ctx.ip || '-').slice(0, 24), TRIES, LOCK);
+    if (setupKey.length < 12 || !same(sha(key), sha(setupKey))) throw new Refuse(401, 'code', 'مفتاح التهيئة غير صحيح.');
+    const s = await newPin();
     return tx(async c => { await c.query('LOCK TABLE st_users IN EXCLUSIVE MODE'); if ((await c.query('SELECT 1 FROM st_users LIMIT 1')).rowCount) throw new Refuse(409, 'done', 'التهيئة تمت من قبل.');
-      const r = await c.query(`INSERT INTO st_users (name, role, ord, salt, hash) VALUES ($1, 'admin', 0, $2, $3) RETURNING id`, [name.trim(), s.salt, s.hash]); return { code: show(r.rows[0].id, s.code) }; });
+      await c.query("INSERT INTO st_users (name, role, ord, code, salt, hash) VALUES ($1, 'admin', 0, 'ADM-01', $2, $3)", [name.trim(), s.salt, s.hash]); return { code: 'ADM-01', pin: s.pin }; });
   }
+  // الرمز التالي في صفه: PRS-01 ثم PRS-02. ويجوز لمدير النظام أن يكتب رمزًا غيره، كالرمز المستعمل في تتبع الملفات
+  const nextCode = async (c, role) => { const p = PREFIX[role], { rows: [x] } = await c.query(`SELECT coalesce(max(substr(code, 5)::int), 0) + 1 AS n FROM st_users WHERE code ~ ('^' || $1 || '-[0-9]{1,4}$')`, [p]); return p + '-' + String(x.n).padStart(2, '0'); };
+  const askCode = v => { const k = latin(v).trim().toUpperCase().replace(/\s+/g, '-'); if (!/^[A-Z0-9][A-Z0-9-]{1,11}$/.test(k) || codeKey(k).length < 2) throw no('رمز المستخدم حروف إنجليزية وأرقام، مثل PRS-05.'); return k; };
+  const codeTaken = e => { if (e.code === '23505') throw no('رمز المستخدم مستعمل. اختر رمزًا آخر.'); throw e; };
 
   // ---------- القضايا ----------
   const COLS = 'auto, hasr, police, crime, fam, spans, holder, people, version';
@@ -142,17 +169,18 @@ export function makeCore({ pool, setupKey, trial = false }) {
   const mineRows = (uid, month) => { const a = month.slice(0, 4) + '-01-01', b = K.range(K.shift(month, -1)).s; return q(`SELECT ${COLS} FROM st_cases WHERE people @> ARRAY[$1]::int[] AND first_on <= $2 AND (is_open OR last_disp >= $3)`, [uid, K.range(month).e, a < b ? a : b]); };
 
   const DO = {
-    setup, login,
+    setup, login, secret,
     // نسخة المعاينة فقط: مستخدمون وقضايا وهمية برموز عشوائية تظهر مرة واحدة. لا تعمل في الموقع الأصلي، ولا بعد وجود أي مستخدم.
-    async demo() { if (!trial) throw new Refuse(403, 'role', 'هذه التهيئة لنسخة المعاينة فقط.'); const d = demo(CFG), us = []; for (const u of d.users) us.push({ ...u, s: await newSecret() });
+    async demo() { if (!trial) throw new Refuse(403, 'role', 'هذه التهيئة لنسخة المعاينة فقط.'); const d = demo(CFG), us = []; for (const u of d.users) us.push({ ...u, s: await newPin() });
       return tx(async c => { await c.query('LOCK TABLE st_users IN EXCLUSIVE MODE'); if ((await c.query('SELECT 1 FROM st_users LIMIT 1')).rowCount) throw new Refuse(409, 'done', 'التهيئة تمت من قبل.');
-        const ids = {}, codes = []; for (const [i, u] of us.entries()) { const { rows: [x] } = await c.query('INSERT INTO st_users (name, sec, role, ord, salt, hash) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [u.name, u.sec, u.role, i, u.s.salt, u.s.hash]); ids[u.key] = x.id; codes.push({ name: u.name, role: u.role, code: show(x.id, u.s.code) }); }
+        const ids = {}, codes = []; for (const [i, u] of us.entries()) { const code = await nextCode(c, u.role), { rows: [x] } = await c.query('INSERT INTO st_users (name, sec, role, ord, code, salt, hash) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id', [u.name, u.sec, u.role, i, code, u.s.salt, u.s.hash]); ids[u.key] = x.id; codes.push({ name: u.name, role: u.role, code, pin: u.s.pin }); }
         return { codes, n: await insertMany(c, d.cases(ids)) }; }); },
     // المعاينة فقط: 24 وكيلاً ونحو 4300 قضية وهمية في ثلاثة أشهر، لقياس السرعة بحجم النيابة الفعلي
     async bulk(_, { user: u }) { if (!trial) throw new Refuse(403, 'role', 'هذه البيانات لنسخة المعاينة فقط.'); if ((await q("SELECT 1 FROM st_users WHERE name = 'وكيل تجريبي 30'")).length) throw new Refuse(409, 'done', 'أُضيفت من قبل.');
-      const s = await newSecret(); return tx(async c => { const { rows } = await c.query("INSERT INTO st_users (name, sec, role, ord, salt, hash) SELECT 'وكيل تجريبي ' || n, 'أمين سر تجريبي ' || n, 'agent', 100 + n, $1, $2 FROM generate_series(7, 30) n RETURNING id", [s.salt, s.hash]); return { n: await insertMany(c, bulk(CFG, rows.map(x => x.id))) }; }); },
+      const s = await newPin(); return tx(async c => { const { rows } = await c.query("INSERT INTO st_users (name, sec, role, ord, code, salt, hash) SELECT 'وكيل تجريبي ' || n, 'أمين سر تجريبي ' || n, 'agent', 100 + n, 'BLK-' || n, $1, $2 FROM generate_series(7, 30) n RETURNING id", [s.salt, s.hash]); return { n: await insertMany(c, bulk(CFG, rows.map(x => x.id))) }; }); },
+    async gate({ on }, { user: u }) { await tx(async c => { await c.query("INSERT INTO st_settings (key, val) VALUES ('gate', $1) ON CONFLICT (key) DO UPDATE SET val = $1, at = now()", [on ? '1' : '0']); await log(c, u, on ? 'user_gate_on' : 'user_gate_off', null, null); }); return DO.users(); },
     async logout(_, ctx) { if (ctx.token) await q('DELETE FROM st_sessions WHERE token_hash = $1', [sha(ctx.token)]); return { _cookie: '' }; },
-    async me(_, ctx) { if (!ctx.user) return { user: null, trial, fresh: !(await q('SELECT 1 FROM st_users LIMIT 1')).length }; return me(ctx.user); },
+    async me(_, ctx) { if (!ctx.user) return { user: null, trial, first: !(await q('SELECT 1 FROM st_users LIMIT 1')).length }; return me(ctx.user); },
     async load({ month }, { user: u }) { const [rows, sub, ag] = await Promise.all([mineRows(u.id, month), subsOf(u.id, month), agents()]); return { month, cases: rows.map(r => view(r, u.id)).filter(Boolean), sub, agents: ag.map(a => ({ id: a.id, name: a.name, active: a.active })), today: today() }; },
     async add(b, { user: u }) {
       if (b.arrived > today()) throw no('تاريخ الورود بعد اليوم.'); const disp = b.disp ? dispOf(b.disp) : null; if (disp && (disp.on < b.arrived || disp.on > today())) throw no('راجع تاريخ التصرف: لا يسبق الورود ولا يتجاوز اليوم.');
@@ -197,26 +225,51 @@ export function makeCore({ pool, setupKey, trial = false }) {
       const r = K.report(rows, month, ag.map(a => a.id)), list = ag.filter(a => a.active || r.rows[a.id].w.G || r.rows[a.id].s.G); return { report: r, agents: list.map(a => ({ id: a.id, name: a.name, active: a.active })), subs }; },
 
     // ---------- إدارة المستخدمين ----------
-    users: async () => ({ users: await q(`SELECT u.id, u.name, u.sec, u.role, u.active, (SELECT count(*)::int FROM st_cases c WHERE c.holder = u.id AND c.is_open) AS open FROM st_users u ORDER BY (role <> 'agent') DESC, ord, id`) }),
-    async user_add(b) { const s = await newSecret(), [r] = await q(`INSERT INTO st_users (name, sec, role, ord, salt, hash) VALUES ($1, $2, $3, (SELECT coalesce(max(ord), 0) + 1 FROM st_users), $4, $5) RETURNING id`, [b.name.trim(), b.sec.trim(), b.role, s.salt, s.hash]); return { ...(await DO.users()), code: show(r.id, s.code), id: r.id }; },
-    async user_edit(b, { user: u }) { if (b.id === u.id && (b.role !== 'admin' || !b.active)) throw no('لا توقف حسابك ولا تغير صلاحيتك بنفسك.');
-      const [o] = await q('SELECT role FROM st_users WHERE id = $1', [b.id]); if (!o) throw no('المستخدم غير موجود.'); if (o.role !== b.role && (o.role === 'agent' || b.role === 'agent') && (await q('SELECT 1 FROM st_cases WHERE people @> ARRAY[$1]::int[] LIMIT 1', [b.id])).length) throw no('له قضايا مسجلة، فلا تتغير صلاحيته. أوقف حسابه وأضف له حسابًا جديدًا.');
-      await q('UPDATE st_users SET name = $2, sec = $3, role = $4, active = $5 WHERE id = $1', [b.id, b.name.trim(), b.sec.trim(), b.role, b.active]); if (!b.active || o.role !== b.role) await q('DELETE FROM st_sessions WHERE user_id = $1', [b.id]); return DO.users(); },
-    async user_code(b) { const s = await newSecret(), r = await q('UPDATE st_users SET salt = $2, hash = $3 WHERE id = $1 RETURNING id', [b.id, s.salt, s.hash]); if (!r.length) throw no('المستخدم غير موجود.'); await q('DELETE FROM st_sessions WHERE user_id = $1', [b.id]); await q('DELETE FROM st_tries WHERE key = $1', ['u:' + b.id]); return { code: show(b.id, s.code), id: b.id }; },
-    async user_order({ ids }) { await q('UPDATE st_users u SET ord = x.n FROM unnest($1::int[]) WITH ORDINALITY AS x (id, n) WHERE u.id = x.id AND u.role = \'agent\'', [ids]); return DO.users(); },
+    async users() {
+      const [gate, us, tr] = await Promise.all([gateOn(), q(`SELECT u.id, u.code, u.must, u.last_in, u.name, u.sec, u.role, u.active, (SELECT count(*)::int FROM st_cases c WHERE c.holder = u.id AND c.is_open) AS open FROM st_users u ORDER BY (role <> 'agent') DESC, ord, id`),
+        q("SELECT key FROM st_tries WHERE until > now() AND ((key LIKE 'u:%' AND n >= $1) OR (key LIKE 'd:%' AND n >= $2))", [TRIES, DAY_TRIES])]), L = new Set(tr.map(x => x.key));
+      return { gate, users: us.map(u => ({ ...u, locked: uKeys(u.code).some(k => L.has(k)) })) }; },
+    async user_add(b, { user: u }) { const s = await newPin(), r = await tx(async c => { await c.query('LOCK TABLE st_users IN SHARE ROW EXCLUSIVE MODE'); const code = b.code.trim() ? askCode(b.code) : await nextCode(c, b.role);
+        const { rows: [x] } = await c.query(`INSERT INTO st_users (name, sec, role, ord, code, salt, hash) VALUES ($1, $2, $3, (SELECT coalesce(max(ord), 0) + 1 FROM st_users), $4, $5, $6) RETURNING id, code`, [b.name.trim(), b.sec.trim(), b.role, code, s.salt, s.hash]);
+        await log(c, u, 'user_add', null, { id: x.id, code, name: b.name.trim(), role: b.role }); return x; }).catch(codeTaken);
+      return { ...(await DO.users()), code: r.code, pin: s.pin, id: r.id }; },
+    // كل تعديل على المستخدمين يمر من قفل واحد، فلا يوقف مديران بعضهما في اللحظة نفسها ولا يبقى النظام بلا مدير
+    async user_edit(b, { user: u }) { const code = askCode(b.code);
+      await tx(async c => { await c.query('LOCK TABLE st_users IN SHARE ROW EXCLUSIVE MODE'); const { rows: [me] } = await c.query("SELECT 1 FROM st_users WHERE id = $1 AND active AND role = 'admin'", [u.id]); if (!me) throw new Refuse(403, 'role', 'هذه الصفحة ليست ضمن صلاحيتك.');
+        const { rows: [o] } = await c.query('SELECT id, code, name, sec, role, active FROM st_users WHERE id = $1', [b.id]); if (!o) throw no('المستخدم غير موجود.');
+        if (b.id === u.id && (b.role !== 'admin' || !b.active)) throw no('لا توقف حسابك ولا تغير صلاحيتك بنفسك.');
+        if (o.role === 'admin' && o.active && (b.role !== 'admin' || !b.active) && !(await c.query("SELECT 1 FROM st_users WHERE role = 'admin' AND active AND id <> $1 LIMIT 1", [b.id])).rowCount) throw no('هذا آخر مدير للنظام، فلا يُوقف ولا تتغير صلاحيته.');
+        if (o.role !== b.role && (o.role === 'agent' || b.role === 'agent') && (await c.query('SELECT 1 FROM st_cases WHERE people @> ARRAY[$1]::int[] LIMIT 1', [b.id])).rowCount) throw no('له قضايا مسجلة، فلا تتغير صلاحيته. أوقف حسابه وأضف له حسابًا جديدًا.');
+        await c.query('UPDATE st_users SET name = $2, sec = $3, role = $4, active = $5, code = $6 WHERE id = $1', [b.id, b.name.trim(), b.sec.trim(), b.role, b.active, code]);
+        if (!b.active || o.role !== b.role) await c.query('DELETE FROM st_sessions WHERE user_id = $1', [b.id]); await log(c, u, o.active && !b.active ? 'user_stop' : !o.active && b.active ? 'user_start' : 'user_edit', null, o); }).catch(codeTaken);
+      return DO.users(); },
+    async user_code(b, { user: u }) { const s = await newPin(), r = await tx(async c => { const { rows: [x] } = await c.query('UPDATE st_users SET salt = $2, hash = $3, must = true WHERE id = $1 RETURNING code', [b.id, s.salt, s.hash]); if (!x) throw no('المستخدم غير موجود.'); await c.query('DELETE FROM st_sessions WHERE user_id = $1', [b.id]); await log(c, u, 'user_code', null, { id: b.id, code: x.code }); return x; }); await clearTries(r.code); return { ...(await DO.users()), code: r.code, pin: s.pin, id: b.id }; },
+    async user_unlock(b, { user: u }) { const [x] = await q('SELECT code FROM st_users WHERE id = $1', [b.id]); if (!x) throw no('المستخدم غير موجود.'); await clearTries(x.code); await log(pool, u, 'user_unlock', null, { id: b.id, code: x.code }); return DO.users(); },
+    async user_order({ ids }, { user: u }) { await tx(async c => { await c.query('UPDATE st_users u SET ord = x.n FROM unnest($1::int[]) WITH ORDINALITY AS x (id, n) WHERE u.id = x.id AND u.role = \'agent\'', [ids]); await log(c, u, 'user_order', null, { ids }); }); return DO.users(); },
+    // سجل الإدارة: من غيّر حسابًا ومتى. لا أرقام سرية فيه
+    log: async () => ({ log: await q("SELECT l.at, l.action, a.name AS by, coalesce(t.name, l.before->>'name', '') AS who, coalesce(l.before->>'code', '') AS code FROM st_log l LEFT JOIN st_users a ON a.id = l.user_id LEFT JOIN st_users t ON t.id = (l.before->>'id')::int WHERE l.action LIKE 'user\\_%' OR l.action = 'admin_handover' ORDER BY l.id DESC LIMIT 60") }),
     async handover(b, { user: u }) { await target(b.to); if (b.to === b.from) throw no('اختر وكيلًا آخر.'); if (b.on > today()) throw no('التاريخ بعد اليوم.');
       const n = await tx(async c => { const { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE holder = $1 AND is_open ORDER BY auto FOR UPDATE`, [b.from]);
         for (const r of rows) { const spans = structuredClone(r.spans), s = spans[spans.length - 1]; checkOn(r, s, b.on); s.moves.push({ from: b.from, to: b.to, on: b.on });
-          await c.query('UPDATE st_cases SET spans = $2, holder = $3, people = $4, is_open = $5, first_on = $6, last_disp = $7, version = version + 1, updated_at = now(), updated_by = $8 WHERE auto = $1', [r.auto, JSON.stringify(spans), ...derive(spans), u.id]); await log(c, u, 'handover', r.auto, { spans: r.spans }); } return rows.length; });
+          await c.query('UPDATE st_cases SET spans = $2, holder = $3, people = $4, is_open = $5, first_on = $6, last_disp = $7, version = version + 1, updated_at = now(), updated_by = $8 WHERE auto = $1', [r.auto, JSON.stringify(spans), ...derive(spans), u.id]); await log(c, u, 'handover', r.auto, { spans: r.spans }); } if (rows.length) await log(c, u, 'admin_handover', null, { id: b.from, to: b.to, n: rows.length }); return rows.length; });
       return { ...(await DO.users()), n }; }
   };
 
   // نقطة الدخول الوحيدة
-  return async function run(body, ctx) {
+  async function run(body, ctx) {
     if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.action !== 'string' || !Object.hasOwn(SHAPES, body.action)) throw new Refuse(400, 'bad', 'طلب غير معروف.');
     const { action, ...b } = body, user = ['login', 'setup', 'logout'].includes(action) ? null : await userOf(ctx.token), need = NEEDS[action];
-    if (need) { if (!user) throw new Refuse(401, 'signin', 'انتهت الجلسة. ادخل برمزك من جديد.'); if (need === 'office' ? !['manager', 'admin'].includes(user.role) : user.role !== need) throw new Refuse(403, 'role', 'هذه الصفحة ليست ضمن صلاحيتك.'); }
+    if (need) {
+      if (!user) throw new Refuse(401, 'signin', 'انتهت مدة الدخول. ادخل من جديد.');
+      if (user.must) throw new Refuse(403, 'change', 'غيّر الرقم السري المؤقت أولًا.');
+      if (!user.fresh) throw new Refuse(401, 'again', 'مضت مدة على دخولك. ادخل من جديد لفتح الإحصائية.');
+      if (need === 'office' ? !['manager', 'admin'].includes(user.role) : user.role !== need) throw new Refuse(403, 'role', 'هذه الصفحة ليست ضمن صلاحيتك.');
+      if (user.old) await q('UPDATE st_sessions SET seen_at = now() WHERE token_hash = $1', [sha(ctx.token)]);
+    }
     if (!fits(b, SHAPES[action])) throw new Refuse(400, 'fields', 'في الطلب حقل غير مسموح أو قيمة غير صحيحة.');
     return DO[action](b, { ...ctx, user });
-  };
+  }
+  // هل تطلب النماذج الدخول؟ يقرؤها الجهاز من وقت إلى آخر
+  run.gate = gateOn;
+  return run;
 }
