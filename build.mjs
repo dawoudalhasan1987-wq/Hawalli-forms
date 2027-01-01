@@ -8,7 +8,7 @@ function swap(s, a, b, what) { const n = s.split(a).length - 1; if (n !== 1) thr
 rmSync('dist', { recursive: true, force: true }); mkdirSync('dist/forms', { recursive: true });
 cpSync('app/icons', 'dist/icons', { recursive: true }); cpSync('statistics', 'dist/statistics', { recursive: true }); cpSync('app/in', 'dist/in', { recursive: true });
 // ملفات الشاشات في مجلد باسم نسختها، فلا تختلط نسخة قديمة محفوظة على جهاز بصفحة جديدة
-const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'home.css', 'home.js', 'shell.css', 'shell.js', 'skin.css', 'skin.js'], all = [];
+const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'sign.js', 'home.css', 'home.js', 'shell.css', 'shell.js', 'skin.css', 'skin.js'], all = [];
 for (const f of UI) for (const x of /\./.test(f) ? [f] : readdirSync('app/' + f).map(y => f + '/' + y)) all.push([x, readFileSync('app/' + x)]);
 all.push(['calc.js', readFileSync('statistics/calc.js')]);
 const V = hash(all.map(x => x[0] + hash(x[1])).join()), ui = 'ui/' + V + '/';
@@ -22,7 +22,7 @@ const m = JSON.parse(read('manifest.webmanifest'));
 writeFileSync('dist/manifest.webmanifest', JSON.stringify({ ...m, id: './', description: 'إحصائية وكلاء النيابة، ونموذج سهل وشهادة لمن يهمه الأمر والليبل وشهادة الحضور.', background_color: '#14294b', theme_color: '#14294b', icons: m.icons.map(i => ({ ...i, src: i.src + '?v=2' })) }));
 
 let h = read('index.html');
-h = swap(h, '<head>', `<head>\n<script src="../${ui}guard.js" data-to="forms"></script>\n<script src="../${ui}early.js"></script>\n<link rel="stylesheet" href="../${ui}kit.css">`, '<head>');
+h = swap(h, '<head>', `<head>\n<script src="../${ui}guard.js" data-to="forms"></script>\n<script src="../${ui}early.js"></script>\n<script src="../${ui}sign.js"></script><script>SIGN.wakeel()</script>\n<link rel="stylesheet" href="../${ui}kit.css">`, '<head>');
 h = swap(h, '</head>', `<link rel="stylesheet" href="../${ui}skin.css">\n</head>`, '</head>');
 h = swap(h, '<meta name="theme-color" content="#6e1f2e">', '<meta name="theme-color" content="#14294b">', 'لون الشريط');
 h = swap(h, 'href="manifest.webmanifest"', 'href="../manifest.webmanifest"', 'ملف التثبيت');
@@ -35,7 +35,7 @@ const sw = h.match(/<script>if\("serviceWorker" in navigator\).*?<\/script>/); i
 // لا أحمر في إطار الشاشات. الأوراق المطبوعة وختم «محبوس» لا يستعملان هذه الألوان
 for (const [x, y] of [['#6e1f2e', '#14294b'], ['#b04a5e', '#1f3f70'], ['#f3dfe3', '#d6dce8'], ['#e8c9cf', '#d6dce8'], ['#e7a9b5', '#c3ccda']]) h = h.replaceAll(x, y);
 // مداخل لأزرار الشاشة الجديدة، دون تغيير طريقة رسم الملف نفسها
-h = swap(h, 'window.__sahl={render,pdfFrom};', 'window.__sahl={render,pdfFrom,guard,logUse,doPdf,msg,share:CAN_SHARE};', 'مدخل النموذج');
+h = swap(h, 'window.__sahl={render,pdfFrom};', 'window.__sahl={render,pdfFrom,guard,logUse,doPdf,msg,share:CAN_SHARE,any:f=>f==="sahl"?sahlAny():f==="att"?attAny():f==="cert"?certAny():anyVal(["f-lcase","f-lmn","f-lmk","f-ld2","f-ld3","f-ld4"])};', 'مدخل النموذج');
 h = swap(h, 'async function doPdf(){\n  if(readyFile)', 'async function doPdf(only){\n  if(readyFile&&!only)', 'زر الملف');
 h = swap(h, 'if(CAN_SHARE){btn.disabled=false;', 'if(CAN_SHARE&&!only){btn.disabled=false;', 'المشاركة');
 h = swap(h, "msg('تم تجهيز الملف.');\n", "msg('تم تجهيز الملف.');return true\n", 'نهاية الملف');
