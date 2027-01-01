@@ -53,17 +53,25 @@ const V = {
   sec: v => typeof v === 'string' && v.length <= 80,
   code: v => typeof v === 'string' && v.length <= 30,
   pin: v => typeof v === 'string' && v.length <= 12,
-  key: v => typeof v === 'string' && v.length <= 200
+  key: v => typeof v === 'string' && v.length <= 200,
+  q: v => typeof v === 'string' && v.trim().length >= 2 && v.length <= 60,
+  part: v => ['base', 'cases', 'log', 'closed'].includes(v), after: v => typeof v === 'string' && /^\d{0,18}$/.test(v)
 };
+const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], mname = m => MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+// ما يدخل من القضية في أرقام شهر: إن اختلف بعد التعديل فالتعديل يمس ذلك الشهر
+const inMonth = (spans, m) => JSON.stringify(spans ? K.items([{ spans }], m).map(x => [x.i, x.type, x.who, x.old, x.oldMine, x.sp.arrived, x.done ? [x.sp.disp.kind, x.sp.disp.on, x.sp.disp.main] : 0]) : []);
+const shut = (months, before, after, hasr) => { const m = months.find(m => inMonth(before, m) !== inMonth(after, m)); if (m) throw new Refuse(422, 'closed', 'شهر ' + mname(m) + ' مقفل، وهذا التعديل يغير أرقامه' + (hasr ? ' (' + hs(hasr) + ')' : '') + '. إن كان لازمًا فاطلب من مدير النيابة إعادة فتحه.'); };
 const list = (shape, max) => v => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(x => typeof shape === 'function' ? shape(x) : fits(x, shape));
 function fits(o, shape) { if (!o || typeof o !== 'object' || Array.isArray(o)) return false; const k = Object.keys(o); return k.length === Object.keys(shape).length && k.every(x => Object.hasOwn(shape, x) && shape[x](o[x])); }
 // رقم الحصر في الرسائل كما يُكتب في النيابة: الرقم ثم السنة
 const hs = CFG.hz;
 const items = list({ id: V.auto, v: V.ver }, 200);
+const ROW = { id: V.auto, hasr: V.hasr, police: V.police };      // ومعه تهمة القضية إن اختلفت عن المشتركة
 const SHAPES = {
-  setup: { key: V.key, name: V.name }, login: { code: V.code, pin: V.pin }, secret: { old: V.pin, pin: V.pin }, logout: {}, me: {}, demo: {},
-  load: { month: V.month }, submit: { month: V.month }, unsubmit: { month: V.month }, office: { month: V.month },
-  add: { type: V.type, crime: V.crime, fam: V.bool, src: V.src, arrived: V.date, disp: v => v === null || fits(v, { kind: V.kind, on: V.date, main: V.main }), rows: list({ id: V.auto, hasr: V.hasr, police: V.police }, 200) },
+  setup: { key: V.key, name: V.name }, recover: { key: V.key, code: V.code }, login: { code: V.code, pin: V.pin }, secret: { old: V.pin, pin: V.pin }, logout: {}, me: {}, demo: {},
+  load: { month: V.month }, submit: { month: V.month }, unsubmit: { month: V.month }, office: { month: V.month }, close: { month: V.month }, reopen: { month: V.month }, find: { q: V.q },
+  export: { part: V.part, after: V.after }, fix_auto: { id: V.auto, to: V.auto, go: V.bool },
+  add: { type: V.type, crime: V.crime, fam: V.bool, src: V.src, arrived: V.date, disp: v => v === null || fits(v, { kind: V.kind, on: V.date, main: V.main }), rows: list(r => fits(r, ROW) || fits(r, { ...ROW, crime: V.crime }), 200) },
   disp: { items, kind: V.kind, on: V.date, main: V.main }, undisp: { items },
   move: { items, to: V.id, on: V.date }, unmove: { items },
   why: { items, act: V.act, actOn: V.date, why: V.why },
@@ -76,16 +84,22 @@ const SHAPES = {
   user_code: { id: V.id }, user_unlock: { id: V.id }, log: {}, user_order: { ids: list(V.id, 300) }, handover: { from: V.id, to: V.id, on: V.date }
 };
 const READS = new Set(['add', 'disp', 'why', 'edit']);
-const NEEDS = { load: 'agent', submit: 'agent', unsubmit: 'agent', add: 'agent', disp: 'agent', undisp: 'agent', move: 'agent', unmove: 'agent', why: 'agent', edit: 'agent', remove: 'agent',
+const NEEDS = { load: 'agent', find: 'agent', close: 'office', reopen: 'office', export: 'admin', fix_auto: 'admin', submit: 'agent', unsubmit: 'agent', add: 'agent', disp: 'agent', undisp: 'agent', move: 'agent', unmove: 'agent', why: 'agent', edit: 'agent', remove: 'agent',
   notes: 'office', push_on: 'office', push_off: 'office', push_test: 'office', push_prefs: 'office',
   office: 'office', agent: 'office', bayans: 'office', lists: 'admin', list_add: 'admin', list_set: 'admin', users: 'admin', bulk: 'admin', user_add: 'admin', user_edit: 'admin', user_code: 'admin', user_unlock: 'admin', log: 'admin', user_order: 'admin', handover: 'admin' };
 
 // ما يغير أرقام وكيل، فقد تختلف عما اعتمده
 const MOVES = new Set(['add', 'disp', 'undisp', 'move', 'unmove', 'edit', 'remove', 'handover']);
 
-export function makeCore({ pool, setupKey = '', trial = false, notify = null }) {
+// قفل واحد بين الكتابة وإقفال الشهر: الكتابات معًا، والإقفال وحده، فلا تدخل قضية بين حساب الأرقام وحفظها
+const GATE = 20270102;
+
+export function makeCore({ pool, setupKey = '', recoverKey = '', trial = false, notify = null }) {
   const q = (sql, a) => pool.query(sql, a).then(r => r.rows);
   async function tx(f) { const c = await pool.connect(); try { await c.query('BEGIN'); const r = await f(c); await c.query('COMMIT'); return r; } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); } }
+
+  // الأشهر المقفلة الآن، لمن يكتب. تُقرأ بعد القفل لا قبله
+  const closedNow = async c => { await c.query('SELECT pg_advisory_xact_lock_shared($1)', [GATE]); return (await c.query('SELECT month FROM st_closed WHERE opened_at IS NULL ORDER BY month')).rows.map(r => r.month); };
 
   // ---------- الدخول ----------
   // الرقم السري المؤقت: عشوائي، ولا يفتح شيئًا حتى يغيره صاحبه
@@ -143,6 +157,16 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
     return tx(async c => { await c.query('LOCK TABLE st_users IN EXCLUSIVE MODE'); if ((await c.query('SELECT 1 FROM st_users LIMIT 1')).rowCount) throw new Refuse(409, 'done', 'التهيئة تمت من قبل.');
       await c.query("INSERT INTO st_users (name, role, ord, code, salt, hash) VALUES ($1, 'admin', 0, 'ADM-01', $2, $3)", [name.trim(), s.salt, s.hash]); return { code: 'ADM-01', pin: s.pin }; });
   }
+  // رجوع مدير النظام إلى حسابه إن قُفل أو نسي رقمه: بمفتاح يضعه صاحب الموقع في Netlify. بلا مفتاح من 32 خانة فالطريق مغلق
+  const canRecover = recoverKey.length >= 32;
+  async function recover({ key, code }, ctx) {
+    if (!canRecover) throw new Refuse(403, 'off', 'هذا الطريق غير مفعّل.');
+    await attempt('rec:' + sha(ctx.ip || '-').slice(0, 24), TRIES, LOCK);
+    const k = codeKey(code), [u] = same(sha(key), sha(recoverKey)) ? await q("SELECT id, code FROM st_users WHERE role = 'admin' AND active AND replace(code, '-', '') = $1", [k]) : [];
+    if (!u) { await log(pool, { id: 0 }, 'recover_no', null, {}); throw new Refuse(401, 'code', 'المفتاح أو الرمز غير صحيح.'); }
+    const s = await newPin(); await tx(async c => { await c.query('UPDATE st_users SET salt = $2, hash = $3, must = true WHERE id = $1', [u.id, s.salt, s.hash]); await c.query('DELETE FROM st_sessions WHERE user_id = $1', [u.id]); await c.query('DELETE FROM st_push WHERE user_id = $1', [u.id]); await log(c, u, 'recover', null, { id: u.id, code: u.code }); });
+    await opened(u.id, u.code); return { code: u.code, pin: s.pin };
+  }
   // الرمز التالي في صفه: PRS-01 ثم PRS-02. ويجوز لمدير النظام أن يكتب رمزًا غيره، كالرمز المستعمل في تتبع الملفات
   const nextCode = async (c, role) => { const p = PREFIX[role], { rows: [x] } = await c.query(`SELECT coalesce(max(substr(code, 5)::int), 0) + 1 AS n FROM st_users WHERE code ~ ('^' || $1 || '-[0-9]{1,4}$')`, [p]); return p + '-' + String(x.n).padStart(2, '0'); };
   const askCode = v => { const k = latin(v).trim().toUpperCase().replace(/\s+/g, '-'); if (!/^[A-Z0-9][A-Z0-9-]{1,11}$/.test(k) || codeKey(k).length < 2) throw no('رمز المستخدم حروف إنجليزية وأرقام، مثل PRS-05.'); return k; };
@@ -170,12 +194,14 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
   async function change(u, its, action, f, { left = false } = {}) {
     if (new Set(its.map(x => x.id)).size !== its.length) throw no('قضية مكررة في الطلب.');
     return tx(async c => {
-      const { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = ANY($1) ORDER BY auto FOR UPDATE`, [its.map(x => x.id)]), by = new Map(rows.map(r => [r.auto, r]));
+      const months = await closedNow(c), { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = ANY($1) ORDER BY auto FOR UPDATE`, [its.map(x => x.id)]), by = new Map(rows.map(r => [r.auto, r]));
       const owns = r => left ? r.people.includes(u.id) : r.holder === u.id;
       if (its.some(x => !by.has(x.id) || !owns(by.get(x.id)))) throw new Refuse(403, 'notyours', 'قضية من المحددة ليست عندك.');
       if (its.some(x => by.get(x.id).version !== x.v)) throw new Refuse(409, 'stale', 'عُدّلت القضية من جهاز آخر، وحُدّثت بياناتها الآن. راجعها ثم أعد المحاولة.', { cases: rows.map(r => view(r, u.id)).filter(Boolean) });
       const out = [], vs = {};
-      for (const r of rows) { const before = { hasr: r.hasr, police: r.police, crime: r.crime, fam: r.fam, spans: r.spans }, n = structuredClone(before); await f(n, n.spans[n.spans.length - 1], r);
+      for (const r of rows) { const before = { hasr: r.hasr, police: r.police, crime: r.crime, fam: r.fam, spans: r.spans }, n = structuredClone(before); await f(n, n.spans[n.spans.length - 1], r); shut(months, r.spans, n.spans, r.hasr);
+        // قضية انتهت في شهر مقفل: بياناتها من سجله، فلا تُعدّل. والباقية تُصحح، وكشف الشهر المقفل محفوظ كما طُبع
+        const d = action === 'edit' && r.spans.at(-1).disp; if (d && months.includes(d.on.slice(0, 7))) throw new Refuse(422, 'closed', 'القضية متصرف فيها في شهر ' + mname(d.on.slice(0, 7)) + '، وهو مقفل. إن كان التعديل لازمًا فاطلب من مدير النيابة إعادة فتحه.');
         const res = await c.query(`UPDATE st_cases SET hasr = $2, police = $3, crime = $4, fam = $5, spans = $6, holder = $7, people = $8, is_open = $9, first_on = $10, last_disp = $11, version = version + 1, updated_at = now(), updated_by = $12 WHERE auto = $1 RETURNING ${COLS}`,
           [r.auto, n.hasr, n.police, n.crime, n.fam, JSON.stringify(n.spans), ...derive(n.spans), u.id]);
         await log(c, u, action, r.auto, before); out.push(view(res.rows[0], u.id) || { id: r.auto, gone: true }); vs[r.auto] = res.rows[0].version; }
@@ -189,8 +215,17 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
   const subsOf = async (uid, month) => (await q('SELECT month, fig, at FROM st_subs WHERE user_id = $1 AND month = $2', [uid, month]))[0] || null;
   const mineRows = (uid, month) => { const a = month.slice(0, 4) + '-01-01', b = K.range(K.shift(month, -1)).s; return q(`SELECT ${COLS} FROM st_cases WHERE people @> ARRAY[$1]::int[] AND first_on <= $2 AND (is_open OR last_disp >= $3)`, [uid, K.range(month).e, a < b ? a : b]); };
 
+  const bare = ({ id, hasr, police, crime, fam, spans }) => ({ id, hasr, police, crime, fam, spans });
+  const openMonth = async (c, month) => { if ((await closedNow(c)).includes(month)) throw new Refuse(422, 'closed', 'شهر ' + mname(month) + ' مقفل. إن لزم تعديله فاطلب من مدير النيابة إعادة فتحه.'); };
+  // أرقام صُححت في قضايا مرت على الوكيل: [رقم السطر، الخطأ، الصحيح]
+  const fixes = async uid => (await q("SELECT id, before->>'from' AS f, auto AS t FROM st_log WHERE action = 'fix_auto' AND before->'people' @> to_jsonb($1::int) ORDER BY id", [uid])).map(x => [+x.id, x.f, x.t]);
+  const yearRows = (Q, month) => { const a = month.slice(0, 4) + '-01-01', b = K.range(K.shift(month, -1)).s; return Q(`SELECT ${COLS} FROM st_cases WHERE first_on <= $1 AND (is_open OR last_disp >= $2)`, [K.range(month).e, a < b ? a : b]); };
+  async function officeOf(Q, month) {
+    const rows = await Q('SELECT auto AS id, spans FROM st_cases WHERE first_on <= $1 AND (is_open OR last_disp >= $2)', [K.range(month).e, K.range(K.shift(month, -2)).s]), ag = await Q("SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id"), subs = await Q('SELECT user_id, fig, at FROM st_subs WHERE month = $1', [month]);
+    const r = K.report(rows, month, ag.map(a => a.id)), list = ag.filter(a => a.active || r.rows[a.id].w.G || r.rows[a.id].s.G); return { report: r, agents: list.map(a => ({ id: a.id, name: a.name, active: a.active })), subs }; }
+
   const DO = {
-    setup, login, secret,
+    setup, recover, login, secret,
     // نسخة المعاينة فقط: مستخدمون وقضايا وهمية برموز عشوائية تظهر مرة واحدة. لا تعمل في الموقع الأصلي، ولا بعد وجود أي مستخدم.
     async demo() { if (!trial) throw new Refuse(403, 'role', 'هذه التهيئة لنسخة المعاينة فقط.'); const d = demo(CFG), us = []; for (const u of d.users) us.push({ ...u, s: await newPin() });
       return tx(async c => { await c.query('LOCK TABLE st_users IN EXCLUSIVE MODE'); if ((await c.query('SELECT 1 FROM st_users LIMIT 1')).rowCount) throw new Refuse(409, 'done', 'التهيئة تمت من قبل.');
@@ -200,20 +235,23 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
     async bulk(_, { user: u }) { if (!trial) throw new Refuse(403, 'role', 'هذه البيانات لنسخة المعاينة فقط.'); if ((await q("SELECT 1 FROM st_users WHERE name = 'وكيل تجريبي 30'")).length) throw new Refuse(409, 'done', 'أُضيفت من قبل.');
       const s = await newPin(); return tx(async c => { const { rows } = await c.query("INSERT INTO st_users (name, sec, role, ord, code, salt, hash) SELECT 'وكيل تجريبي ' || n, 'أمين سر تجريبي ' || n, 'agent', 100 + n, 'BLK-' || n, $1, $2 FROM generate_series(7, 30) n RETURNING id", [s.salt, s.hash]); return { n: await insertMany(c, bulk(CFG, rows.map(x => x.id))) }; }); },
     async logout(_, ctx) { if (ctx.token) { await q('DELETE FROM st_push WHERE session = $1', [sha(ctx.token)]); await q('DELETE FROM st_sessions WHERE token_hash = $1', [sha(ctx.token)]); } return { _cookie: '' }; },
-    async me(_, ctx) { if (!ctx.user) return { user: null, trial, first: !(await q('SELECT 1 FROM st_users LIMIT 1')).length }; return me(ctx.user); },
-    async load({ month }, { user: u }) { const [rows, sub, ag, lists] = await Promise.all([mineRows(u.id, month), subsOf(u.id, month), agents(), listRows()]); return { month, lists, cases: rows.map(r => view(r, u.id)).filter(Boolean), sub, agents: ag.map(a => ({ id: a.id, name: a.name, active: a.active })), today: today() }; },
+    async me(_, ctx) { if (!ctx.user) return { user: null, trial, rec: canRecover, first: !(await q('SELECT 1 FROM st_users LIMIT 1')).length }; return me(ctx.user); },
+    async load({ month }, { user: u }) { const [rows, sub, ag, lists, [cl], ren] = await Promise.all([mineRows(u.id, month), subsOf(u.id, month), agents(), listRows(), q('SELECT c.at, b.name AS by, a.data FROM st_closed c JOIN st_users b ON b.id = c.by LEFT JOIN st_closed_agents a ON a.closed_id = c.id AND a.user_id = $1 WHERE c.month = $2 AND c.opened_at IS NULL', [u.id, month]), fixes(u.id)]);
+      return { month, lists, closed: cl || null, ren, cases: rows.map(r => view(r, u.id)).filter(Boolean), sub, agents: ag.map(a => ({ id: a.id, name: a.name, active: a.active })), today: today() }; },
     async add(b, { user: u }) {
       if (b.arrived > today()) throw no('تاريخ الورود بعد اليوم.'); const disp = b.disp ? dispOf(b.disp) : null; if (disp && (disp.on < b.arrived || disp.on > today())) throw no('راجع تاريخ التصرف: لا يسبق الورود ولا يتجاوز اليوم.');
       if (new Set(b.rows.map(r => r.id)).size !== b.rows.length || new Set(b.rows.map(r => r.hasr)).size !== b.rows.length) throw no('رقم مكرر في القائمة.');
       const span = { type: b.type, agent: u.id, src: b.src, arrived: b.arrived, moves: [], disp, act: '', actOn: '', why: '' };
-      return tx(async c => { const results = [], cases = [];
+      return tx(async c => { const results = [], cases = []; shut(await closedNow(c), null, [span]);
         for (const r of [...b.rows].sort((x, y) => x.id < y.id ? -1 : 1)) {
           const ins = await c.query(`INSERT INTO st_cases (auto, hasr, police, crime, fam, spans, holder, people, is_open, first_on, last_disp, updated_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT DO NOTHING RETURNING ${COLS}`,
-            [r.id, r.hasr, r.police.trim(), b.crime, b.fam, JSON.stringify([span]), ...derive([span]), u.id]);
+            [r.id, r.hasr, r.police.trim(), r.crime || b.crime, b.fam, JSON.stringify([span]), ...derive([span]), u.id]);
           if (ins.rowCount) { await log(c, u, 'add', r.id); cases.push(view(ins.rows[0], u.id)); results.push({ id: r.id, st: 'ok' }); continue; }
           const { rows: [x] } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = $1 FOR UPDATE`, [r.id]), bad = msg => results.push({ id: r.id, st: 'no', msg });
           if (!x) { const { rows: [t] } = await c.query('SELECT holder FROM st_cases WHERE hasr = $1', [r.hasr]); bad('رقم الحصر مسجل لقضية أخرى' + (t ? ' عند ' + await nameOf(t.holder) : '') + '.'); continue; }
           const l = x.spans[x.spans.length - 1], w = await nameOf(x.holder);
+          // حُفظت قبل قليل وانقطع الرد: الطلب نفسه يعود بالنتيجة نفسها، لا برفض
+          if (x.holder === u.id && x.hasr === r.hasr && x.crime === (r.crime || b.crime) && x.police === r.police.trim() && x.fam === b.fam && !l.moves.length && ['type', 'agent', 'src', 'arrived'].every(k => l[k] === span[k]) && JSON.stringify(l.disp && dispOf(l.disp)) === JSON.stringify(disp)) { cases.push(view(x, u.id)); results.push({ id: r.id, st: 'ok' }); continue; }
           if (!l.disp) { bad('الرقم الآلي مسجل، والقضية عند ' + w + ' (' + hs(x.hasr) + ').'); continue; }
           if (b.type !== 's') { bad('الرقم الآلي مسجل، وتصرف فيها ' + w + ' (' + hs(x.hasr) + '). إن عادت للاستيفاء فاختر «استيفاء».'); continue; }
           if (x.hasr !== r.hasr) { bad('الرقم الآلي مسجل لقضية أخرى رقمها ' + hs(x.hasr) + '. راجع الرقمين.'); continue; }
@@ -231,25 +269,43 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
     edit: (b, { user: u }) => change(u, [{ id: b.id, v: b.v }], 'edit', (n, s) => { const p = n.spans[n.spans.length - 2];
       if (b.arrived !== s.arrived && (b.arrived > today() || (s.disp && s.disp.on < b.arrived) || (s.moves || []).some(v => v.on < b.arrived) || (s.actOn && s.actOn < b.arrived) || (p && p.disp.on > b.arrived) || s.agent !== u.id)) throw no('راجع تاريخ الورود: لا يتجاوز اليوم ولا تاريخ التصرف أو النقل، ويعدله من وردت إليه.');
       Object.assign(n, { hasr: b.hasr, crime: b.crime, police: b.police.trim(), fam: b.fam }); s.arrived = b.arrived; }),
-    async remove(b, { user: u }) { return tx(async c => { const { rows: [r] } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = $1 FOR UPDATE`, [b.id]); if (!r || r.holder !== u.id) throw new Refuse(403, 'notyours', 'القضية ليست عندك.');
+    async remove(b, { user: u }) { return tx(async c => { const months = await closedNow(c), { rows: [r] } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = $1 FOR UPDATE`, [b.id]); if (!r || r.holder !== u.id) throw new Refuse(403, 'notyours', 'القضية ليست عندك.');
       if (r.version !== b.v) throw new Refuse(409, 'stale', 'عُدّلت القضية من جهاز آخر، وحُدّثت بياناتها الآن.', { cases: [view(r, u.id)] });
-      const l = r.spans[r.spans.length - 1]; if (l.agent !== u.id || l.moves.length) throw no('القضية منقولة إليك، فلا تُحذف. انقلها إلى وكيلها السابق أو راجع مدير النظام.'); await log(c, u, 'remove', r.auto, r);
+      const l = r.spans[r.spans.length - 1]; if (l.agent !== u.id || l.moves.length) throw no('القضية منقولة إليك، فلا تُحذف. انقلها إلى وكيلها السابق أو راجع مدير النظام.'); shut(months, r.spans, r.spans.slice(0, -1), r.hasr); await log(c, u, 'remove', r.auto, r);
       if (r.spans.length === 1) { await c.query('DELETE FROM st_cases WHERE auto = $1', [r.auto]); return { cases: [{ id: r.auto, gone: true }] }; }
       const spans = r.spans.slice(0, -1), up = await c.query(`UPDATE st_cases SET spans = $2, holder = $3, people = $4, is_open = $5, first_on = $6, last_disp = $7, version = version + 1, updated_at = now(), updated_by = $8 WHERE auto = $1 RETURNING ${COLS}`, [r.auto, JSON.stringify(spans), ...derive(spans), u.id]);
       return { cases: [view(up.rows[0], u.id) || { id: r.auto, gone: true }] }; }); },
     async submit({ month }, ctx) { const u = ctx.user; const cs = (await mineRows(u.id, month)).map(r => view(r, u.id)).filter(Boolean), fig = K.figKey(K.items(cs, month), u.id);
-      await q('INSERT INTO st_subs (user_id, month, fig) VALUES ($1, $2, $3) ON CONFLICT (user_id, month) DO UPDATE SET fig = $3, at = now(), chg = NULL', [u.id, month, fig]); if (notify) ctx.later(() => notify.approved(u.id, month)); return { sub: await subsOf(u.id, month) }; },
-    async unsubmit({ month }, { user: u }) { await q('DELETE FROM st_subs WHERE user_id = $1 AND month = $2', [u.id, month]); return { sub: null }; },
+      await tx(async c => { await openMonth(c, month); await c.query('INSERT INTO st_subs (user_id, month, fig) VALUES ($1, $2, $3) ON CONFLICT (user_id, month) DO UPDATE SET fig = $3, at = now(), chg = NULL', [u.id, month, fig]); }); if (notify) ctx.later(() => notify.approved(u.id, month)); return { sub: await subsOf(u.id, month) }; },
+    async unsubmit({ month }, { user: u }) { await tx(async c => { await openMonth(c, month); await c.query('DELETE FROM st_subs WHERE user_id = $1 AND month = $2', [u.id, month]); }); return { sub: null }; },
     async office({ month }) {
-      const [rows, ag, subs] = await Promise.all([q(`SELECT auto AS id, spans FROM st_cases WHERE first_on <= $1 AND (is_open OR last_disp >= $2)`, [K.range(month).e, K.range(K.shift(month, -2)).s]), agents(), q('SELECT user_id, fig, at FROM st_subs WHERE month = $1', [month])]);
-      const r = K.report(rows, month, ag.map(a => a.id)), list = ag.filter(a => a.active || r.rows[a.id].w.G || r.rows[a.id].s.G); return { report: r, agents: list.map(a => ({ id: a.id, name: a.name, active: a.active })), subs }; },
+      const L = await q('SELECT c.at, b.name AS by, c.opened_at, o.name AS opened_by, CASE WHEN c.opened_at IS NULL THEN c.office END AS office FROM st_closed c JOIN st_users b ON b.id = c.by LEFT JOIN st_users o ON o.id = c.opened_by WHERE c.month = $1 ORDER BY c.opened_at IS NULL DESC, c.id DESC LIMIT 1', [month]), x = L[0];
+      if (x && x.office) return { ...x.office, closed: { at: x.at, by: x.by }, reopened: null };
+      return { ...await officeOf(q, month), closed: null, reopened: x ? { at: x.opened_at, by: x.opened_by } : null }; },
+    // إقفال الشهر: تُحفظ كشوفه كما هي الآن، وبعده لا يتغير فيه شيء إلا بإعادة فتحه
+    async close({ month }, { user: u }) { if (month > today().slice(0, 7)) throw no('لا يُقفل شهر لم يبدأ.');
+      await tx(async c => { await c.query('SELECT pg_advisory_xact_lock($1)', [GATE]); const Q = (s, a) => c.query(s, a).then(r => r.rows); if ((await Q('SELECT 1 FROM st_closed WHERE month = $1 AND opened_at IS NULL', [month])).length) throw new Refuse(409, 'done', 'الشهر مقفل من قبل.');
+        const office = await officeOf(Q, month), rows = await yearRows(Q, month), ag = await Q("SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id"), by = K.bayans(rows, month, ag.map(a => a.id)), of = new Map(ag.map(a => [a.id, new Map()])), at = new Map(rows.map(r => [r.auto, r]));
+        for (const x of K.items(rows, month)) if (of.has(x.who)) of.get(x.who).set(x.c.auto, at.get(x.c.auto));
+        const [{ id }] = await Q('INSERT INTO st_closed (month, by, office) VALUES ($1, $2, $3) RETURNING id', [month, u.id, JSON.stringify(office)]);
+        const data = ag.filter(a => a.active || of.get(a.id).size).map((a, n) => ({ user_id: a.id, data: { n, name: a.name, sec: a.sec, active: a.active, ...by[a.id], cases: [...of.get(a.id).values()].map(r => view(r, a.id)).filter(Boolean).map(bare) } }));
+        await c.query('INSERT INTO st_closed_agents (closed_id, user_id, data) SELECT $1, user_id, data FROM jsonb_to_recordset($2::jsonb) AS x (user_id int, data jsonb)', [id, JSON.stringify(data)]); await log(c, u, 'month_close', null, { name: mname(month), month }); });
+      return DO.office({ month }); },
+    async reopen({ month }, { user: u }) { await tx(async c => { await c.query('SELECT pg_advisory_xact_lock($1)', [GATE]); const r = await c.query('UPDATE st_closed SET opened_at = now(), opened_by = $2 WHERE month = $1 AND opened_at IS NULL', [month, u.id]); if (!r.rowCount) throw new Refuse(409, 'done', 'الشهر مفتوح.'); await log(c, u, 'month_open', null, { name: mname(month), month }); }); return DO.office({ month }); },
+    // بحث الوكيل في كل قضاياه، في أي شهر كانت
+    async find({ q: t }, { user: u }) { const v = latin(t).trim(), x = /^(\d{1,6})\/((?:19|20)\d\d)$/.exec(v), d = /^\d+$/.test(v);
+      const rows = await q(`SELECT ${COLS} FROM st_cases WHERE people @> ARRAY[$1]::int[] AND ${x ? 'hasr = $2' : d ? "(strpos(auto, $2) > 0 OR split_part(hasr, '/', 2) LIKE $2 || '%')" : 'strpos(crime, $2) > 0'} ORDER BY is_open DESC, first_on DESC, auto LIMIT 31`, [u.id, x ? x[2] + '/' + +x[1] : v]);
+      return { more: rows.length > 30, cases: rows.slice(0, 30).map(r => view(r, u.id)).filter(Boolean) }; },
 
     // إحصائية وكيل كما هي عنده، للمدير: للقراءة فقط. لا أسماء ولا توقيع في الخادم أصلًا
     async agent({ id, month }) {
+      const [cl] = await q('SELECT c.at, b.name AS by, a.data, c.office->\'subs\' AS subs FROM st_closed c JOIN st_users b ON b.id = c.by JOIN st_closed_agents a ON a.closed_id = c.id WHERE c.month = $1 AND a.user_id = $2 AND c.opened_at IS NULL', [month, id]);
+      if (cl) { const { name, sec, active, cases, y } = cl.data; return { month, agent: { id, name, sec, active }, sub: cl.subs.find(s => s.user_id === id) || null, cases, y, closed: { at: cl.at, by: cl.by } }; }
       const [[a], rows, sub] = await Promise.all([q("SELECT id, name, sec, active FROM st_users WHERE id = $1 AND role = 'agent'", [id]), mineRows(id, month), subsOf(id, month)]); if (!a) throw no('الوكيل غير موجود.');
-      return { month, agent: a, sub, cases: rows.map(r => view(r, id)).filter(Boolean).map(({ id, hasr, police, crime, fam, spans }) => ({ id, hasr, police, crime, fam, spans })) }; },
+      return { month, agent: a, sub, cases: rows.map(r => view(r, id)).filter(Boolean).map(bare), closed: null }; },
     // صفحة البيان لكل الوكلاء: أرقام فقط. قراءة واحدة عند طلب الملف، لا عند فتح الشاشة
     async bayans({ month }) {
+      const cl = await q("SELECT a.user_id AS id, a.data->>'name' AS name, a.data->>'sec' AS sec, a.data->'f' AS f, a.data->'y' AS y FROM st_closed c JOIN st_closed_agents a ON a.closed_id = c.id WHERE c.month = $1 AND c.opened_at IS NULL ORDER BY (a.data->>'n')::int", [month]); if (cl.length) return { month, agents: cl };
       const a = month.slice(0, 4) + '-01-01', [rows, ag] = await Promise.all([q('SELECT spans FROM st_cases WHERE first_on <= $1 AND (is_open OR last_disp >= $2)', [K.range(month).e, a]), q("SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id")]);
       const r = K.bayans(rows, month, ag.map(x => x.id)); return { month, agents: ag.filter(x => x.active || r[x.id].f.w.G || r[x.id].f.s.G).map(({ id, name, sec }) => ({ id, name, sec, ...r[id] })) }; },
 
@@ -277,6 +333,21 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
       const r = await notify.test(s); if (r === 'dead') { await q('DELETE FROM st_push WHERE id = $1', [s.id]); throw new Refuse(409, 'nopush', 'انتهى تسجيل هذا الجهاز. فعّل الإشعارات من جديد.'); } if (r !== 'ok') { console.warn('push test', r); throw new Refuse(502, 'push', 'لم تستلم خدمة الإشعارات الرسالة. أعد المحاولة بعد قليل.'); } return { sent: true }; },
     async push_prefs(b, { user: u }) { await q('INSERT INTO st_push_prefs (user_id, approved, complete, changed, late, locked) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (user_id) DO UPDATE SET approved = $2, complete = $3, changed = $4, late = $5, locked = $6', [u.id, b.approved, b.complete, b.changed, b.late, b.locked]); return { prefs: b }; },
 
+    // ---------- نسخة البيانات، وتصحيح الرقم الآلي ----------
+    // كل ما في القاعدة عدا الأرقام السرية وأجهزة الدخول، على أجزاء لأن للرد حدًا. after آخر ما وصل من الجزء
+    async export({ part, after }, { user: u }) { const N = 2500, T = (n, key) => r => ({ part, rows: r, next: r.length === n ? String(r.at(-1)[key]) : '' });
+      if (part === 'cases') return T(N, 'auto')(await q(`SELECT auto, hasr, police, crime, fam, spans, holder, people, is_open, first_on::text, last_disp::text, version, created_at, updated_at, updated_by FROM st_cases WHERE auto > $1 ORDER BY auto LIMIT ${N}`, [after]));
+      if (part === 'log') return T(N, 'id')(await q(`SELECT id, at, user_id, action, auto, before FROM st_log WHERE id > $1 ORDER BY id LIMIT ${N}`, [after || 0]));
+      if (part === 'closed') { const r = await q('SELECT * FROM st_closed WHERE id > $1 ORDER BY id LIMIT 1', [+after || 0]); if (r[0]) r[0].agents = await q('SELECT user_id, data FROM st_closed_agents WHERE closed_id = $1 ORDER BY user_id', [r[0].id]); return T(1, 'id')(r); }
+      const [users, subs, lists] = await Promise.all([q('SELECT id, code, name, sec, role, ord, active, created_at, last_in FROM st_users ORDER BY id'), q('SELECT user_id, month, fig, at, chg FROM st_subs ORDER BY user_id, month'), q('SELECT list, val, hidden, common, ord, at, by FROM st_lists ORDER BY ord')]);
+      await log(pool, u, 'export', null, {}); return { part, at: new Date().toISOString(), users, subs, lists }; },
+    // الرقم الآلي الخاطئ: يُعرض ما سيتغير أولًا (go = false)، ثم يُصحح ويُسجل. كشف الشهر المقفل يبقى كما طُبع
+    async fix_auto({ id, to, go }, { user: u }) { if (id === to) throw no('الرقمان متطابقان.');
+      return tx(async c => { await closedNow(c); const { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE auto = ANY($1) FOR UPDATE`, [[id, to]]), r = rows.find(x => x.auto === id), t = rows.find(x => x.auto === to);
+        if (!r) throw no('لا توجد قضية بهذا الرقم الآلي.'); if (t) throw no('الرقم ' + to + ' مسجل لقضية أخرى: ' + hs(t.hasr) + '.');
+        if (go) { await c.query('UPDATE st_cases SET auto = $2, version = version + 1, updated_at = now(), updated_by = $3 WHERE auto = $1', [id, to, u.id]); await log(c, u, 'fix_auto', to, { from: id, people: r.people, name: id + ' إلى ' + to }); }
+        return { hasr: r.hasr, crime: r.crime, who: await nameOf(r.holder), done: go }; }).catch(e => { if (e.code === '23505') throw no('الرقم الصحيح مسجل لقضية أخرى.'); throw e; }); },
+
     // ---------- إدارة المستخدمين ----------
     async users() {
       const [us, tr] = await Promise.all([q(`SELECT u.id, u.code, u.must, u.last_in, u.name, u.sec, u.role, u.active, (SELECT count(*)::int FROM st_cases c WHERE c.holder = u.id AND c.is_open) AS open FROM st_users u ORDER BY (role <> 'agent') DESC, ord, id`),
@@ -300,10 +371,10 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
     async user_unlock(b, { user: u }) { const [x] = await q('SELECT code FROM st_users WHERE id = $1', [b.id]); if (!x) throw no('المستخدم غير موجود.'); await opened(b.id, x.code); await log(pool, u, 'user_unlock', null, { id: b.id, code: x.code }); return DO.users(); },
     async user_order({ ids }, { user: u }) { await tx(async c => { await c.query('UPDATE st_users u SET ord = x.n FROM unnest($1::int[]) WITH ORDINALITY AS x (id, n) WHERE u.id = x.id AND u.role = \'agent\'', [ids]); await log(c, u, 'user_order', null, { ids }); }); return DO.users(); },
     // سجل الإدارة: من غيّر حسابًا ومتى. لا أرقام سرية فيه
-    log: async () => ({ log: await q("SELECT l.at, l.action, a.name AS by, coalesce(t.name, l.before->>'name', '') AS who, coalesce(l.before->>'code', '') AS code FROM st_log l LEFT JOIN st_users a ON a.id = l.user_id LEFT JOIN st_users t ON t.id = (l.before->>'id')::int WHERE l.action LIKE 'user\\_%' OR l.action LIKE 'list\\_%' OR l.action = 'admin_handover' ORDER BY l.id DESC LIMIT 60") }),
+    log: async () => ({ log: await q("SELECT l.at, l.action, a.name AS by, coalesce(t.name, l.before->>'name', '') AS who, coalesce(l.before->>'code', '') AS code FROM st_log l LEFT JOIN st_users a ON a.id = l.user_id LEFT JOIN st_users t ON t.id = (l.before->>'id')::int WHERE l.action LIKE 'user\\_%' OR l.action LIKE 'list\\_%' OR l.action IN ('admin_handover', 'month_close', 'month_open', 'fix_auto', 'export', 'recover', 'recover_no') ORDER BY l.id DESC LIMIT 60") }),
     async handover(b, { user: u }) { await target(b.to); if (b.to === b.from) throw no('اختر وكيلًا آخر.'); if (b.on > today()) throw no('التاريخ بعد اليوم.');
-      const n = await tx(async c => { const { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE holder = $1 AND is_open ORDER BY auto FOR UPDATE`, [b.from]);
-        for (const r of rows) { const spans = structuredClone(r.spans), s = spans[spans.length - 1]; checkOn(r, s, b.on); s.moves.push({ from: b.from, to: b.to, on: b.on });
+      const n = await tx(async c => { const months = await closedNow(c), { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE holder = $1 AND is_open ORDER BY auto FOR UPDATE`, [b.from]);
+        for (const r of rows) { const spans = structuredClone(r.spans), s = spans[spans.length - 1]; checkOn(r, s, b.on); s.moves.push({ from: b.from, to: b.to, on: b.on }); shut(months, r.spans, spans, r.hasr);
           await c.query('UPDATE st_cases SET spans = $2, holder = $3, people = $4, is_open = $5, first_on = $6, last_disp = $7, version = version + 1, updated_at = now(), updated_by = $8 WHERE auto = $1', [r.auto, JSON.stringify(spans), ...derive(spans), u.id]); await log(c, u, 'handover', r.auto, { spans: r.spans }); } if (rows.length) await log(c, u, 'admin_handover', null, { id: b.from, to: b.to, n: rows.length }); return rows.length; });
       return { ...(await DO.users()), n }; }
   };
@@ -311,7 +382,7 @@ export function makeCore({ pool, setupKey = '', trial = false, notify = null }) 
   // نقطة الدخول الوحيدة
   async function run(body, ctx) {
     if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.action !== 'string' || !Object.hasOwn(SHAPES, body.action)) throw new Refuse(400, 'bad', 'طلب غير معروف.');
-    const { action, ...b } = body, user = ['login', 'setup', 'logout'].includes(action) ? null : await userOf(ctx.token), need = NEEDS[action];
+    const { action, ...b } = body, user = ['login', 'setup', 'recover', 'logout'].includes(action) ? null : await userOf(ctx.token), need = NEEDS[action];
     if (need) {
       if (!user) throw new Refuse(401, 'signin', 'انتهت مدة الدخول. ادخل من جديد.');
       if (user.must) throw new Refuse(403, 'change', 'غيّر الرقم السري المؤقت أولًا.');

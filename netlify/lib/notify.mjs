@@ -64,7 +64,7 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
     // المؤقت، كل 10 دقائق. يوم 3 من الشهر بين 9 و10 صباحًا بتوقيت الكويت يُحسب من لم يعتمد الشهر الماضي
     async tick() { const t = now(), kw = new Date(t + 3 * 36e5), late = kw.getUTCDate() === 3 && kw.getUTCHours() === 9 ? K.shift(kw.toISOString().slice(0, 7), -1) : '', due1 = await flags.take(t + 3e4), once = late && await flags.once('late-' + late);
       if (!due1 && !once) return 'idle';
-      try { if (due1) await gather(); if (once) { const s = await state(pool, late), n = s.all - s.done; if (n > 0) await tx(c => put(c, 'late', late, 'لم تكتمل إحصائية ' + mname(late), `بقي ${many(n)} من ${s.all} دون اعتماد.`)); } return 'sent ' + await deliver(); }
+      try { if (due1) await gather(); if (once) { const s = await state(pool, late), n = s.all - s.done; if (n > 0 && !(await q('SELECT 1 FROM st_closed WHERE month = $1 AND opened_at IS NULL', [late])).length) await tx(c => put(c, 'late', late, 'لم تكتمل إحصائية ' + mname(late), `بقي ${many(n)} من ${s.all} دون اعتماد.`)); } return 'sent ' + await deliver(); }
       catch (e) { await flags.add(t + 5 * 6e4).catch(() => { }); if (once) await flags.undo('late-' + late).catch(() => { }); throw e; } }
   };
   return N;

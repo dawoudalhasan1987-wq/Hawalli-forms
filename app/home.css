@@ -8,8 +8,8 @@ main{padding:16px 20px 0;zoom:var(--z);max-width:1240px;margin:0 auto}
 .big .mk{position:absolute;left:12px;top:10px;width:104px;height:auto;opacity:.95}.big h2{position:relative;margin:0;font-size:24px;font-weight:700;line-height:1.4}.sb{position:relative;margin:0;color:var(--on-l);font-size:14px}
 .nm{display:flex;margin:15px 0 14px}.nm div{flex:1;min-width:0;text-align:center}.nm div+div{border-right:1px solid rgba(251,246,234,.26)}.nm b{display:block;font-size:clamp(18px,calc(6.6vw/var(--z)),26px);line-height:1.25;font-weight:600;white-space:nowrap}.nm small{font-size:13px;color:var(--on-l)}
 .bd{display:flex;flex-direction:column}.a{display:contents}.w{order:1;margin-bottom:14px}#b-b{order:2}
-.wt{position:relative;margin-top:24px;background:#e3b670 url(img/folder.webp) 0 0/640px auto;color:#14233a;border-radius:13px 0 13px 13px;padding:10px 14px;display:flex;align-items:center;gap:10px}
-.wt:before{content:attr(data-t);position:absolute;top:-23px;right:0;height:24px;line-height:25px;padding:0 13px;border-radius:9px 9px 0 0;background:#dcae66 url(img/folder.webp) 0 0/640px auto;font-size:12.5px;font-weight:500}
+.wt{position:relative;margin-top:24px;background:#e3b670 url(img/folder.webp) 0 0/max(640px,100%) auto;color:#14233a;border-radius:13px 0 13px 13px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.wt:before{content:attr(data-t);position:absolute;top:-23px;right:0;height:24px;line-height:25px;padding:0 13px;border-radius:9px 9px 0 0;background:#dcae66 url(img/folder.webp) 0 0/max(640px,100%) auto;font-size:12.5px;font-weight:500}
 .wt div{flex:1;min-width:0;line-height:1.5}.wt b{font-weight:600;font-size:15.5px;display:block}.wt span{font-size:13px}.wt .k-b{flex:none;min-height:40px;padding:0 18px;border-radius:11px;font-size:14px}
 .cm{border:1px solid rgba(251,246,234,.5);border-radius:13px;padding:10px 14px;display:flex;align-items:center;gap:10px;background:rgba(9,17,32,.25)}.cm div{flex:1;line-height:1.5}.cm .k-b{flex:none;min-height:40px;padding:0 16px;border-radius:11px;font-size:14px}
 #b-b .pc{display:none}#b-b .k-b{padding:0 6px;gap:6px;font-size:clamp(13.5px,calc(3.9vw/var(--z)),15.5px)}
