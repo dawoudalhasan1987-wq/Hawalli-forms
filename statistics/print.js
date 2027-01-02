@@ -114,7 +114,7 @@
         rs.forEach((a, i) => { const j = p * k + i + 1; row(c, R, y, h, ws, [j, a.name].concat(vals(r.rows[a.id][t])), { size: 13.3, fill: j % 2 ? '' : SOFT, each: q => q === 1 ? { a: 'right', w: 700 } : q === 11 ? { w: 800 } : {} }); y += h; });
         if (!end) { outline(c, R, 188, TW, y - 188); return; }
         const f = r.total[t][0]; row(c, R, y, 27, [ws[0] + ws[1]].concat(ws.slice(2)), ['المجموع'].concat(vals(f)), Object.assign({ size: 14 }, SUM)); thick(c, R, y, TW); y += 27; outline(c, R, 188, TW, y - 188); y += 20;
-        if (f.moved) { text(c, 'منقولة بين الوكلاء خلال الشهر: ' + f.moved + '، تظهر واردة عند من وصلت إليه، وباقية في المجموع لأنها تُحسب للنيابة مرة واحدة.', R, y, 12.5, { a: 'right' }); y += 21; }
+        if (f.moved) { text(c, 'محالة بين الوكلاء خلال الشهر: ' + f.moved + '، تظهر واردة عند من وصلت إليه، وباقية في المجموع لأنها تُحسب للنيابة مرة واحدة.', R, y, 12.5, { a: 'right' }); y += 21; }
         if (f.joined) { text(c, 'من المتصرف فيها قضايا مضمومة: ' + f.joined + '.', R, y, 12.5, { a: 'right' }); y += 21; }
         y -= 6; const w2 = [140, 100, 100, 100, 100, 100], y0 = y, tw = 640; row(c, R, y, 25, w2, ['الشهر', 'الباقية', 'الواردة', 'المجموع', 'التصرف الكلي', 'نسبة التصرف'], o); y += 25;
         for (let i = 0; i < 3; i++) { const g = r.total[t][i], mm = g.m; row(c, R, y, 24, w2, [G.monthName(mm)].concat(g.none ? Array(5).fill('-') : [g.A, g.D, g.G, g.H, pct(g.rate)]), { size: 13.3, fill: i % 2 ? SOFT : '', each: q => q ? q === 5 ? { w: 800 } : {} : { a: 'right', w: 700 } }); y += 24; } outline(c, R, y0, tw, y - y0);
