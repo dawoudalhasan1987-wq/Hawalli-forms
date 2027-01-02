@@ -6,7 +6,7 @@ import K from '../../statistics/calc.js';
 import CFG from '../../statistics/config.js';
 import { demo, bulk } from './demo.mjs';
 import { okEndpoint, okKey } from './push.mjs';
-import { LATE, lateNext } from './notify.mjs';
+import { LATE, lateNext, lateSet } from './notify.mjs';
 
 const scrypt = promisify(_scrypt);
 // الدخول يفتح النماذج 7 أيام، والإحصائية 12 ساعة أو إلى أن تمضي 3 ساعات بلا عمل
@@ -60,7 +60,7 @@ const V = {
   pin: v => typeof v === 'string' && v.length <= 12,
   key: v => typeof v === 'string' && v.length <= 200,
   q: v => typeof v === 'string' && v.trim().length >= 2 && v.length <= 60,
-  group: v => v === 'all' || Object.hasOwn(GROUPS, v), before: v => v === 0 || (Number.isSafeInteger(v) && v > 0), day: v => Number.isInteger(v) && v >= 1 && v <= 25, hour: v => Number.isInteger(v) && v >= 6 && v <= 21,
+  group: v => v === 'all' || Object.hasOwn(GROUPS, v), before: v => v === 0 || (Number.isSafeInteger(v) && v > 0), at: v => v === '' || V.date(v), hour: v => Number.isInteger(v) && v >= 0 && v <= 23,
   part: v => ['base', 'cases', 'log', 'closed'].includes(v), after: v => typeof v === 'string' && /^\d{0,18}$/.test(v)
 };
 // أقسام سجل الإدارة
@@ -77,7 +77,7 @@ const items = list({ id: V.auto, v: V.ver }, 200);
 const ROW = { id: V.auto, hasr: V.hasr, police: V.police };      // ومعه تهمة القضية إن اختلفت عن المشتركة
 const SHAPES = {
   setup: { key: V.key, name: V.name }, recover: { key: V.key, code: V.code }, login: { code: V.code, pin: V.pin }, secret: { old: V.pin, pin: V.pin }, logout: {}, me: {}, demo: {}, sure: { pin: V.pin },
-  settings: {}, settings_set: { wm: V.bool, late: v => fits(v, { on: V.bool, d: V.day, h: V.hour }) }, check: {},
+  settings: {}, settings_set: { wm: V.bool, late: v => fits(v, { on: V.bool, at: V.at, h: V.hour }) }, check: {},
   load: { month: V.month }, submit: { month: V.month }, unsubmit: { month: V.month }, office: { month: V.month }, close: { month: V.month }, reopen: { month: V.month }, find: { q: V.q },
   export: { part: V.part, after: V.after }, fix_auto: { id: V.auto, to: V.auto, go: V.bool },
   add: { type: V.type, crime: V.crime, fam: V.bool, src: V.src, arrived: V.date, disp: v => v === null || fits(v, { kind: V.kind, on: V.date, main: V.main }), rows: list(r => fits(r, ROW) || fits(r, { ...ROW, crime: V.crime }), 200) },
@@ -176,7 +176,8 @@ export function makeCore({ pool, setupKey = '', recoverKey = '', trial = false, 
   }
   // العلامة المائية: تُقرأ مع بيانات الشاشة، وتُحفظ في الذاكرة دقيقة
   let wmAt = 0, wmV = true; const wmOn = async () => { if (Date.now() - wmAt > 6e4) { wmV = (await q("SELECT val FROM st_settings WHERE key = 'wm'"))[0]?.val !== '0'; wmAt = Date.now(); } return wmV; };
-  const settings = async () => { const L = new Map((await q("SELECT key, val FROM st_settings WHERE key IN ('wm', 'late')")).map(x => [x.key, x.val])), late = L.has('late') ? JSON.parse(L.get('late')) : LATE; return { wm: L.get('wm') !== '0', late, next: late.on ? lateNext(late, Date.now()) : null }; };
+  const settings = async () => { const L = new Map((await q("SELECT key, val FROM st_settings WHERE key IN ('wm', 'late')")).map(x => [x.key, x.val])), late = L.has('late') ? { at: '', ...JSON.parse(L.get('late')) } : LATE; return { wm: L.get('wm') !== '0', late, next: late.on ? lateNext(late, Date.now()) : null }; };
+  const panel = async () => { const [o, shut] = await Promise.all([settings(), q('SELECT c.month, c.at, b.name AS by FROM st_closed c JOIN st_users b ON b.id = c.by WHERE c.opened_at IS NULL ORDER BY c.month DESC LIMIT 12')]); return { ...o, shut }; };
   const listRows = (c = pool) => c.query('SELECT list, val, hidden, common FROM st_lists ORDER BY ord').then(r => r.rows);
   const agents = () => q(`SELECT id, name, sec, active FROM st_users WHERE role = 'agent' ORDER BY ord, id`);
   async function me(u) { return { user: { id: u.id, name: u.name, sec: u.sec, role: u.role, code: u.code, must: u.must }, fresh: !!u.fresh, until: +new Date(u.until), agents: u.role === 'agent' ? (await agents()).map(a => ({ id: a.id, name: a.name, active: a.active })) : [], today: today(), trial, wm: await wmOn() }; }
@@ -415,13 +416,16 @@ export function makeCore({ pool, setupKey = '', recoverKey = '', trial = false, 
     async log({ group, before }) { const L = await q(`SELECT l.id::int AS id, l.at, l.action, a.name AS by, coalesce(t.name, l.before->>'name', '') AS who, coalesce(l.before->>'code', '') AS code, (l.before->>'n')::int AS n, l.before->>'lock' AS lock, l.before->>'old' AS old
         FROM st_log l LEFT JOIN st_users a ON a.id = l.user_id LEFT JOIN st_users t ON t.id = (l.before->>'id')::int WHERE l.action = ANY($1) AND ($2 = 0 OR l.id < $2) ORDER BY l.id DESC LIMIT 61`, [group === 'all' ? Object.values(GROUPS).flat() : GROUPS[group], before]); return { log: L.slice(0, 60), more: L.length > 60 }; },
     check: () => check(),
-    settings: () => settings(),
+    // ومعها آخر الشهور المقفلة، لقسم «الاعتماد» في الإدارة
+    settings: () => panel(),
     // موعد التذكير يُكتب في مخزن الملفات أيضًا، فيقرؤه المؤقت كل 10 دقائق دون أن يوقظ القاعدة
-    async settings_set({ wm, late }, { user: u }) { const o = await settings(), lt = JSON.stringify({ on: late.on, d: late.d, h: late.h });
-      if (notify) await notify.setLate(late);
+    async settings_set({ wm, late }, { user: u }) { const o = await settings(), str = x => JSON.stringify({ on: x.on, at: x.at, d: x.d, h: x.h }), nw = { on: late.on, h: late.h, ...(late.at === o.late.at ? { at: o.late.at, d: o.late.d } : lateSet(late.at, o.late)) }, lt = str(nw);
+      // التاريخ الذي اختير الآن لا يكون قد مضى. وما حُفظ سابقًا يبقى، لأنه يتكرر
+      if (late.on && (late.at !== o.late.at || late.h !== o.late.h)) { const n = Date.now() + 3 * 36e5, day = late.at && late.at !== o.late.at ? late.at : lateNext(o.late, Date.now()).slice(0, 10); if (Date.parse(day + 'T' + String(late.h).padStart(2, '0') + ':00:00Z') <= n) throw no('هذا الموعد مضى. اختر تاريخًا وساعة بعد الآن.'); if (Date.parse(day) > n + 366 * 864e5) throw no('اختر تاريخًا خلال سنة من اليوم.'); }
+      if (notify) await notify.setLate(nw);
       await tx(async c => { const set = (k, v) => c.query('INSERT INTO st_settings (key, val) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET val = $2, at = now()', [k, v]);
-        if (wm !== o.wm) { await set('wm', wm ? '1' : '0'); await log(c, u, 'set_wm', null, { name: wm ? 'تشغيل' : 'تعطيل' }); } if (lt !== JSON.stringify({ on: o.late.on, d: o.late.d, h: o.late.h })) { await set('late', lt); await log(c, u, 'set_late', null, { name: late.on ? 'يوم ' + late.d + ' الساعة ' + late.h + ':00' : 'إيقاف' }); } });
-      wmAt = 0; return settings(); },
+        if (wm !== o.wm) { await set('wm', wm ? '1' : '0'); await log(c, u, 'set_wm', null, { name: wm ? 'تشغيل' : 'تعطيل' }); } if (lt !== str(o.late)) { await set('late', lt); await log(c, u, 'set_late', null, { name: nw.on ? (nw.at ? 'من ' + nw.at.replace(/-/g, '/') : 'يوم ' + nw.d) + ' الساعة ' + nw.h + ':00، كل شهر' : 'إيقاف' }); } });
+      wmAt = 0; return panel(); },
     async handover(b, ctx) { needSure(ctx); const u = ctx.user; await target(b.to); if (b.to === b.from) throw no('اختر وكيلًا آخر.'); if (b.on > today()) throw no('التاريخ بعد اليوم.');
       const n = await tx(async c => { const months = await closedNow(c), { rows } = await c.query(`SELECT ${COLS} FROM st_cases WHERE holder = $1 AND is_open ORDER BY auto FOR UPDATE`, [b.from]);
         for (const r of rows) { const spans = structuredClone(r.spans), s = spans[spans.length - 1]; checkOn(r, s, b.on); s.moves.push({ from: b.from, to: b.to, on: b.on }); shut(months, r.spans, spans, r.hasr);

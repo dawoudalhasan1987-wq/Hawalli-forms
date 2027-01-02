@@ -86,21 +86,33 @@
   <div class="card"><h2>آخر ثلاثة أشهر</h2><div id="o-cmp"></div><details><summary>الجدول الكامل للباقية والواردة</summary><div class="scroll" id="o-tab"></div></details></div>
  </section>
  <section id="t-state" hidden><div class="card"><div class="flt"><h2>من اعتمد إحصائيته</h2><button type="button" class="sec sm" id="st-p" hidden>الإشعارات</button><span data-mon></span></div><div id="o-st"></div></div><div class="card" id="st-c"></div></section>
- <section id="t-lists" hidden><div class="card">
+ <section id="t-users" hidden>
+  <div class="adt k-l" id="ad-t" role="tablist" aria-label="أقسام الإدارة"></div>
+  <div class="adp" id="ad-u" role="tabpanel" hidden>
+   <div id="us-w"></div>
+   <div class="s3" id="us-c"></div>
+   <div class="card"><div class="lh"><h2>وكلاء النيابة حسب الأقدمية</h2><span id="us-n" class="mut"></span></div><div class="btns"><button type="button" class="pri sm" id="us-add">إضافة مستخدم</button><button type="button" class="sec" id="us-list">إضافة قائمة</button><button type="button" class="sec" id="us-bulk" hidden>بيانات كبيرة لقياس السرعة</button></div><div id="us-a"></div>
+   <h2>الإدارة</h2><div id="us-m"></div><h2>مستخدمو النماذج فقط</h2><div id="us-f"></div>
+   </div>
+   <div class="card"><h2>تصحيح رقم آلي</h2><p class="mut">لقضية كُتب رقمها خطأ ثم نُقلت إلى وكيل آخر.</p><div class="btns"><button type="button" class="sec" id="fx-go">تصحيح رقم آلي</button></div></div>
+  </div>
+  <div class="adp ad2" id="ad-m" role="tabpanel" hidden>
+   <div class="card"><div class="flt"><h2>إقفال الشهر</h2><span data-mon></span></div><div id="ad-c"></div><div id="ad-h"></div></div>
+   <div class="card" id="us-set"><div id="se-b"><p class="mut">جارٍ التحميل…</p></div></div>
+  </div>
+  <div class="adp" id="ad-s" role="tabpanel" hidden>
+   <div class="card"><div id="se-wb"><p class="mut">جارٍ التحميل…</p></div></div>
+   <div class="card"><h2>القوائم</h2>
   <div class="chips" id="ls-k"></div><p class="mut" id="ls-h"></p>
   <form id="ls-f"><label class="l"><span id="ls-l"></span><input type="text" id="ls-n" maxlength="90" autocomplete="off"></label><div class="chips" id="ls-cw"><label class="chip"><input type="checkbox" id="ls-c"><span>ضمن الأكثر استعمالًا</span></label></div><p class="note bad" id="ls-m" role="alert"></p><div class="btns"><button class="pri sm" id="ls-go">إضافة إلى القائمة</button></div></form>
   <div id="ls-b"></div>
- </div></section>
- <section id="t-users" hidden>
-  <div id="us-w"></div>
-  <div class="s3" id="us-c"></div>
-  <div class="card"><div class="lh"><h2>وكلاء النيابة حسب الأقدمية</h2><span id="us-n" class="mut"></span></div><div class="btns"><button type="button" class="pri sm" id="us-add">إضافة مستخدم</button><button type="button" class="sec" id="us-list">إضافة قائمة</button><button type="button" class="sec" id="us-bulk" hidden>بيانات كبيرة لقياس السرعة</button></div><div id="us-a"></div>
-  <h2>الإدارة</h2><div id="us-m"></div><h2>مستخدمو النماذج فقط</h2><div id="us-f"></div>
+   </div>
   </div>
-  <div class="card" id="us-set"><h2>الإعدادات</h2><div id="se-b"><p class="mut">جارٍ التحميل…</p></div></div>
-  <div class="card"><h2>سلامة السجل</h2><p class="mut">كل سطر في السجل مرتبط بالذي قبله، فيكشف الفحص أي تعديل أو حذف من خارج التطبيق.</p><p class="note" id="ck-m" role="status"></p><div class="btns"><button type="button" class="sec" id="ck-go">فحص السلامة</button></div>
-  <details id="us-log"><summary>سجل الإدارة</summary><div class="chips" id="lg-g"></div><div id="us-ll"></div><button type="button" class="lnk" id="lg-m" hidden>عرض الأقدم</button></details></div>
-  <div class="card"><h2>نسخة من البيانات</h2><p class="mut">نزّلها آخر كل شهر واحفظها خارج الموقع. ليس فيها أسماء أطراف ولا أرقام سرية.</p><div class="btns"><button type="button" class="sec" id="ex-c">كل القضايا في جدول Excel</button><button type="button" class="sec" id="ex-j">نسخة كاملة للاسترجاع</button></div><p class="note" id="ex-m" role="status"></p><h2>تصحيح رقم آلي</h2><p class="mut">لقضية كُتب رقمها خطأ ثم نُقلت إلى وكيل آخر.</p><div class="btns"><button type="button" class="sec" id="fx-go">تصحيح رقم آلي</button></div></div>
+  <div class="adp ad2" id="ad-a" role="tabpanel" hidden>
+   <div class="card" id="us-log"><h2>سجل الإدارة</h2><div class="chips" id="lg-g"></div><div id="us-ll"></div><button type="button" class="lnk" id="lg-m" hidden>عرض الأقدم</button></div>
+   <div class="card"><h2>فحص السلامة</h2><p class="mut">كل سطر في السجل مرتبط بالذي قبله، فيكشف الفحص أي تعديل أو حذف من خارج التطبيق.</p><p class="note" id="ck-m" role="status"></p><div class="btns"><button type="button" class="sec" id="ck-go">فحص الآن</button></div>
+   <h2>نسخة من البيانات</h2><p class="mut">نزّلها آخر كل شهر واحفظها خارج الموقع. ليس فيها أسماء أطراف ولا أرقام سرية، ويُطلب رقمك السري قبل التنزيل.</p><div class="btns"><button type="button" class="sec" id="ex-c">كل القضايا في جدول Excel</button><button type="button" class="sec" id="ex-j">نسخة كاملة للاسترجاع</button></div><p class="note" id="ex-m" role="status"></p></div>
+  </div>
  </section>
 </main>
 <div class="act k-l" id="act" hidden><b id="act-n"></b><button type="button" data-a="disp">تصرف</button><button type="button" data-a="move">نقل</button><button type="button" data-a="why">آخر إجراء</button><button type="button" class="x" data-a="none" aria-label="إلغاء التحديد">إلغاء</button></div>

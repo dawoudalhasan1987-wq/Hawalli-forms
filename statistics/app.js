@@ -19,9 +19,13 @@
   const months = []; for (let i = 1; i >= -14; i--) { const m = K.shift(nowM, i); if (m >= '2026-10') months.push(m); } if (!months.includes(S.m)) S.m = first;
   const opt = (v, t, s) => `<option value="${esc(v)}"${v === s ? ' selected' : ''}>${E(t)}</option>`;
   const drawMonths = () => { $('mon').innerHTML = months.map(m => opt(m, monthName(m), S.m)).join(''); };
-  const TABS = () => KIT.STATS[S.me.role], SECT = ['list', 'case', 'add', 'names', 'print', 'guide', 'office', 'state', 'lists', 'users'], ASK = t => ['users', 'lists', 'agent'].includes(t) ? t : 'office';
+  const TABS = () => KIT.STATS[S.me.role], SECT = ['list', 'case', 'add', 'names', 'print', 'guide', 'office', 'state', 'users'];
+  // «الإدارة» لمدير النظام: أربعة أقسام في شاشة واحدة، ولكل قسم بياناته من الخادم
+  const AD = [['u', 'المستخدمون', 'users', 'users'], ['m', 'الاعتماد', 'check', 'office'], ['s', 'الإعدادات', 'list', 'lists'], ['a', 'الأمان', 'key', 'users']], adOf = k => AD.find(x => x[0] === k) || AD[0], ASK = t => t === 'users' ? adOf(S.ad)[3] : t === 'agent' ? t : 'office';
+  // رابط محفوظ لشاشة القوائم قبل أن تدخل في الإدارة
+  const way = (t, s) => { if (t === 'lists') { S.ad = 's'; return 'users'; } if (s) S.ad = adOf(s)[0]; return t; }; S.ad = 'u';
   const back = () => { if (history.state && history.state.c) history.back(); else open(S.tab === 'agent' ? S.from : 'list'); };
-  function drawHead() { const t = S.tab, c = t === 'case' && S.cases.find(x => x.id === S.cid), g = t === 'agent' && S.see, L = TABS().find(x => x[0] === t), sub = ['users', 'lists', 'guide'].includes(t) ? '' : monthName(S.m);
+  function drawHead() { const t = S.tab, c = t === 'case' && S.cases.find(x => x.id === S.cid), g = t === 'agent' && S.see, L = TABS().find(x => x[0] === t), sub = ['users', 'guide'].includes(t) ? '' : monthName(S.m);
     KIT.head({ on: c ? 'list' : g ? S.from : t, title: c ? hz(c.hasr) : g ? g.name : L ? L[1] : '', sub: c ? 'القضايا، ' + sub : ['إحصائية الوكلاء', sub].filter(Boolean).join('، '), back: c || g ? back : null }); document.title = c ? 'القضايا' : g ? 'إحصائية وكيل' : L ? L[1] : 'إحصائية الوكلاء'; }
   // رقم آلي صححه مدير النظام: تنتقل الأسماء المحفوظة على هذا الجهاز إلى الرقم الصحيح، مرة واحدة لكل تصحيح
   function useFixes(L) { S.ren = L || []; const k = 'fix-' + S.who, last = +LS.g(k) || 0, N = S.ren.filter(x => x[0] > last); if (!N.length) return; const all = NAMES.all(S.who), ch = {};
@@ -36,7 +40,7 @@
     if (S.live && fresh) { S.shown = t; if (sec === 'print') { pvN++; $('pv').innerHTML = ''; $('p-msg').textContent = ''; } const e = $('t-' + sec); e.classList.remove('k-in'); void e.offsetWidth; e.classList.add('k-in'); }
     render(); if (!S.live) return; if (t === 'names') drawNames(); if (t === 'add' && !$('rows').children.length) loadDraft();
   }
-  const open = t => { const need = S.me.role !== 'agent' && t !== 'agent' && !has(ASK(t)); setTab(t); try { t === 'case' || t === 'agent' ? history.pushState({ c: 1 }, '') : history.replaceState(null, '', '?t=' + S.tab); } catch (e) { } scrollTo(0, 0); if (need) load(); };
+  const open = (t, s) => { t = way(t, s); const need = S.me.role !== 'agent' && t !== 'agent' && !has(ASK(t)); setTab(t); try { t === 'case' || t === 'agent' ? history.pushState({ c: 1 }, '') : history.replaceState(null, '', '?t=' + S.tab + (S.tab === 'users' && S.ad !== 'u' ? '&s=' + S.ad : '')); } catch (e) { } scrollTo(0, 0); if (need) load(t === 'users' && S.live); };
   addEventListener('popstate', () => { if (S.live && S.tab === 'case') { setTab('list'); scrollTo(0, S.y || 0); } else if (S.tab === 'agent') { setTab(S.from); scrollTo(0, S.y || 0); if (!has('office')) load(); } });
   // المدير يضغط اسم الوكيل فتفتح إحصائيته كما هي عنده، بلا أسماء الأطراف وللقراءة فقط
   const seeAgent = id => { const g = S.rep.agents.find(a => a.id === id); if (!g) return; S.from = S.tab; S.y = scrollY; S.see = { ...g, cases: null }; mem.agent = null; $('pv').innerHTML = ''; setTab('agent'); try { history.pushState({ c: 1 }, ''); } catch (e) { } scrollTo(0, 0); load(); };
@@ -44,7 +48,7 @@
   KIT.nav = a => { const t = new URL(a.href, location.href).searchParams.get('t'); if (!S.me || !t || !a.href.startsWith(KIT.root + 'statistics/')) return false; open(t); return true; };
   $('c-back').onclick = back; $('q-i').innerHTML = IC('search', 20); $('l-add').innerHTML = IC('plus', 18) + 'إدخال قضايا'; $('l-add').onclick = () => open('add'); $('o-pr').innerHTML = IC('print', 18) + 'طباعة الكشف'; $('o-pr').onclick = () => open('print'); $('pdf').innerHTML = IC('down', 18) + 'تنزيل PDF';
   $('mon').onchange = e => { S.m = e.target.value; LS.s('m', S.m); S.sel.clear(); load(true); };
-  const reload = () => { saveDraft(); load(); };
+  const reload = () => { saveDraft(); SE = null; lgOn = false; load(); };
   KIT.extra = () => [['sync', 'تحديث البيانات', reload, '', 1]]; $('net').onclick = e => { if (e.target.closest('button')) reload(); };
 
   // ---------- أدوات ----------
@@ -301,15 +305,29 @@
   }
   $('o-type').onchange = e => { S.ot = e.target.value; drawOffice(); };
   // إقفال الشهر: قرار المدير أو نائبه أو مدير النظام. تُحفظ الكشوف كما هي، ولا يتغير الشهر إلا بإعادة فتحه
-  async function shutMonth(a, t) { if (busy) return; busy = true; const g = $('d-go'); if (g) g.disabled = true; try { const r = await API(a, { month: S.m }); stock('office', r); S.rep = r; close(); render(); toast(t); } catch (e) { const x = fail(e); if ($('dlg').open) dmsg(x); else toast(x); } finally { busy = false; if (g) g.disabled = false; } }
-  function drawClose() { const c = S.rep.closed, o = S.rep.reopened, n = monthName(S.m), b = $('st-c'), late = S.rep.agents.filter(g => g.active && !S.rep.subs.some(s => s.user_id === g.id && s.fig === S.rep.report.rows[g.id].fig));
-    b.hidden = S.m > nowM; b.innerHTML = c ? `<h2>${E(n + ' مقفل')}</h2><p>${E(shutBy(c) + '.')}</p><p class="mut">لا يتغير فيه شيء، وتُطبع كشوفه كما كانت عند الإقفال.</p><button type="button" class="sec" id="cl-go">إعادة فتح الشهر</button>`
-      : `<h2>${E('إقفال ' + n)}</h2>${o ? `<p class="note bad">${E('أُعيد فتحه في ' + sl(kd(new Date(o.at))) + ' بواسطة ' + o.by + '، ولم يُقفل بعدها.')}</p>` : ''}<p class="mut">أقفله بعد مراجعة الكشوف، فلا تتغير أرقامه بعد طباعتها.</p><button type="button" class="pri" id="cl-go">إقفال الشهر</button>`;
-    $('cl-go').onclick = () => c ? dialog(`<h2>${E('إعادة فتح ' + n)}</h2><p>يستطيع الوكلاء بعدها تعديل أرقامه، وقد تختلف عن الكشوف المطبوعة. ويُسجل اسمك والوقت.</p><button type="button" class="sec dan" id="d-go">إعادة الفتح</button><button type="button" class="sec" data-close>رجوع</button>`, () => { $('d-go').onclick = () => shutMonth('reopen', 'فُتح ' + n + ' من جديد.'); })
+  async function shutMonth(a, t, m = S.m) { if (busy) return; busy = true; const g = $('d-go'); if (g) g.disabled = true; try { const r = await API(a, { month: m }); if (m === S.m) { stock('office', r); S.rep = r; } SE = null; close(); render(); toast(t); if (m !== S.m) load(); } catch (e) { const x = fail(e); if ($('dlg').open) dmsg(x); else toast(x); } finally { busy = false; if (g) g.disabled = false; } }
+  const askOpen = m => dialog(`<h2>${E('إعادة فتح ' + monthName(m))}</h2><p>يستطيع الوكلاء بعدها تعديل أرقامه، وقد تختلف عن الكشوف المطبوعة. ويُسجل اسمك والوقت.</p><button type="button" class="sec dan" id="d-go">إعادة الفتح</button><button type="button" class="sec" data-close>رجوع</button>`, () => { $('d-go').onclick = () => shutMonth('reopen', 'فُتح ' + monthName(m) + ' من جديد.', m); });
+  // بطاقة الإقفال نفسها في «المتابعة» وفي قسم «الاعتماد» من الإدارة، وتُرسم في الظاهرة منهما وحدها
+  function drawClose(ad) { const c = S.rep.closed, o = S.rep.reopened, n = monthName(S.m), b = $(ad ? 'ad-c' : 'st-c'), A = S.rep.agents.filter(g => g.active), late = A.filter(g => !S.rep.subs.some(s => s.user_id === g.id && s.fig === S.rep.report.rows[g.id].fig)), far = S.m > nowM, h = t => ad ? '' : `<h2>${E(t)}</h2>`; $(ad ? 'st-c' : 'ad-c').innerHTML = '';
+    if (!ad) b.hidden = far; else if (far) { b.innerHTML = `<p class="mut">${E('لم يبدأ ' + n + ' بعد.')}</p>`; return; }
+    b.innerHTML = c ? `${h(n + ' مقفل')}<p>${ad ? `<b class="tag d">${E(n + ' مقفل.')}</b> ` : ''}${E(shutBy(c) + '.')}</p><p class="mut">لا يتغير فيه شيء، وتُطبع كشوفه كما كانت عند الإقفال.</p><button type="button" class="sec" id="cl-go">إعادة فتح الشهر</button>`
+      : `${h('إقفال ' + n)}${o ? `<p class="note bad">${E('أُعيد فتحه في ' + sl(kd(new Date(o.at))) + ' بواسطة ' + o.by + '، ولم يُقفل بعدها.')}</p>` : ''}${ad ? `<p>${E(A.length ? 'اعتمد ' + (A.length - late.length) + ' من ' + A.length + (A.length > 10 ? ' وكيلًا.' : '.') : 'لا يوجد وكلاء بعد.')}</p>` : ''}<p class="mut">${ad ? 'بعد الإقفال لا تتغير أرقامه، وتُطبع كشوفه كما كانت.' : 'أقفله بعد مراجعة الكشوف، فلا تتغير أرقامه بعد طباعتها.'}</p><button type="button" class="pri" id="cl-go">${E(ad ? 'إقفال ' + n : 'إقفال الشهر')}</button>`;
+    $('cl-go').onclick = () => c ? askOpen(S.m)
       : dialog(`<h2>${E('إقفال ' + n)}</h2><p>بعد الإقفال لا يضيف الوكلاء إلى هذا الشهر ولا يغيرون أرقامه. القضايا الباقية يكملونها في الشهور التالية كالمعتاد.</p>${S.m === nowM ? '<p class="note bad">الشهر لم ينتهِ بعد، فلن تُقبل فيه قضايا جديدة.</p>' : ''}${late.length ? `<p class="note bad">${E('لم يعتمد إحصائيته: ' + late.slice(0, 6).map(g => g.name).join('، ') + (late.length > 6 ? '، وغيرهم (' + late.length + ')' : '') + '.')}</p>` : ''}<button type="button" class="pri" id="d-go">إقفال الشهر</button><button type="button" class="sec" data-close>رجوع</button>`, () => { $('d-go').onclick = () => shutMonth('close', 'أُقفل ' + n + '.'); }); }
   function drawState() { drawClose(); $('st-p').hidden = !PUSH.boss(); $('st-p').onclick = () => PUSH.open();
     $('o-st').innerHTML = `<table><tr><th class="n">وكيل النيابة</th><th>الواردة المدخلة</th><th>الحالة</th></tr>${S.rep.agents.map((g, i) => { const r = S.rep.report.rows[g.id], s = S.rep.subs.find(x => x.user_id === g.id), T = stateOf(s, r.fig, r.entered); return `<tr><td class="n"><button type="button" class="lnk" data-g="${g.id}">${E((i + 1) + '. ' + g.name)}</button></td><td>${E(r.entered)}</td><td><span class="tag ${T[0]}">${E(T[1])}</span></td></tr>`; }).join('')}</table>`;
   }
+
+  // ---------- الإدارة: أقسامها الأربعة ----------
+  let lgOn = false; const late0 = () => { $('ad-c').innerHTML = '<p class="mut">جارٍ التحميل…</p>'; };
+  function drawAdmin() { const k = S.ad; if (!$('ad-t').children.length) $('ad-t').innerHTML = AD.map(x => `<button type="button" role="tab" id="adt-${x[0]}" data-ad="${x[0]}" aria-controls="ad-${x[0]}">${IC(x[2], 20)}<span>${x[1]}</span></button>`).join('');
+    for (const x of AD) { const on = x[0] === k, b = $('adt-' + x[0]); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('ad-' + x[0]).hidden = !on; $('ad-' + x[0]).setAttribute('aria-labelledby', b.id); }
+    if (k === 'u') drawUsers(); else if (k === 'm') has('office') && S.rep ? drawClose(true) : late0(); else if (k === 's') drawItems(); else { drawCheck(); if (!lgOn) drawLog(); } lgOn = k === 'a'; if (k === 'm' || k === 's') { if (SE) { if (k === 'm') drawShut(); } else drawSet(); } }
+  $('ad-t').onclick = e => { const b = e.target.closest('[data-ad]'); if (b && b.dataset.ad !== S.ad) open('users', b.dataset.ad); };
+  $('ad-t').onkeydown = e => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!d) return; e.preventDefault(); const k = AD[(AD.findIndex(x => x[0] === S.ad) + d + AD.length) % AD.length][0]; open('users', k); $('adt-' + k).focus(); };
+  // الشهور المقفلة غير المعروض، أحدثها أولًا
+  function drawShut() { $('ad-h').innerHTML = SE.shut.filter(x => x.month !== S.m).map(x => `<div class="lgr d"><i></i><span>${E(monthName(x.month) + ' مقفل')}<small>${E(x.by + '، ' + dl(kd(new Date(x.at))))}</small></span><button type="button" class="lnk" data-op="${esc(x.month)}">إعادة فتح</button></div>`).join(''); }
+  $('ad-h').onclick = e => { const b = e.target.closest('[data-op]'); if (b) askOpen(b.dataset.op); };
 
   // ---------- مدير النظام: الوكلاء والرموز ----------
   const agentsU = () => S.users.filter(u => u.role === 'agent');
@@ -328,14 +346,23 @@
     return `<div class="lgr ${WARN.includes(x.action) ? 'o' : x.action === 'month_close' ? 'd' : ''}"><i></i><span>${E(t)}${m ? `<small>${E(m)}</small>` : ''}</span><b>${E(dl(kd(new Date(x.at))) + ' ' + new Date(+new Date(x.at) + 3 * 36e5).toISOString().slice(11, 16))}</b></div>`; };
   let lgG = 'all', lgB = 0, lgN = 0; async function drawLog(more) { const b = $('us-ll'), n = ++lgN; $('lg-g').innerHTML = radio('lg-r', [['all', 'الكل'], ['in', 'الدخول'], ['users', 'الحسابات'], ['month', 'الشهر والقضايا'], ['out', 'التصدير والطباعة'], ['set', 'الإعدادات']], lgG); if (!more) { b.textContent = 'جارٍ التحميل…'; lgB = 0; }
     try { const r = await API('log', { group: lgG, before: lgB }); if (n !== lgN) return; const h = r.log.map(logLine).join(''); if (more) b.insertAdjacentHTML('beforeend', h); else b.innerHTML = h || '<p class="mut">لا شيء بعد.</p>'; if (r.log.length) lgB = r.log.at(-1).id; $('lg-m').hidden = !r.more; } catch (x) { if (n === lgN) { const t = dg(fail(x)); more ? toast(t) : b.textContent = t; } } }
-  $('us-log').ontoggle = e => { if (e.target.open) drawLog(); }; $('lg-g').onchange = e => { lgG = e.target.value; drawLog(); }; $('lg-m').onclick = () => drawLog(true);
-  $('ck-go').onclick = async () => { const m = $('ck-m'), b = $('ck-go'); b.disabled = true; m.className = 'note'; m.textContent = 'يُفحص السجل…'; try { const r = await API('check', {}); m.className = 'note ' + (r.ok ? 'ok' : 'bad'); m.textContent = dg(r.ok ? 'السجل سليم، ولم يُغيَّر فيه شيء. فُحص ' + r.n + ' سطرًا.' : 'تغيّر السجل من خارج التطبيق' + (r.near ? '، قرب ' + dl(kd(new Date(r.near))) : '') + '. لا تحذف شيئًا، ونزّل نسخة كاملة الآن.'); } catch (x) { m.className = 'note bad'; m.textContent = dg(fail(x)); } finally { b.disabled = false; } };
+  $('lg-g').onchange = e => { lgG = e.target.value; drawLog(); }; $('lg-m').onclick = () => drawLog(true);
+  // آخر فحص يبقى ظاهرًا بوقته حتى الفحص التالي أو الخروج
+  let CK = null; function drawCheck() { const m = $('ck-m'), r = CK || (KEEP.get('check') || {}).r; if (!r) return; m.className = 'note ' + (r.ok ? 'ok' : 'bad'); m.textContent = dg(r.ok ? 'السجل سليم، ولم يُغيَّر فيه شيء. فُحص ' + r.n + ' سطرًا، ' + dl(kd(new Date(r.at))) + ' ' + hm(r.at) + '.' : 'تغيّر السجل من خارج التطبيق' + (r.near ? '، قرب ' + dl(kd(new Date(r.near))) : '') + '. لا تحذف شيئًا، ونزّل نسخة كاملة الآن.'); }
+  $('ck-go').onclick = async () => { const m = $('ck-m'), b = $('ck-go'); b.disabled = true; m.className = 'note'; m.textContent = 'يُفحص السجل…'; try { const r = await API('check', {}); CK = { ok: r.ok, n: r.n, near: r.near, at: Date.now() }; KEEP.put('check', CK); drawCheck(); } catch (x) { m.className = 'note bad'; m.textContent = dg(fail(x)); } finally { b.disabled = false; } };
   // الإعدادات: العلامة المائية وموعد التذكير
   const hour = h => (h % 12 || 12) + (h < 12 ? ' صباحًا' : h === 12 ? ' ظهرًا' : ' مساءً'), WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']; let SE = null, seN = 0;
-  async function drawSet(r) { const b = $('se-b'); if (!r) { const n = ++seN; try { r = await API('settings', {}); } catch (x) { if (n === seN) b.textContent = dg(fail(x)); return; } if (n !== seN) return; } SE = r;
-    b.innerHTML = `<label class="k-sw"><input type="checkbox" id="se-w"${r.wm ? ' checked' : ''}><span>العلامة المائية<small>رمز المستخدم والتاريخ بخط خافت على شاشات الإحصائية، ولا تظهر في المطبوع</small></span></label><label class="k-sw"><input type="checkbox" id="se-l"${r.late.on ? ' checked' : ''}><span>تذكير المتأخرين في الاعتماد<small>إشعار كل شهر لمدير النيابة ونوابه ومدير النظام</small></span></label>`
-      + (r.late.on ? `<div class="st2"><label class="l">يوم الشهر<select id="se-d">${Array.from({ length: 25 }, (_, i) => opt(i + 1, String(i + 1), r.late.d)).join('')}</select></label><label class="l">الساعة<select id="se-h">${Array.from({ length: 16 }, (_, i) => opt(i + 6, hour(i + 6), r.late.h)).join('')}</select></label></div><p class="mut" id="se-n">${E('القادم: ' + WD[new Date(r.next.slice(0, 10)).getUTCDay()] + ' ' + dl(r.next.slice(0, 10)) + '، ' + hour(+r.next.slice(11, 13)) + '. وإن وافق الجمعة أو السبت فالأحد.')}</p>` : ''); }
-  $('se-b').onchange = async () => { const o = SE, v = { wm: $('se-w').checked, late: { on: $('se-l').checked, d: $('se-d') ? +$('se-d').value : o.late.d, h: $('se-h') ? +$('se-h').value : o.late.h } }; $('se-b').querySelectorAll('input,select').forEach(x => x.disabled = true); try { const r = await API('settings_set', v); drawSet(r); KIT.mark(r.wm); toast('حُفظ.'); } catch (x) { drawSet(o); toast(fail(x)); } };
+  const sw = (id, on, t, s) => `<label class="ad-sw"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" id="${id}"${on ? ' checked' : ''}></label>`;
+  async function drawSet(r) { const b = $('se-b'), w = $('se-wb'); if (!r) { const n = ++seN; try { r = await API('settings', {}); } catch (x) { if (n === seN) b.textContent = w.textContent = dg(fail(x)); return; } if (n !== seN) return; } SE = r; drawShut();
+    w.innerHTML = sw('se-w', r.wm, 'العلامة المائية', 'رمز المستخدم والتاريخ بخط خافت على شاشات الإحصائية وحدها، ولا تظهر في المطبوع');
+    b.innerHTML = sw('se-l', r.late.on, 'تذكير المتأخرين في الاعتماد', 'إشعار كل شهر لمدير النيابة ونوابه ومدير النظام')
+      + (r.late.on ? `<div class="st2"><label class="l">التاريخ<input type="date" id="se-d" value="${r.next.slice(0, 10)}" min="${today()}" required></label><label class="l">الساعة<select id="se-h">${Array.from({ length: 24 }, (_, i) => opt(i, hour(i), r.late.h)).join('')}</select></label></div><p id="se-n">${E('القادم: ' + lateSay(r.next.slice(0, 10), r.late.h))}</p><p class="mut">يصل في التاريخ نفسه ولو كان عطلة، ثم يتكرر كل شهر في رقم اليوم نفسه. والشهر الأقصر يصل في آخر يوم منه.</p><button type="button" class="sec" id="se-go">حفظ الموعد</button>` : ''); }
+  const lateSay = (d, h) => WD[new Date(d).getUTCDay()] + ' ' + dl(d) + (d.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + d.slice(0, 4)) + '، ' + hour(h) + '، عن إحصائية ' + monthName(K.shift(d.slice(0, 7), -1)) + '.';
+  // المفتاحان يُحفظان فور الضغط، والموعد بزر الحفظ
+  async function saveSet(v) { const o = SE, f = [...document.querySelectorAll('#us-set input,#us-set select,#us-set button,#se-w')]; f.forEach(x => x.disabled = true); try { const r = await API('settings_set', { wm: o.wm, late: { on: o.late.on, at: o.late.at, h: o.late.h }, ...v }); await drawSet(r); KIT.mark(r.wm); toast('حُفظ.'); } catch (x) { drawSet(o); toast(fail(x)); } }
+  // الموعد الذي لم يتغير يُرسل كما حُفظ، فلا يضيع رقم اليوم في شهر أقصر
+  $('se-wb').onchange = e => saveSet({ wm: e.target.checked }); $('se-b').onchange = e => { const d = $('se-d') && $('se-d').value; if (e.target.id === 'se-l') saveSet({ late: { on: e.target.checked, at: SE.late.at, h: SE.late.h } }); else $('se-n').textContent = d ? dg('اخترت: ' + lateSay(d, +$('se-h').value) + ' اضغط «حفظ الموعد» ليعمل.') : 'اختر تاريخًا.'; };
+  $('se-b').onclick = e => { if (e.target.id !== 'se-go') return; const d = $('se-d').value; if (!d) return toast('اختر تاريخًا.'); saveSet({ late: { on: true, at: d === SE.next.slice(0, 10) ? SE.late.at : d, h: +$('se-h').value } }); };
   const roleChips = v => radio('d-r', Object.entries(ROLE), v);
   // طلب من شاشة الإدارة داخل نافذة: يعرض سبب الرفض فيها
   async function admin(f) { if (busy) return; busy = true; try { await f(); drawUsers(); mem.office = null; } catch (e) { const t = fail(e); if ($('dlg').open) dmsg(t); else toast(t); } finally { busy = false; } }
@@ -396,7 +423,7 @@
   // ---------- الدخول والتشغيل ----------
   function render() { if (!S.live) return; if (S.tab === 'case') drawCase();
     if (S.tab === 'list') { const M = mine(), n = M.filter(x => x.done).length, nd = needs().length; if (S.st === 'need' && !nd) S.st = 'open'; const sx = $('flt').scrollLeft; $('flt').innerHTML = radio('f-s', [['all', 'الكل ' + M.length], ['open', 'الباقية ' + (M.length - n)], ['done', 'المتصرف فيها ' + n], ...(nd ? [['need', 'بلا آخر إجراء ' + nd]] : [])], S.st) + (M.some(x => x.type === 's') || S.type !== 'all' ? `<select name="f-t" class="cs" aria-label="نوع القضايا">${[['all', 'كل الأنواع'], ['w', 'الواردة'], ['s', 'الاستيفاء']].map(x => opt(x[0], x[1], S.type)).join('')}</select>` : ''); $('flt').scrollLeft = sx; drawList(); } else { $('act').hidden = true; nav(); }
-    if (S.tab === 'office' && S.rep) drawOffice(); if (S.tab === 'state' && S.rep) drawState(); if (S.tab === 'agent' || (S.tab === 'print' && (isAgent() || S.rep))) drawPrint(); if (S.tab === 'add') num(); if (S.tab === 'users') { drawUsers(); if (!SE) drawSet(); } if (S.tab === 'lists') drawItems(); }
+    if (S.tab === 'office' && S.rep) drawOffice(); if (S.tab === 'state' && S.rep) drawState(); if (S.tab === 'agent' || (S.tab === 'print' && (isAgent() || S.rep))) drawPrint(); if (S.tab === 'add') num(); if (S.tab === 'users') drawAdmin(); else lgOn = false; }
   // ما في الذاكرة لكل نوع من البيانات: المفتاح (ومعه الشهر)، ونصه للمقارنة، وهل أكده الخادم بعد
   let ln = 0, at = 0, chg = 0; const mem = {}, rq = {}, pend = {}, KEEP = KIT.KEEP;
   const grp = () => isAgent() ? 'load' : ASK(S.tab), kOf = g => g === 'load' || g === 'office' ? g + ':' + S.m : g === 'agent' ? 'agent:' + S.see.id + ':' + S.m : g, has = g => !!mem[g] && mem[g].k === kOf(g);
@@ -425,9 +452,9 @@
     catch (e) { if (rq[g] !== n || g !== grp()) return; const t = fail(e); if (!S.me) return; const seen = was && mem[g] && mem[g].k === k; if (!seen) for (const x of SECT) { $('t-' + x).hidden = true; $('t-' + x).classList.remove('k-w'); }
       $('net').innerHTML = `<span>${E(t + (seen ? ' المعروض بيانات الساعة ' + hm(mem[g].at) + '.' : ''))}</span><button type="button" class="sec sm">تحديث</button>`; } }
   // لا حفظ ولا اعتماد ولا طباعة على بيانات لم يؤكدها الخادم بعد: يكتمل التحديث أولًا، فإن تغير شيء يُراجع قبل الضغط من جديد
-  const ACTS = '#act [data-a]:not([data-a=none]),#c-go,#c-disp,#c-move,#c-un,#c-del,#a-go,#sub,#pdf,#p-ab,#us-add,#us-list,#us-bulk,[data-u],#ls-go,#ls-b [data-v],#cl-go'; let hold1 = false;
+  const ACTS = '#act [data-a]:not([data-a=none]),#c-go,#c-disp,#c-move,#c-un,#c-del,#a-go,#sub,#pdf,#p-ab,#us-add,#us-list,#us-bulk,[data-u],#ls-go,#ls-b [data-v],#cl-go,[data-op]'; let hold1 = false;
   document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest(ACTS); if (!b || !S.me) return; const g = grp(); if (S.live && mem[g] && !mem[g].old) return; e.preventDefault(); e.stopImmediatePropagation(); if (hold1 || !S.live) return; hold1 = true;
-    const n = chg, like = () => b.dataset.u ? document.querySelector(`[data-u="${b.dataset.u}"]`) : b.dataset.v ? [...document.querySelectorAll('#ls-b [data-v]')].find(x => x.dataset.v === b.dataset.v) : (n === chg || ['a-go', 'us-add', 'us-list', 'ls-go'].includes(b.id)) && b.isConnected ? b : null; b.classList.add('k-hd'); try { let p; do { p = pend[g] || load(); await p; } while (pend[g] && pend[g] !== p); } finally { hold1 = false; b.classList.remove('k-hd'); }
+    const n = chg, like = () => b.dataset.u ? document.querySelector(`[data-u="${b.dataset.u}"]`) : b.dataset.op ? document.querySelector(`[data-op="${b.dataset.op}"]`) : b.dataset.v ? [...document.querySelectorAll('#ls-b [data-v]')].find(x => x.dataset.v === b.dataset.v) : (n === chg || ['a-go', 'us-add', 'us-list', 'ls-go'].includes(b.id)) && b.isConnected ? b : null; b.classList.add('k-hd'); try { let p; do { p = pend[g] || load(); await p; } while (pend[g] && pend[g] !== p); } finally { hold1 = false; b.classList.remove('k-hd'); }
     if (!S.live || g !== grp()) return; if (!mem[g] || mem[g].old) return toast('تعذّر الاتصال، ولم يُحفظ شيء. أعد المحاولة بعد عودة الشبكة.'); const t = like(); if (t) t.click(); else toast('وصلت بيانات أحدث. راجعها ثم أعد المحاولة.'); }, true);
   addEventListener('online', () => { if (S.me && mem && $('net').querySelector('button')) load(); });
   // خرج من الحساب أو دخل غيره في صفحة أخرى: لا يبقى شيء معروضًا هنا
@@ -439,7 +466,7 @@
   let marked = false; const trial = t => { if (marked) return; marked = true; S.trial = !!t; $('try').hidden = !t; $('us-bulk').hidden = !t; if (t) setInterval(() => { document.querySelectorAll('iframe').forEach(f => f.remove()); $('ms').textContent = API.ms ? dg('آخر طلب ' + API.ms + ' جزءًا من ألف من الثانية.') : ''; }, 500); PRINT.mark = t ? 'نسخة معاينة - قضايا وهمية' : ''; };
   drawMonths();
   // الشاشة المطلوبة من الرابط، وما طلبته الرئيسية: قضية بعينها أو ما يحتاج إكمالًا
-  const me = KIT.AUTH.raw() || {}, want = new URLSearchParams(location.search).get('t'); let go = ''; try { go = sessionStorage.getItem('ehs-go') || ''; sessionStorage.removeItem('ehs-go'); } catch (e) { }
+  const me = KIT.AUTH.raw() || {}, Q0 = new URLSearchParams(location.search), want = way(Q0.get('t'), Q0.get('s')); let go = ''; try { go = sessionStorage.getItem('ehs-go') || ''; sessionStorage.removeItem('ehs-go'); } catch (e) { }
   if (me.role === 'forms') location.replace('../'); else {
     S.me = me; KIT.shell({ title: 'إحصائية الوكلاء' }); KIT.mark(KIT.ls.g('nnh-wm') !== '0'); S.tab = TABS().some(x => x[0] === want) ? want : TABS()[0][0]; drawHead(); S.me = null;
     { const p = me.role === 'agent' ? API('load', { month: S.m }) : API(ASK(S.tab), ASK(S.tab) === 'office' ? { month: S.m } : {}); p.catch(() => { }); pre = { m: S.m, t: ASK(S.tab), p }; }
