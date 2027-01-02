@@ -98,4 +98,4 @@ svg{display:block;flex:none}
 
 /* الجلد خلف الشاشة كلها وثابت، فلا ينقطع في الصفحات الطويلة */
 @media screen and (max-width:979px){:root:root[data-look=dark] body{background:none}:root[data-look=dark]::before{content:"";position:fixed;z-index:-1;inset:0;height:100lvh;background:var(--navy) url(img/leather.webp) 50% 0/cover;pointer-events:none}}
-.k-c,.k-note{border-width:1.5px}
+.k-c,.k-note{border-width:1.5px}.k-c svg.fi{width:34px;height:40px}@media(min-width:980px){.k-c svg.fi{width:40px;height:47px}}
