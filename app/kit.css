@@ -99,3 +99,5 @@ svg{display:block;flex:none}
 /* الجلد خلف الشاشة كلها وثابت، فلا ينقطع في الصفحات الطويلة */
 @media screen and (max-width:979px){:root:root[data-look=dark] body{background:none}:root[data-look=dark]::before{content:"";position:fixed;z-index:-1;inset:0;height:100lvh;background:var(--navy) url(img/leather.webp) 50% 0/cover;pointer-events:none}}
 .k-c,.k-note{border-width:1.5px}.k-c svg.fi{width:34px;height:40px}@media(min-width:980px){.k-c svg.fi{width:40px;height:47px}}
+
+.gq{margin:12px 0 4px;background:#fff;border-radius:12px;padding:6px;border:1px solid var(--fline)}.gq canvas{display:block;width:100%;image-rendering:pixelated}.gv{margin:12px 0 4px;border-radius:12px;overflow:hidden;background:#0b1220;aspect-ratio:1}.gv video{width:100%;height:100%;object-fit:cover;display:block}#k-gt textarea{width:100%;margin-top:12px;min-height:46vh;border:1px solid var(--fline);border-radius:12px;background:var(--fld);color:var(--ink);font:400 16px/1.9 var(--rx);padding:10px 13px}#k-gt .k-nb{width:100%;font-size:16px}#gd-h:focus{outline:0}

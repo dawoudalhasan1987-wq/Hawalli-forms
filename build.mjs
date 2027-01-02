@@ -8,11 +8,11 @@ function swap(s, a, b, what) { const n = s.split(a).length - 1; if (n !== 1) thr
 rmSync('dist', { recursive: true, force: true }); mkdirSync('dist/forms', { recursive: true });
 cpSync('app/icons', 'dist/icons', { recursive: true }); cpSync('statistics', 'dist/statistics', { recursive: true }); cpSync('app/in', 'dist/in', { recursive: true });
 // ملفات الشاشات في مجلد باسم نسختها، فلا تختلط نسخة قديمة محفوظة على جهاز بصفحة جديدة
-const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'sign.js', 'push.js', 'home.css', 'home.js', 'shell.css', 'shell.js', 'skin.css', 'skin.js'], all = [];
+const UI = ['img', 'font', 'early.js', 'guard.js', 'kit.css', 'kit.js', 'sign.js', 'guide.js', 'qr-read.js', 'push.js', 'home.css', 'home.js', 'shell.css', 'shell.js', 'skin.css', 'skin.js'], all = [];
 for (const f of UI) for (const x of /\./.test(f) ? [f] : readdirSync('app/' + f).map(y => f + '/' + y)) all.push([x, readFileSync('app/' + x)]);
 all.push(['calc.js', readFileSync('statistics/calc.js')]);
 // ملفات الإحصائية معها، فتُحفظ على الجهاز. وخطوط المطبوع وشعاراته كبيرة، فتُحفظ عند أول طباعة لا عند التثبيت
-const ST = ['config.js', 'names.js', 'api.js', 'print.js', 'view.js', 'app.js', 'fonts.css', 'logos.js', 'style.css'], LATER = ['st/fonts.css', 'st/logos.js'];
+const ST = ['config.js', 'names.js', 'api.js', 'print.js', 'view.js', 'app.js', 'fonts.css', 'logos.js', 'style.css'], LATER = ['st/fonts.css', 'st/logos.js', 'qr-read.js'];
 for (const f of ST) all.push(['st/' + f, f === 'style.css' ? Buffer.from(read('statistics/' + f).replaceAll('../ui/', '../')) : readFileSync('statistics/' + f)]);
 const V = hash(all.map(x => x[0] + hash(x[1])).join()), ui = 'ui/' + V + '/';
 for (const d of ['img', 'font', 'st']) mkdirSync('dist/' + ui + d, { recursive: true });
@@ -57,6 +57,7 @@ const own = [...h.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)]
 const csp = x => `default-src 'none'; script-src 'self'${x}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`;
 writeFileSync('dist/_headers', [['/', ''], ['/index.html', ''], ['/forms/*', ' ' + own.join(' ')]].map(([p, x]) => `${p}\n  Content-Security-Policy: ${csp(x)}\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  X-Robots-Tag: noindex\n`).join(''));
 
+cpSync('app/qr-read.LICENSE.txt', 'dist/' + ui + 'qr-read.LICENSE.txt');
 const files = ['./', './in/', './forms/', './statistics/', './manifest.webmanifest', ...readdirSync('dist/icons').filter(f => /^(icon|badge)-/.test(f)).map(f => './icons/' + f), ...all.filter(x => !LATER.includes(x[0])).map(x => './' + ui + x[0])].sort();
 const version = hash(read('app/sw.js') + files.map(f => f + hash(readFileSync('dist/' + (f.endsWith('/') ? f.slice(2) + 'index.html' : f.slice(2))))).join());
 writeFileSync('dist/sw.js', read('app/sw.js').replace('@VERSION@', version).replace('@FILES@', JSON.stringify(files)));

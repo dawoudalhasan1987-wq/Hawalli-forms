@@ -21,7 +21,7 @@
     async unpack(w, t, pw, over) { const o = parse(t); let names = o.names;
       if (o.data) names = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(o.iv) }, await key(pw, un(o.salt), Math.min(+o.rounds || ROUNDS, 2e6)), un(o.data))));
       const all = read(w), r = { added: 0, changed: 0, kept: 0 };
-      for (const [id, v] of Object.entries(names)) { if (!/^\d{9}$/.test(id) || !Array.isArray(v)) continue; const n = [0, 1].map(i => String(v[i] || '').split('\n').filter(x => x.trim()).slice(0, 60).map(x => x.slice(0, 200)).join('\n')), p = all[id] || ['', ''], add = [0, 1].some(i => n[i] && !p[i]), diff = [0, 1].some(i => n[i] && p[i] && n[i] !== p[i]);
+      for (const [id, v] of Object.entries(names)) { if (!/^(\d{9}|N\d{8})$/.test(id) || !Array.isArray(v)) continue; const n = [0, 1].map(i => String(v[i] || '').split('\n').filter(x => x.trim()).slice(0, 60).map(x => x.slice(0, 200)).join('\n')), p = all[id] || ['', ''], add = [0, 1].some(i => n[i] && !p[i]), diff = [0, 1].some(i => n[i] && p[i] && n[i] !== p[i]);
         if (!add && !diff) continue; all[id] = [0, 1].map(i => over ? n[i] || p[i] : p[i] || n[i]); if (diff && over) r.changed++; else if (add) r.added++; if (diff && !over) r.kept++; }
       if (!write(w, all)) throw new Error('storage'); return r; }
   };
