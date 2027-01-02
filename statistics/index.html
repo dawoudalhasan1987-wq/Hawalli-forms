@@ -29,8 +29,9 @@
  <section id="t-case" hidden><button type="button" class="lnk pc" id="c-back">رجوع إلى القضايا</button><div class="card"><form id="cv" novalidate autocomplete="off"></form></div></section>
 
  <section id="t-cases" hidden>
-  <div class="tool"><div class="find"><input type="text" id="x-q" inputmode="text" aria-label="بحث في كل القضايا" placeholder="رقم الحصر أو الرقم الآلي، في كل القضايا" autocomplete="off"><span id="x-i"></span></div><div class="x-f" id="x-f"><select id="x-a" class="cs" aria-label="الوكيل"></select><span data-mon></span><div class="chips" id="x-s"></div></div></div>
-  <p class="x-n" id="x-n" aria-live="polite"></p><div id="x-l"></div>
+  <div class="tool"><div class="find"><input type="text" id="x-q" inputmode="text" aria-label="بحث في كل القضايا" placeholder="رقم الحصر أو الرقم الآلي، في كل القضايا" autocomplete="off"><span id="x-i"></span></div><div class="x-f" id="x-f"><select id="x-a" class="cs" aria-label="الوكيل"></select><span data-mon></span><button type="button" class="sec sm" id="x-m" aria-expanded="false" aria-controls="x-p">التهمة والتاريخ</button><div class="chips" id="x-s"></div></div></div>
+  <div class="card x-p" id="x-p" hidden><label class="l">التهمة<select id="x-cr"></select></label><div class="l">التاريخ<div class="chips" id="x-k"></div></div><div class="x-d"><label class="l">من<input type="date" id="x-d1"></label><label class="l">إلى<input type="date" id="x-d2"></label></div><button type="button" class="sec" id="x-z">مسح البحث</button></div>
+  <p class="x-n" id="x-n" aria-live="polite"></p><div id="x-l"></div><button type="button" class="sec" id="x-mo" hidden>عرض المزيد</button>
  </section>
  <section id="t-file" hidden><button type="button" class="lnk pc" id="x-b">رجوع إلى القضايا</button><div id="x-v"></div></section>
 
@@ -61,7 +62,7 @@
  <section id="t-names" hidden>
   <div class="card">
    <h2>أسماء الأطراف</h2>
-   <p class="dev">تُحفظ على هذا الجهاز فقط وتظهر في المطبوع، ولا تُرسل إلى الخادم. إن نُقلت القضية إلى وكيل آخر فإنه يكتبها على جهازه.</p>
+   <p class="dev">تُحفظ على هذا الجهاز فقط وتظهر في المطبوع، ولا تُرسل إلى الخادم. إن أُحيلت القضية إلى وكيل آخر فإنه يكتبها على جهازه.</p>
    <div class="flt"><div class="chips" id="n-flt"></div><span data-mon></span></div>
    <div id="nms"></div>
    </div>
@@ -83,7 +84,7 @@
   <h2>إدخال القضايا</h2><ol><li>افتح «إدخال قضايا»، واختر النوع والتهمة وتاريخ الورود.</li><li>اكتب الرقم الآلي ورقم الحصر لكل قضية. وإن اختلفت تهمة قضية فاخترها في صفها.</li><li>راجع سنة الحصر، ثم اضغط حفظ.</li></ol>
   <h2>قضايا ديسمبر الباقية</h2><p>تجدها جاهزة في «القضايا» برقم الحصر والتهمة، وينقصها الرقم الآلي. افتح كل قضية واكتبه، والتطبيق يذكّرك بما بقي.</p>
   <h2>القضية الباقية</h2><p>سجّل لها آخر إجراء وتاريخه وسبب البقاء. ما ينقصها يظهر في الرئيسية وفي «القضايا» باسم «بلا آخر إجراء».</p>
-  <h2>التصرف والنقل</h2><p>حدد القضية، أو أكثر من قضية، ثم اضغط «تصرف» واختر نوعه وتاريخه. تُحسب في شهر تاريخ التصرف. والنقل ينقلها إلى إحصائية الوكيل الآخر من تاريخ النقل.</p>
+  <h2>التصرف والإحالة</h2><p>حدد القضية، أو أكثر من قضية، ثم اضغط «تصرف» واختر نوعه وتاريخه. تُحسب في شهر تاريخ التصرف. والإحالة إلى وكيل آخر تدخلها في إحصائيته من تاريخ الإحالة.</p>
   <h2>متى تعتمد الإحصائية؟</h2><p>في نهاية الشهر، بعد إدخال كل قضاياه وإكمال آخر إجراء للباقية. افتح «طباعة البيان»، وراجع الأرقام، ثم اضغط «اعتماد الإحصائية». إن غيّرت شيئًا بعدها فاعتمدها من جديد. وبعد أن يقفل مدير النيابة الشهر لا يتغير فيه شيء.</p>
   <h2>أسماء الأطراف</h2><p>تُحفظ على جهازك وحده ولا تصل إلى الخادم ولا إلى مدير النيابة. إن غيّرت الجهاز أو مسحت بيانات المتصفح ضاعت، فاحفظها في ملف من شاشة «الأسماء» من وقت إلى آخر.</p>
  </article></section>
@@ -123,7 +124,7 @@
   </div>
  </section>
 </main>
-<div class="act k-l" id="act" hidden><b id="act-n"></b><button type="button" data-a="disp">تصرف</button><button type="button" data-a="move">نقل</button><button type="button" data-a="why">آخر إجراء</button><button type="button" class="x" data-a="none" aria-label="إلغاء التحديد">إلغاء</button></div>
+<div class="act k-l" id="act" hidden><b id="act-n"></b><button type="button" data-a="disp">تصرف</button><button type="button" data-a="move">إحالة</button><button type="button" data-a="why">آخر إجراء</button><button type="button" class="x" data-a="none" aria-label="إلغاء التحديد">إلغاء</button></div>
 <datalist id="zones"></datalist>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="dlg" class="k-m"><form id="dlg-f"></form></dialog>
