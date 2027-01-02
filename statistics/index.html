@@ -22,6 +22,7 @@
  <section id="t-list" hidden>
   <div class="tool"><div class="find"><input type="text" id="q" aria-label="بحث" placeholder="ابحث بالحصر أو الرقم الآلي أو التهمة"><span id="q-i"></span></div><div class="flt"><div class="chips" id="flt"></div></div><button type="button" class="pri sm pc" id="l-add"></button></div>
   <div class="lh"><span class="mc"><span data-mon></span><span id="cnt" aria-live="polite"></span></span><button type="button" class="lnk" id="all">تحديد الكل</button></div>
+  <div id="l-w"></div>
   <div id="lst"></div><div id="oth" aria-live="polite"></div>
  </section>
 
@@ -77,9 +78,10 @@
 
  <section id="t-guide" hidden><article class="card gd">
   <div class="lh"><h1>دليل الوكيل</h1><button type="button" class="sec sm" id="g-pr">طباعة الدليل</button></div>
-  <h2>أول دخول</h2><p>ادخل برمزك والرقم السري المؤقت، ثم اختر رقمًا سريًا من 6 أرقام تعرفه وحدك. إن نسيته أو قُفل حسابك فاطلب رقمًا جديدًا من مدير النظام.</p>
+  <h2>أول دخول</h2><p>ادخل برمزك، مثل PRS-101، والرقم السري المؤقت، ثم اختر رقمًا سريًا من 6 أرقام تعرفه وحدك. بعدها افتح «حسابي» ثم «الاسم والتوقيع» واكتب اسمك كما يُطبع: يُحفظ على جهازك وحده، والخادم لا يعرف إلا رمزك. إن نسيته أو قُفل حسابك فاطلب رقمًا جديدًا من مدير النظام.</p>
   <h2>الواردة والاستيفاء</h2><ul><li><b>الواردة:</b> قضية وصلت إليك لأول مرة، جديدة أو من وكيل آخر أو من نيابة أخرى.</li><li><b>الاستيفاء:</b> قضية سبق التصرف فيها ثم عادت لاستكمال التحقيق. أدخلها برقمها الآلي نفسه.</li></ul>
   <h2>إدخال القضايا</h2><ol><li>افتح «إدخال قضايا»، واختر النوع والتهمة وتاريخ الورود.</li><li>اكتب الرقم الآلي ورقم الحصر لكل قضية. وإن اختلفت تهمة قضية فاخترها في صفها.</li><li>راجع سنة الحصر، ثم اضغط حفظ.</li></ol>
+  <h2>قضايا ديسمبر الباقية</h2><p>تجدها جاهزة في «القضايا» برقم الحصر والتهمة، وينقصها الرقم الآلي. افتح كل قضية واكتبه، والتطبيق يذكّرك بما بقي.</p>
   <h2>القضية الباقية</h2><p>سجّل لها آخر إجراء وتاريخه وسبب البقاء. ما ينقصها يظهر في الرئيسية وفي «القضايا» باسم «بلا آخر إجراء».</p>
   <h2>التصرف والنقل</h2><p>حدد القضية، أو أكثر من قضية، ثم اضغط «تصرف» واختر نوعه وتاريخه. تُحسب في شهر تاريخ التصرف. والنقل ينقلها إلى إحصائية الوكيل الآخر من تاريخ النقل.</p>
   <h2>متى تعتمد الإحصائية؟</h2><p>في نهاية الشهر، بعد إدخال كل قضاياه وإكمال آخر إجراء للباقية. افتح «طباعة البيان»، وراجع الأرقام، ثم اضغط «اعتماد الإحصائية». إن غيّرت شيئًا بعدها فاعتمدها من جديد. وبعد أن يقفل مدير النيابة الشهر لا يتغير فيه شيء.</p>
@@ -95,9 +97,10 @@
  <section id="t-users" hidden>
   <div class="adt k-l" id="ad-t" role="tablist" aria-label="أقسام الإدارة"></div>
   <div class="adp" id="ad-u" role="tabpanel" hidden>
+   <input type="file" id="st-f" accept=".json,application/json" hidden><div id="us-s" class="col"></div>
    <div id="us-w"></div>
    <div class="s3" id="us-c"></div>
-   <div class="card"><div class="lh"><h2>وكلاء النيابة حسب الأقدمية</h2><span id="us-n" class="mut"></span></div><div class="btns"><button type="button" class="pri sm" id="us-add">إضافة مستخدم</button><button type="button" class="sec" id="us-list">إضافة قائمة</button><button type="button" class="sec" id="us-bulk" hidden>بيانات كبيرة لقياس السرعة</button></div><div id="us-a"></div>
+   <div class="card"><div class="lh"><h2>وكلاء النيابة حسب الأقدمية</h2><span id="us-n" class="mut"></span></div><p class="mut">اسحب من العلامة لتغيير الترتيب. تتبعه الشاشات والكشوف، ولا يتغير الرمز.</p><div class="btns"><button type="button" class="pri sm" id="us-add">إضافة مستخدم</button><button type="button" class="sec" id="us-list">إضافة قائمة</button><button type="button" class="sec" id="us-bulk" hidden>بيانات كبيرة لقياس السرعة</button></div><div id="us-a"></div>
    <h2>الإدارة</h2><div id="us-m"></div><h2>مستخدمو النماذج فقط</h2><div id="us-f"></div>
    </div>
   </div>
@@ -124,7 +127,7 @@
 <datalist id="zones"></datalist>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="dlg" class="k-m"><form id="dlg-f"></form></dialog>
-<script src="../ui/kit.js"></script><script src="../ui/sign.js"></script><script src="../ui/push.js"></script><script src="config.js"></script><script src="calc.js"></script><script src="names.js"></script><script src="api.js"></script><script src="print.js"></script><script src="view.js"></script>
+<script src="../ui/kit.js"></script><script src="../ui/sign.js"></script><script src="../ui/guide.js"></script><script src="../ui/push.js"></script><script src="config.js"></script><script src="calc.js"></script><script src="names.js"></script><script src="api.js"></script><script src="print.js"></script><script src="view.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

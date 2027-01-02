@@ -9,7 +9,7 @@
   const PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
   const SIGN = G.SIGN = {
     agent, same,
-    name: () => (rec() || {}).name || '',
+    name: () => (rec() || {}).name || '', sec: () => (rec() || {}).sec || '',
     has: () => PNG.test((rec() || {}).img || ''),
     on: () => SIGN.has() && rec().on !== false,
     img: bw => { const r = rec() || {}, x = bw && r.bw || r.img; return PNG.test(x || '') ? x : ''; },
@@ -66,6 +66,7 @@
     let d = document.getElementById('k-sig'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'k-sig'; d.className = 'k-m'; d.setAttribute('aria-labelledby', 'sg-h'); document.body.append(d);
     d.innerHTML = `<h2 id="sg-h">الاسم والتوقيع</h2><p>يُحفظان على هذا الجهاز وحده لحسابك، ولا يُرسلان إلى الخادم.</p>
 <label class="sg-l">الاسم كما يُطبع<input type="text" id="sg-n" maxlength="60" autocomplete="off"></label>
+<label class="sg-l">أمين سر التحقيق (اختياري)<input type="text" id="sg-sc" maxlength="60" autocomplete="off"></label>
 <div class="sg-l" id="sg-t">التوقيع</div>
 <div class="sg-p"><canvas id="sg-c" width="1200" height="480" role="img" aria-label="مساحة رسم التوقيع"></canvas><span id="sg-e">ارسم توقيعك هنا بإصبعك أو بالفأرة</span></div>
 <label class="sg-l" id="sg-vl" hidden>وضوح الخط<input type="range" id="sg-v" min="0" max="100" value="60"></label>
@@ -78,7 +79,7 @@
 <button type="button" class="k-r" id="sg-d" ${r0.name || r0.img ? '' : 'hidden'}><span>حذف الاسم والتوقيع من الجهاز</span></button><button type="button" class="k-r x" id="sg-q"><span>إغلاق</span></button>`;
     const $ = i => d.querySelector('#' + i), cv = $('sg-c'), c = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, H = cv.height, say = (t, b) => { $('sg-m').textContent = t || ''; $('sg-m').classList.toggle('bad', !!b); };
     let col = r0.ink === 'black' ? 'black' : 'blue', pic = null, dirty = false, had = false, last = null, lw = 7, sure = false;
-    $('sg-n').value = r0.name || g('nnh-wakeel') || ''; $('sg-n').placeholder = 'مثال: الاسم الثلاثي'; d.querySelector(`[value=${col}]`).checked = true;
+    $('sg-n').value = r0.name || g('nnh-wakeel') || ''; $('sg-n').placeholder = 'مثال: الاسم الثلاثي'; $('sg-sc').value = r0.sec || ''; d.querySelector(`[value=${col}]`).checked = true;
     const empty = e => { had = !e; $('sg-e').hidden = !e; }, wipe = () => { c.clearRect(0, 0, W, H); empty(true); };
     const put = x => { wipe(); const [w, h] = SIGN.fit(x.naturalWidth || x.width, x.naturalHeight || x.height, W * .84, H * .8); c.imageSmoothingQuality = 'high'; c.drawImage(x, (W - w) / 2, (H - h) / 2, w, h); empty(false); };
     if (SIGN.has()) load(SIGN.img()).then(i => { if (!dirty && !had) put(i); }, () => { });
@@ -94,7 +95,7 @@
     $('sg-v').oninput = show;
     d.querySelector('.sg-k').onchange = e => { col = e.target.value; if (had) { const t = tint(cv, INK[col]); c.clearRect(0, 0, W, H); c.drawImage(t, 0, 0); } };
     $('sg-s').onclick = () => { const n = $('sg-n').value.replace(/\s+/g, ' ').trim(); if (!n) { say('اكتب الاسم أولًا.', true); return $('sg-n').focus(); } if (!agent() || agent().id !== m.id) { say('تغيّر الحساب على هذا الجهاز. أغلق النافذة وافتحها من جديد.', true); return; }
-      const o = { name: n, ink: col }, t = had ? trim(cv) : null; if (had && !t) { say('التوقيع صغير جدًا. ارسمه أكبر.', true); return; }
+      const o = { name: n, sec: $('sg-sc').value.replace(/\s+/g, ' ').trim() || undefined, ink: col }, t = had ? trim(cv) : null; if (had && !t) { say('التوقيع صغير جدًا. ارسمه أكبر.', true); return; }
       if (t) Object.assign(o, { img: tint(t, INK[col]).toDataURL('image/png'), bw: col === 'black' ? undefined : tint(t, INK.black).toDataURL('image/png'), w: t.width, h: t.height }); else Object.assign(o, { img: undefined, bw: undefined, w: undefined, h: undefined });
       if (!SIGN.set(o)) { say('تعذّر الحفظ في هذا المتصفح.', true); return; } s('nnh-wakeel', n); s('nnh-wakeel-by', String(m.id)); d.close(); done(); };
     $('sg-d').onclick = () => { const b = $('sg-d').firstElementChild; if (!sure) { sure = true; b.textContent = 'اضغط مرة أخرى لتأكيد الحذف'; return; } SIGN.wipe(); s('nnh-wakeel', null); d.close(); done(); };

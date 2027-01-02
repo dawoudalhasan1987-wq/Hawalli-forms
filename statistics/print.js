@@ -76,7 +76,7 @@
   // names فارغ: نسخة المدير. تسقط خانتا المتهم والمجني عليه كاملتين، لأن الأسماء على جهاز الوكيل وحده
   function agentPages(cases, m, ag, names, y) {
     const its = K.items(cases, m).filter(x => x.who === ag.id), per = perOf(m), r = K.bayans(cases, m, [ag.id])[ag.id], P = [bayan(ag, m, r.f, y || r.y)];
-    const many = (s, w, MAX) => { const L = s.split('\n').filter(x => x.trim()); if (L.length < 2) return L[0] || ''; for (let z = 12.7, lh = 17; z > 9; z -= .5, lh = z * 1.32) { const h = nameLines(mc, L, w, z).length * lh + 5; if (h <= MAX) return { L, z, lh, h }; } return { flow: L.map((x, i) => i + 1 + '. ' + x).join(' ') }; }, hs = h => h.split('/').reverse().join('/');      // ما لا تسعه صفحة كاملة يصغر خطه، ثم يُكتب متصلًا
+    const many = (s, w, MAX) => { const L = s.split('\n').filter(x => x.trim()); if (L.length < 2) return L[0] || ''; for (let z = 12.7, lh = 17; z > 9; z -= .5, lh = z * 1.32) { const h = nameLines(mc, L, w, z).length * lh + 5; if (h <= MAX) return { L, z, lh, h }; } return { flow: L.map((x, i) => i + 1 + '. ' + x).join(' ') }; }, hs = h => h ? h.split('/').reverse().join('/') : '-';      // ما لا تسعه صفحة كاملة يصغر خطه، ثم يُكتب متصلًا
     const ord = (a, b) => (a.sp.arrived + a.c.hasr).localeCompare(b.sp.arrived + b.c.hasr), mc = document.createElement('canvas').getContext('2d');
     const list = (t, done, title) => {
       const A = its.filter(x => x.type === t && x.done === done).sort(ord), st = t === 's' ? 'ورود الاستيفاء' : 'تاريخ الورود';
@@ -85,7 +85,7 @@
       const each = i => i === K0 ? { a: 'right', w: 700 } : {};
       // القيد: الرقم والسنة، ونوعه ومخفره تحته. والمكتوب بشكل قديم يُطبع كما هو
       const qaid = p => { const x = /^([\d/]+) ([^\d].*)$/.exec(p || ''); if (!p) return ''; if (!x) return { S: [[[p, 700, Z, INK]]] }; mc.font = F(10.6, 600); return { S: [[[x[1], 700, Z, INK]], ...wrap(mc, x[2], ws[2] - 6).map(t => [[t, 600, 10.6, '#555']])] }; };
-      const rows = A.map((x, i) => { const d = x.sp.disp, v = [i + 1, { S: [[[hs(x.c.hasr), 800, Z, INK], [G.CFG.at, 600, 10.6, '#555']], [['آلي', 700, 10.8, AC], [x.c.id, 600, 10.8, INK]]] }, qaid(x.c.police), x.c.crime + (x.c.fam ? ' (عنف أسري)' : ''), ...(names ? [0, 1].map(k => many((names[x.c.id] || ['', ''])[k] || '', ws[4 + k], MAX)) : []), slash(x.sp.arrived)].concat(done ? [slash(d.on), d.kind + (d.main ? ' ' + hs(d.main) : '')] : [slash(x.sp.actOn), x.sp.act, x.sp.why]);
+      const rows = A.map((x, i) => { const d = x.sp.disp, v = [i + 1, { S: [[[hs(x.c.hasr), 800, Z, INK], [G.CFG.at, 600, 10.6, '#555']], [['آلي', 700, 10.8, AC], [x.c.id[0] === 'N' ? '-' : x.c.id, 600, 10.8, INK]]] }, qaid(x.c.police), x.c.crime + (x.c.fam ? ' (عنف أسري)' : ''), ...(names ? [0, 1].map(k => many((names[x.c.id] || ['', ''])[k] || '', ws[4 + k], MAX)) : []), slash(x.sp.arrived)].concat(done ? [slash(d.on), d.kind + (d.main ? ' ' + hs(d.main) : '')] : [slash(x.sp.actOn), x.sp.act, x.sp.why]);
         const n = Math.max(...v.map((s, k) => { if (s === '' || s.S) return 1; if (s.L || s.flow) return 1; mc.font = F(Z, each(k).w); return Math.min(3, wrap(mc, String(s), ws[k] - (k === K0 ? 14 : 8)).length); })), big = Math.max(0, ...v.map(s => s.flow ? MAX : s.h || 0)); return { v, h: Math.max(big, 34, n * 17 + 5, 20 + 13 * (v[2].S || []).length) }; });
       const pages = [[]]; let u = 0; for (const r of rows) { if (u + r.h > MAX) { pages.push([]); u = 0; } pages[pages.length - 1].push(r); u += r.h; }
       pages.forEach((rs, p) => P.push((c, n, N) => {
@@ -117,7 +117,7 @@
         if (f.moved) { text(c, 'منقولة بين الوكلاء خلال الشهر: ' + f.moved + '، تظهر واردة عند من وصلت إليه، وباقية في المجموع لأنها تُحسب للنيابة مرة واحدة.', R, y, 12.5, { a: 'right' }); y += 21; }
         if (f.joined) { text(c, 'من المتصرف فيها قضايا مضمومة: ' + f.joined + '.', R, y, 12.5, { a: 'right' }); y += 21; }
         y -= 6; const w2 = [140, 100, 100, 100, 100, 100], y0 = y, tw = 640; row(c, R, y, 25, w2, ['الشهر', 'الباقية', 'الواردة', 'المجموع', 'التصرف الكلي', 'نسبة التصرف'], o); y += 25;
-        for (let i = 0; i < 3; i++) { const g = r.total[t][i], mm = g.m; row(c, R, y, 24, w2, [G.monthName(mm), g.A, g.D, g.G, g.H, pct(g.rate)], { size: 13.3, fill: i % 2 ? SOFT : '', each: q => q ? q === 5 ? { w: 800 } : {} : { a: 'right', w: 700 } }); y += 24; } outline(c, R, y0, tw, y - y0);
+        for (let i = 0; i < 3; i++) { const g = r.total[t][i], mm = g.m; row(c, R, y, 24, w2, [G.monthName(mm)].concat(g.none ? Array(5).fill('-') : [g.A, g.D, g.G, g.H, pct(g.rate)]), { size: 13.3, fill: i % 2 ? SOFT : '', each: q => q ? q === 5 ? { w: 800 } : {} : { a: 'right', w: 700 } }); y += 24; } outline(c, R, y0, tw, y - y0);
       });
     }
     return P;

@@ -24,7 +24,7 @@
   };
   const C = G.CFG, B = { disp: C.disp, crime: [...C.common, ...C.charges, C.OTHER], acts: C.acts, whys: C.whys, polKinds: C.polKinds, zones: C.zones }, COM = C.common, LAST = ['أخرى', C.OTHER];
   // «90081/2026 حصر حولي»: للعرض والطباعة فقط. المحفوظ رقم بلا عبارة، والقضية الأصلية في الضم قد تكون لنيابة أخرى فتبقى بلا عبارة
-  C.at = 'حصر ' + C.office.replace(/^نيابة /, ''); C.hz = h => String(h).split('/').reverse().join('/') + ' ' + C.at;
+  C.at = 'حصر ' + C.office.replace(/^نيابة /, ''); C.hz = h => !h ? 'بلا رقم حصر' : String(h).split('/').reverse().join('/') + ' ' + C.at;
   C.LISTS = { disp: 'نوع التصرف', crime: 'التهم', acts: 'آخر إجراء', whys: 'سبب البقاء', polKinds: 'نوع القيد', zones: 'المخافر' };
   C.FIXED = [C.JOIN, C.FOOD, ...LAST];      // بنود لها عمل في البرنامج، فلا تُخفى
   // كتابتان للبند نفسه: لا فرق بين أ و ا، و ة و ه، ولا في التشكيل والمسافات و«ال»
