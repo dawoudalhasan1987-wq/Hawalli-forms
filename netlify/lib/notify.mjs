@@ -7,10 +7,12 @@ const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو',
 const many = n => n === 1 ? 'وكيل واحد' : n === 2 ? 'وكيلان' : n <= 10 ? n + ' وكلاء' : n + ' وكيلًا';
 // الانتظار قبل الجمع، ثم مواعيد الإعادة بالدقائق إن تعذر الإرسال
 const WAIT = 8, AGAIN = [5, 15, 60, 180, 360, 720];
-// تذكير من لم يعتمد: يوم وساعة يختارهما مدير النظام، وإن وافق الجمعة أو السبت فالأحد. بتوقيت الكويت
-export const LATE = { on: true, d: 3, h: 9 };
-const lateDay = (month, d) => { const t = new Date(month + '-' + String(d).padStart(2, '0') + 'T00:00:00Z'), w = t.getUTCDay(); return new Date(+t + (w === 5 ? 2 : w === 6 ? 1 : 0) * 864e5).toISOString().slice(0, 10); };
-export const lateNext = (L, t) => { const kw = new Date(t + 3 * 36e5).toISOString(), m = kw.slice(0, 7), at = x => lateDay(x, L.d) + 'T' + String(L.h).padStart(2, '0'); return (at(m) >= kw.slice(0, 13) ? at(m) : at(K.shift(m, 1))) + ':00'; };
+// تذكير من لم يعتمد إحصائية الشهر السابق: يختار مدير النظام تاريخًا وساعة بتوقيت الكويت، فيصل في التاريخ نفسه ولو كان عطلة، ثم يتكرر كل شهر في رقم اليوم نفسه.
+// شهر أقصر من رقم اليوم: آخر يوم فيه. قبل أول اختيار: يوم 3 من كل شهر. و d يُحفظ أيضًا لأن النسخة السابقة من الخادم تقرؤه، وتقبل حتى 28
+export const LATE = { on: true, at: '', d: 3, h: 9 };
+const lateDay = (month, L) => { const d = L.at ? +L.at.slice(8) : L.d, [y, m] = month.split('-').map(Number); return month + '-' + String(Math.min(d, new Date(Date.UTC(y, m, 0)).getUTCDate())).padStart(2, '0'); };
+export const lateSet = (at, old) => at ? { at, d: Math.min(28, +at.slice(8)) } : { at: '', d: old.d };
+export const lateNext = (L, t) => { const kw = new Date(t + 3 * 36e5).toISOString(), now = kw.slice(0, 13), at = m => lateDay(m, L) + 'T' + String(L.h).padStart(2, '0'); let m = L.at && L.at.slice(0, 7) > now.slice(0, 7) ? L.at.slice(0, 7) : now.slice(0, 7); if (at(m) < now) m = K.shift(m, 1); return at(m) + ':00'; };
 export const SAMPLE = { t: 'إشعار تجريبي', b: 'الإشعارات تعمل على هذا الجهاز.', k: 'test', u: 'statistics/?t=state' };
 
 export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() }) {
@@ -52,7 +54,7 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
   }
   const anyone = async () => (await q('SELECT 1 FROM st_push LIMIT 1')).length > 0;
   const N = {
-    setLate: async L => { await flags.put('conf/late', { on: L.on, d: L.d, h: L.h }); },
+    setLate: async L => { await flags.put('conf/late', { on: L.on, at: L.at, d: L.d, h: L.h }); },
     admins: async () => (await q("SELECT 1 FROM st_push p JOIN st_users u ON u.id = p.user_id WHERE u.role = 'admin' AND u.active LIMIT 1")).length > 0,
     // بلا انتظار للجمع: يخرج مع أول مرور للمؤقت
     async locked(uid, day) { await q("INSERT INTO st_marks (kind, user_id, month) VALUES ('locked', $1, $2) ON CONFLICT DO NOTHING", [uid, day ? 'day' : '']); await due(0); },
@@ -66,11 +68,11 @@ export function makeNotify({ pool, flags, site, doFetch, now = () => Date.now() 
           const r = await pool.query('UPDATE st_subs SET chg = $4 WHERE user_id = $1 AND month = $2 AND fig = $3 RETURNING 1', [uid, s.month, s.fig, diff ? new Date(now()) : null]); if (!r.rowCount) continue;
           if (diff && await anyone()) { await q("INSERT INTO st_marks (kind, user_id, month) VALUES ('changed', $1, $2) ON CONFLICT DO NOTHING", [uid, s.month]); hit = true; } else if (!diff) await q("DELETE FROM st_marks WHERE kind = 'changed' AND user_id = $1 AND month = $2", [uid, s.month]); }
       if (hit) await due(WAIT); },
-    // المؤقت، كل 10 دقائق. في يوم التذكير وساعته يُحسب من لم يعتمد الشهر الماضي. الموعد من مخزن الملفات لا من القاعدة
-    async tick() { const t = now(), kw = new Date(t + 3 * 36e5).toISOString(), L = await flags.get('conf/late').catch(() => null) || LATE, late = L.on && lateDay(kw.slice(0, 7), L.d) === kw.slice(0, 10) && +kw.slice(11, 13) === L.h ? K.shift(kw.slice(0, 7), -1) : '', due1 = await flags.take(t + 3e4), once = late && await flags.once('late-' + late);
+    // المؤقت، كل 10 دقائق. في يوم التذكير وساعته يُحسب من لم يعتمد الشهر الماضي، مرة لكل موعد. وإن اختير تاريخ آخر في الشهر نفسه بعد الإرسال حل تذكيره محل الأول. الموعد من مخزن الملفات لا من القاعدة
+    async tick() { const t = now(), kw = new Date(t + 3 * 36e5).toISOString(), L = await flags.get('conf/late').catch(() => null) || LATE, late = L.on && lateNext(L, t).slice(0, 13) === kw.slice(0, 13) ? K.shift(kw.slice(0, 7), -1) : '', slot = 'late-' + kw.slice(0, 13), due1 = await flags.take(t + 3e4), once = late && await flags.once(slot);
       if (!due1 && !once) return 'idle';
-      try { if (due1) await gather(); if (once) { const s = await state(pool, late), n = s.all - s.done; if (n > 0 && !(await q('SELECT 1 FROM st_closed WHERE month = $1 AND opened_at IS NULL', [late])).length) await tx(c => put(c, 'late', late, 'لم تكتمل إحصائية ' + mname(late), `بقي ${many(n)} من ${s.all} دون اعتماد.`)); } return 'sent ' + await deliver(); }
-      catch (e) { await flags.add(t + 5 * 6e4).catch(() => { }); if (once) await flags.undo('late-' + late).catch(() => { }); throw e; } }
+      try { if (due1) await gather(); if (once) { const s = await state(pool, late), n = s.all - s.done; if (n > 0 && !(await q('SELECT 1 FROM st_closed WHERE month = $1 AND opened_at IS NULL', [late])).length) await tx(async c => { await c.query("DELETE FROM st_notes WHERE kind = 'late' AND month = $1", [late]); await put(c, 'late', late, 'لم تكتمل إحصائية ' + mname(late), `بقي ${many(n)} من ${s.all} دون اعتماد.`); }); } return 'sent ' + await deliver(); }
+      catch (e) { await flags.add(t + 5 * 6e4).catch(() => { }); if (once) await flags.undo(slot).catch(() => { }); throw e; } }
   };
   return N;
 }

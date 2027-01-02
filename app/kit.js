@@ -31,7 +31,7 @@
   const FORMS = [['sahl', 'نموذج سهل', 'mail', 'طلب حضور لجلسة تحقيق'], ['cert', 'شهادة لمن يهمه الأمر', 'seal', 'الطلب والشهادة'], ['lbl', 'الليبل', 'tag', 'بطاقة أو بطاقتان على ورقة'], ['att', 'شهادة حضور', 'check', 'بعد انتهاء التحقيق']];
   // شاشات الإحصائية لكل صلاحية: [المعرّف، الاسم، الأيقونة، اسمها في شريط الهاتف]
   const STATS = { agent: [['list', 'القضايا', 'list'], ['add', 'إدخال قضايا', 'plus'], ['names', 'الأسماء', 'name'], ['print', 'طباعة البيان', 'print'], ['guide', 'دليل الوكيل', 'doc']], manager: [['office', 'إحصائية النيابة', 'bars', 'الإحصائية'], ['state', 'المتابعة', 'check'], ['print', 'طباعة الكشوف', 'print', 'الطباعة']], forms: [] };
-  STATS.admin = [...STATS.manager.slice(0, 2), ['users', 'المستخدمون', 'users'], ['lists', 'القوائم', 'list'], STATS.manager[2], STATS.agent[4]];
+  STATS.admin = [...STATS.manager.slice(0, 2), ['users', 'الإدارة', 'gear'], STATS.manager[2], STATS.agent[4]];
   STATS.deputy = STATS.manager;
   const LOW = { deputy: ['office', 'state', 'print'], agent: ['list', 'add'], manager: ['office', 'state', 'print'], admin: ['office', 'users'] };
   const KIT = G.KIT = {

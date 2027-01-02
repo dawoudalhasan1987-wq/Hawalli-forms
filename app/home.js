@@ -19,7 +19,7 @@
     const old = J(ls.g('nnh-home'), null), b = (c, i, t, h, k) => `<a class="k-b ${c}" href="${h}"${k ? ' ' + k : ''}>${i ? ic(i, 20) : ''}${t}</a>`;
     const kk = (agent ? 'load:' : 'office:') + M, kept = navigator.onLine ? KEEP.get(kk) : null;
     $('big').hidden = false; $('b-m').textContent = mname(M); nums(old && old.m === M && old.id === m.id ? old.n : ['-', '-', '-']); calm(navigator.onLine ? 'تُحدَّث الأرقام…' : 'لا يوجد اتصال. الأرقام من آخر تحديث، والنماذج تعمل دونه.');
-    $('b-b').innerHTML = agent ? b('k-cr', 'plus', 'إدخال قضايا', st + 'add') + b('k-ol', '', 'فتح القضايا', st + 'list') + b('k-ol pc', 'print', 'طباعة البيان', st + 'print') : b('k-cr', 'bars', 'إحصائية النيابة', st + 'office') + (m.role === 'admin' ? b('k-ol pc', 'users', 'المستخدمون', st + 'users') : b('k-ol pc', 'check', 'المتابعة', st + 'state')) + b('k-ol', 'print', 'طباعة الكشوف', st + 'print');
+    $('b-b').innerHTML = agent ? b('k-cr', 'plus', 'إدخال قضايا', st + 'add') + b('k-ol', '', 'فتح القضايا', st + 'list') + b('k-ol pc', 'print', 'طباعة البيان', st + 'print') : b('k-cr', 'bars', 'إحصائية النيابة', st + 'office') + (m.role === 'admin' ? b('k-ol pc', 'gear', 'الإدارة', st + 'users') : b('k-ol pc', 'check', 'المتابعة', st + 'state')) + b('k-ol', 'print', 'طباعة الكشوف', st + 'print');
     const save = n => { nums(n); ls.s('nnh-home', JSON.stringify({ id: m.id, m: M, n })); };
     const paint = r => {
         if (agent) { const its = K.items(r.cases, M), w = K.forAgent(its, m.id, 'w'), s = K.forAgent(its, m.id, 's'), G = w.G + s.G, H = w.H + s.H; save([G, H, K.rateText(G ? H / G : null)]);
